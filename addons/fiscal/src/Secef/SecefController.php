@@ -155,10 +155,85 @@ final class SecefController extends Controller
         redirect('/fiscal/secef');
     }
 
-    /** Nouveau jeton du pont : affiché une seule fois, pour démarrer le pont avec. */
-    public function token(): void
+    /**
+     * Configuration rapide : identifiants e-SECeF + régime + ventes concernées + mode (essai ou réel), en un seul
+     * enregistrement. Le reste se fait seul : module activé, jeton du pont créé et remis au pont (démarré par POS Marwa
+     * en édition Bureau), articles programmés sur l'e-SFE à la première vente, connexion testée tout de suite.
+     */
+    public function express(): void
     {
-        $c = $this->attempt(fn() => self::ensureConnector((bool) Secef::config()['actif']), '/fiscal/secef');
+        $u = $this->user();
+        $id = trim(Request::str('identifiant'));
+        $pw = (string) Request::input('mot_de_passe', '');
+        $regime = Request::str('regime');
+        $reel = Request::str('mode') === 'reel';
+        $c = self::connector();
+        $hints = $c ? Secrets::hints((int) $c['id']) : [];
+        if ($id === '' && !isset($hints['identifiant'])) {
+            $this->fail('Saisissez votre identifiant e-SECeF (NIF).', '/fiscal/secef');
+        }
+        if ($pw === '' && !isset($hints['mot_de_passe'])) {
+            $this->fail('Saisissez votre mot de passe e-SECeF.', '/fiscal/secef');
+        }
+        if ($id !== '' && !preg_match('/^[A-Za-z0-9._\-]{3,40}$/', $id)) {
+            $this->fail('Identifiant invalide (le NIF, en principe).', '/fiscal/secef');
+        }
+        if (!in_array($regime, ['IS', 'TVA'], true)) {
+            $this->fail('Choisissez votre régime fiscal.', '/fiscal/secef');
+        }
+        // Certifier réellement : opération fiscale irréversible → mot de passe POS Marwa de la personne qui l'active
+        if ($reel && !Secef::config()['certification_autorisee'] && !password_verify((string) Request::input('password', ''), $u['password_hash'])) {
+            $this->fail('Mode réel : saisissez votre mot de passe POS Marwa pour confirmer.', '/fiscal/secef');
+        }
+        $cfg = $this->attempt(fn() => Secef::saveConfig(['actif' => true, 'regime' => $regime, 'groupe_defaut' => 'H', 'creer_articles' => true,
+            'certification_autorisee' => $reel]), '/fiscal/secef');
+        setting_set('fiscal_choix_caisse', Request::str('ventes') === 'au_choix' ? 'au_choix' : 'toutes');
+        $c = $this->attempt(fn() => self::ensureConnector(true), '/fiscal/secef');
+        if ($id !== '') {
+            Secrets::put((int) $c['id'], 'identifiant', $id, Auth::id());
+        }
+        if ($pw !== '') {
+            Secrets::put((int) $c['id'], 'mot_de_passe', $pw, Auth::id());
+        }
+        $nouveauJeton = !Secrets::get((int) $c['id'], 'jeton_pont');
+        if ($nouveauJeton) {
+            [, $written] = self::newToken($c);
+            if (!$written) {
+                Audit::log('secef.express', null, null, ['regime' => $regime, 'reel' => $reel, 'jeton' => 'à copier']);
+                flash('warning', 'Configuration enregistrée. Le jeton du pont n\'a pas pu être écrit dans pont-secef\\jeton.txt : copiez-le ci-dessous.');
+                redirect('/fiscal/secef');
+            }
+        }
+        Audit::log('secef.express', null, null, ['regime' => $regime, 'reel' => $reel, 'ventes' => setting('fiscal_choix_caisse')]);
+        if ($reel && !empty($cfg['certification_autorisee'])) {
+            Audit::log('secef.certification_autorisee', null, null, ['via' => 'configuration rapide']);
+        }
+        // Le pont démarre dans les 10 secondes après la création du jeton (édition Bureau) : on l'attend, puis on teste
+        $pont = self::pont($c);
+        $up = false;
+        for ($i = 0, $n = $nouveauJeton ? 15 : 2; $i < $n && !$up; $i++) {
+            $up = $pont->call('GET', '/etat', null, 2)['ok'];
+            if (!$up && $i < $n - 1) {
+                sleep(1);
+            }
+        }
+        if (!$up) {
+            flash('warning', 'Configuration enregistrée. Le pont MARWA SECEF ne répond pas encore'
+                . (\App\Core\Env::get('POS_EDITION', '') === 'bureau' ? ' : il démarre avec POS Marwa ; revenez sur cette page dans une minute puis « Tester la connexion ».' : ' : démarrez-le (demarrer-pont-secef.bat), puis « Tester la connexion ».'));
+            redirect('/fiscal/secef');
+        }
+        $driver = DriverRegistry::make($c);
+        $r = FiscalEngine::call($driver, $c, null, 'testConnection', fn() => $driver->testConnection());
+        DB::update('fiscal_connectors', ['status' => $r->isOk() ? 'ok' : 'error', 'last_test_at' => date('Y-m-d H:i:s'), 'last_test_message' => mb_substr($r->message, 0, 255)], 'id = ?', [$c['id']]);
+        flash($r->isOk() ? 'success' : 'danger', $r->isOk()
+            ? 'C\'est prêt : connexion à l\'e-SECeF réussie (' . $r->message . '). ' . ($reel ? 'Les ventes seront certifiées automatiquement en arrière-plan.' : 'Mode essai : les factures sont préparées et vérifiées sur l\'e-SFE, sans être certifiées.')
+            : 'Configuration enregistrée, mais la connexion à l\'e-SECeF a échoué : ' . $r->message);
+        redirect('/fiscal/secef');
+    }
+
+    /** @return array{0:string,1:bool} jeton, remis au pont dans son dossier ? */
+    private static function newToken(array $c): array
+    {
         $tok = bin2hex(random_bytes(24));
         Secrets::put((int) $c['id'], 'jeton_pont', $tok, Auth::id());
         // Jeton remis au pont dans son dossier (hors du dossier public) : l'édition Bureau le démarre alors toute seule
@@ -168,6 +243,14 @@ final class SecefController extends Controller
             @chmod($file, 0600);
         }
         \App\Core\Session::set('secef_jeton_affiche', $written ? null : $tok);
+        return [$tok, $written];
+    }
+
+    /** Nouveau jeton du pont : affiché une seule fois, pour démarrer le pont avec. */
+    public function token(): void
+    {
+        $c = $this->attempt(fn() => self::ensureConnector((bool) Secef::config()['actif']), '/fiscal/secef');
+        [, $written] = self::newToken($c);
         Audit::log('secef.jeton', null, null, ['fichier' => $written]);
         flash('success', $written
             ? (\App\Core\Env::get('POS_EDITION', '') === 'bureau'

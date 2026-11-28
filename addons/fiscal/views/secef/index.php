@@ -20,6 +20,30 @@ $groupes = ['' => '—'] + array_combine(array_keys(Secef::GROUPES), array_map(f
   La voie officielle pour un logiciel de caisse est l'<b>e-MCF</b> (logiciel homologué) : faites confirmer ce mode d'intégration par la DGI avant d'autoriser la certification.
 </div>
 
+<?php if (can('fiscal.secrets')): $pret = $connector && isset($hints['identifiant'], $hints['mot_de_passe'], $hints['jeton_pont']); ?>
+<form method="post" action="<?= e(url('/fiscal/secef/rapide')) ?>" class="card mb-3 border-success" autocomplete="off"><?= csrf_field() ?>
+  <div class="card-header fw-semibold d-flex align-items-center"><span><i class="bi bi-lightning-charge text-success"></i> Configuration rapide</span>
+    <?php if ($pret): ?><span class="badge text-bg-success ms-2">configuré</span><?php endif; ?>
+    <?php if ($connector && $connector['last_test_at']): ?><span class="ms-auto small <?= $connector['status'] === 'ok' ? 'text-success' : 'text-danger' ?>"><i class="bi <?= $connector['status'] === 'ok' ? 'bi-check-circle' : 'bi-x-circle' ?>"></i> connexion <?= $connector['status'] === 'ok' ? 'réussie' : 'en échec' ?> le <?= e(fdate($connector['last_test_at'])) ?></span><?php endif; ?></div>
+  <div class="card-body row g-3">
+    <div class="col-md-6"><label class="form-label small mb-0 fw-semibold">Identifiant e-SECeF (NIF)</label><input class="form-control" name="identifiant" placeholder="<?= e(isset($hints['identifiant']) ? 'enregistré (' . $hints['identifiant'] . ') — laisser vide pour le garder' : 'votre NIF') ?>" autocomplete="off"></div>
+    <div class="col-md-6"><label class="form-label small mb-0 fw-semibold">Mot de passe e-SECeF</label><input class="form-control" type="password" name="mot_de_passe" placeholder="<?= e(isset($hints['mot_de_passe']) ? 'enregistré — laisser vide pour le garder' : 'mot de passe du portail') ?>" autocomplete="new-password"></div>
+    <div class="col-md-6"><label class="form-label small mb-0 fw-semibold">Votre régime</label>
+      <select class="form-select" name="regime"><option value="IS" <?= $cfg['regime'] !== 'TVA' ? 'selected' : '' ?>>Impôt synthétique (groupe H)</option><option value="TVA" <?= $cfg['regime'] === 'TVA' ? 'selected' : '' ?>>Assujetti à la TVA (groupe selon le taux de l'article)</option></select></div>
+    <div class="col-md-6"><label class="form-label small mb-0 fw-semibold">Ventes à certifier</label>
+      <select class="form-select" name="ventes"><option value="toutes" <?= $choix === 'toutes' ? 'selected' : '' ?>>Toutes les ventes, automatiquement</option><option value="au_choix" <?= $choix !== 'toutes' ? 'selected' : '' ?>>Au choix du caissier (case « Facture certifiée DGI »)</option></select></div>
+    <div class="col-12">
+      <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="mode" value="essai" id="mEssai" <?= $cfg['certification_autorisee'] ? '' : 'checked' ?>><label class="form-check-label" for="mEssai"><b>Essai</b> : facture préparée et vérifiée sur l'e-SFE, puis annulée</label></div>
+      <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="mode" value="reel" id="mReel" <?= $cfg['certification_autorisee'] ? 'checked' : '' ?>><label class="form-check-label" for="mReel"><b>Réel</b> : facture certifiée (opération fiscale définitive)</label></div>
+    </div>
+    <?php if (!$cfg['certification_autorisee']): ?><div class="col-md-6"><label class="form-label small mb-0">Votre mot de passe POS Marwa <span class="text-secondary">(mode réel seulement)</span></label><input class="form-control form-control-sm" type="password" name="password" autocomplete="current-password"></div><?php endif; ?>
+    <div class="col-12 small text-secondary">Ensuite tout est automatique : à chaque vente, POS Marwa enregistre la vente (la caisse n'attend pas), le pont se connecte avec vos identifiants, remplit la facture sur l'e-SFE en arrière-plan, programme les articles qui manquent, et le reçu reçoit le Code SECeF/DGI. Identifiants chiffrés, jamais réaffichés.</div>
+  </div>
+  <div class="card-footer text-end"><button class="btn btn-success"><i class="bi bi-check2-circle"></i> Enregistrer et se connecter</button></div>
+</form>
+<?php endif; ?>
+
+<details class="mb-3"<?= can('fiscal.secrets') ? '' : ' open' ?>><summary class="fw-semibold mb-2">Réglages avancés (modes de paiement, groupes par taux, type de facture, pont, session…)</summary>
 <div class="row g-3">
 <div class="col-xl-7">
 <form method="post" action="<?= e(url('/fiscal/secef')) ?>" class="card mb-3"><?= csrf_field() ?>
@@ -111,3 +135,4 @@ $groupes = ['' => '—'] + array_combine(array_keys(Secef::GROUPES), array_map(f
 </div></div>
 </div>
 </div>
+</details>

@@ -6842,6 +6842,27 @@ test('MARWA SECEF CONNECT : choix en caisse, régimes et groupes, articles, pont
         Addons\Fiscal\Secrets::put((int) $con['id'], 'mot_de_passe', 'faux');
         $h->req('POST', "$B/fiscal/secef/tester", http_build_query(['_csrf' => $t]));
         ok(str_contains((string) DB::value('SELECT last_test_message FROM fiscal_connectors WHERE id = ?', [$con['id']]), 'refusé'), 'identifiants refusés signalés');
+        // 13. Configuration rapide : identifiants + régime + ventes + mode, un seul bouton ; tout le reste automatique
+        $rapide = fn(array $f) => $h->req('POST', "$B/fiscal/secef/rapide", http_build_query(['_csrf' => $t] + $f));
+        setting_set('fiscal_choix_caisse', 'au_choix');
+        $X::saveConfig(['actif' => false, 'creer_articles' => false, 'regime' => 'MANUEL']);
+        $rapide(['identifiant' => '', 'mot_de_passe' => 'mot-de-passe-de-test', 'regime' => 'IS', 'ventes' => 'toutes', 'mode' => 'essai']);
+        setting('__reset');
+        $cf = $X::config();
+        ok($cf['actif'] && $cf['regime'] === 'IS' && $cf['groupe_defaut'] === 'H' && $cf['creer_articles'] && !$cf['certification_autorisee'], 'rapide : module actif, régime IS, articles programmés seuls, mode essai');
+        eq('toutes', setting('fiscal_choix_caisse'), 'rapide : toutes les ventes');
+        eq('ok', DB::value('SELECT status FROM fiscal_connectors WHERE id = ?', [$con['id']]), 'rapide : connexion testée aussitôt (faux pont)');
+        ok(str_contains($h->req('GET', "$B/fiscal/secef")['body'], 'Configuration rapide'), 'page : carte « Configuration rapide »');
+        $rapide(['regime' => 'TVA', 'ventes' => 'toutes', 'mode' => 'reel', 'password' => 'mauvais']);
+        setting('__reset');
+        ok(!$X::config()['certification_autorisee'] && $X::config()['regime'] === 'IS', 'rapide : mode réel refusé sans le bon mot de passe POS Marwa (rien changé)');
+        $rapide(['regime' => 'IS', 'ventes' => 'toutes', 'mode' => 'reel', 'password' => 'Essai-Niamey-2026']);
+        setting('__reset');
+        ok($X::config()['certification_autorisee'], 'rapide : mode réel activé avec le mot de passe');
+        $rapide(['regime' => 'XX', 'mode' => 'essai']);
+        setting('__reset');
+        ok($X::config()['certification_autorisee'], 'rapide : régime inconnu refusé (rien changé)');
+        $X::saveConfig(['certification_autorisee' => false]);
     } finally {
         proc_terminate($pont);
         foreach ($savedProfiles as $sp) {

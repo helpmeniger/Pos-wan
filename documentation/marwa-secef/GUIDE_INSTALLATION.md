@@ -17,6 +17,17 @@
 
 ## 3. Configurer dans POS Marwa
 
+### Configuration rapide (module 1.2.0) — recommandé
+
+Paramètres → **Certification fiscale (MARWA SECEF CONNECT)** → carte **« Configuration rapide »** :
+identifiant e-SECeF (NIF), mot de passe, régime (impôt synthétique ou TVA), ventes à certifier (toutes ou au choix
+du caissier), mode **Essai** ou **Réel** (le mode réel demande votre mot de passe POS Marwa), puis
+**« Enregistrer et se connecter »**. POS Marwa active le module, crée et remet le jeton au pont, active la
+programmation automatique des articles, attend le pont (édition Bureau : démarrage automatique) et teste la connexion.
+Le reste se fait seul à chaque vente, en arrière-plan.
+
+### Réglages avancés (facultatif)
+
 Paramètres → **Certification fiscale (MARWA SECEF CONNECT)** :
 
 1. Cochez « Activer », gardez l'adresse du portail `https://esecef.impots.gouv.ne` et celle du pont `http://127.0.0.1:8760`.

@@ -2,6 +2,12 @@
 
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) — versions [SemVer](https://semver.org/lang/fr/).
 
+## [Module Fiscal Connect 1.2.0] — 2026-11-28
+
+- MARWA SECEF CONNECT : **configuration rapide** (identifiant, mot de passe, régime, ventes, mode essai/réel →
+  « Enregistrer et se connecter ») ; module activé, jeton remis au pont, articles programmés automatiquement,
+  connexion testée aussitôt. Réglages détaillés regroupés dans « Réglages avancés ».
+
 ## [3.17.1] — 2026-11-24
 
 ### Restaurant : vente directe

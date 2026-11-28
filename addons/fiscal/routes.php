@@ -48,6 +48,7 @@ $router->get('/fiscal/secef', [S::class, 'index'], 'fiscal.configure');
 $router->post('/fiscal/secef', [S::class, 'save'], 'fiscal.configure');
 $router->post('/fiscal/secef/autorisation', [S::class, 'authorize'], 'fiscal.secrets');
 $router->post('/fiscal/secef/acces', [S::class, 'saveAccess'], 'fiscal.secrets');
+$router->post('/fiscal/secef/rapide', [S::class, 'express'], 'fiscal.secrets');
 $router->post('/fiscal/secef/jeton', [S::class, 'token'], 'fiscal.secrets');
 $router->post('/fiscal/secef/jeton/masquer', [S::class, 'hideToken'], 'fiscal.secrets');
 $router->post('/fiscal/secef/tester', [S::class, 'test'], 'fiscal.configure');
