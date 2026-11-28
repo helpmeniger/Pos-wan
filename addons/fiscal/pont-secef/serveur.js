@@ -68,8 +68,10 @@ function lireCorps(req) {
   });
 }
 
+const LIBELLES = { reseau: 'Portail e-SECeF injoignable.', identifiants: 'Identifiant ou mot de passe e-SECeF refusé par le portail.',
+  intervention: 'Le portail demande une intervention humaine (cochez « Afficher la fenêtre du navigateur »).', formulaire: 'Formulaire de l\'e-SFE non reconnu.' };
 const erreur = (e) => (e instanceof EtatPortail
-  ? { ok: false, etat: e.etat, erreur: e.message, message: e.message, reessayable: e.reessayable }
+  ? { ok: false, etat: e.etat, erreur: e.message || LIBELLES[e.etat] || ('Erreur du portail (' + e.etat + ').'), message: e.message || LIBELLES[e.etat] || ('Erreur du portail (' + e.etat + ').'), reessayable: e.reessayable }
   : { ok: false, etat: 'erreur', erreur: 'Erreur du pont : ' + String(e.message || e).split('\n')[0], message: String(e.message || e).split('\n')[0], reessayable: true });
 
 // ------------------------------------------------------------------ factures

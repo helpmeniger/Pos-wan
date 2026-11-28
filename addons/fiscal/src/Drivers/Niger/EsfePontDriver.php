@@ -65,7 +65,18 @@ final class EsfePontDriver extends AbstractDriver
         if (!$acces) {
             return DriverResult::fail(DriverResult::CONFIG_ERROR, 'Identifiant ou mot de passe e-SECeF non enregistré.');
         }
+        // D'abord : est-ce bien le pont MARWA SECEF qui répond (et dans quelle version) ?
+        $e = $this->client()->call('GET', '/etat', null, 5);
+        if (!$e['ok']) {
+            return $this->plain($e, 'état');
+        }
+        if (!isset($e['data']['version'])) {
+            return DriverResult::fail(DriverResult::CONFIG_ERROR, 'Le programme qui répond sur ' . Secef::config()['url_pont'] . ' n\'est pas le pont MARWA SECEF (pas de version annoncée). Fermez l\'autre programme ou changez l\'adresse du pont, puis redémarrez POS Marwa.');
+        }
         $r = $this->client()->call('POST', '/session/tester', ['acces' => $acces] + $this->options(), 300);
+        if (!$r['ok'] && ($r['error'] ?? null) === 'timeout') {
+            return DriverResult::fail(DriverResult::TIMEOUT, 'Le portail e-SECeF n\'a pas répondu en 5 minutes (connexion Internet lente ou portail indisponible). Réessayez plus tard ; pont v' . $e['data']['version'] . '.');
+        }
         return $this->plain($r, 'tester');
     }
 
@@ -183,6 +194,7 @@ final class EsfePontDriver extends AbstractDriver
         }
         $etat = (string) ($r['data']['etat'] ?? '');
         $code = $etat === 'identifiants' ? DriverResult::AUTH_FAILED : ($r['error'] === 'timeout' ? DriverResult::TIMEOUT : ($r['status'] === 0 ? DriverResult::UNREACHABLE : DriverResult::CONFIG_ERROR));
-        return DriverResult::fail($code, (string) ($r['error'] ?? $r['data']['message'] ?? 'Erreur du pont (' . $what . ').'), [], null, $resp, $r['status'] ?: null);
+        $msg = trim((string) ($r['error'] ?? $r['data']['message'] ?? ''));
+        return DriverResult::fail($code, $msg !== '' ? $msg : PontClient::explain((int) $r['status'], (string) $resp) . ' (' . $what . ')', [], null, $resp, $r['status'] ?: null);
     }
 }

@@ -6863,6 +6863,15 @@ test('MARWA SECEF CONNECT : choix en caisse, régimes et groupes, articles, pont
         setting('__reset');
         ok($X::config()['certification_autorisee'], 'rapide : régime inconnu refusé (rien changé)');
         $X::saveConfig(['certification_autorisee' => false]);
+        // 14. Réponse d'échec sans explication : jamais « Erreur du pont » seul, toujours la cause et quoi faire
+        $PC = Addons\Fiscal\Secef\PontClient::class;
+        ok(str_contains($PC::explain(401, '{}'), 'Nouveau jeton'), 'jeton refusé → recréer le jeton');
+        ok(str_contains($PC::explain(404, '{"detail":"Not Found"}'), 'n\'est pas le pont') && str_contains($PC::explain(404, '{"detail":"Not Found"}'), 'Not Found'), 'autre programme sur le port → dit clairement');
+        ok(str_contains($PC::explain(502, '{"ok":false}'), 'journal'), 'erreur sans détail → journal du pont indiqué');
+        $setPont(['etat_sans_version' => true]);
+        $h->req('POST', "$B/fiscal/secef/tester", http_build_query(['_csrf' => $t]));
+        ok(str_contains((string) DB::value('SELECT last_test_message FROM fiscal_connectors WHERE id = ?', [$con['id']]), 'n\'est pas le pont MARWA SECEF'), 'programme sans version sur le port du pont : signalé');
+        $setPont(['etat_sans_version' => false]);
     } finally {
         proc_terminate($pont);
         foreach ($savedProfiles as $sp) {

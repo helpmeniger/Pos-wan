@@ -20,7 +20,7 @@ if (isset($body['acces'])) {
     $save();
 }
 if ($path === '/etat') {
-    $json(200, ['ok' => true, 'version' => 'test', 'navigateur' => 'arrete', 'session' => 'fermee', 'travail' => null]);
+    $json(200, !empty($db['etat_sans_version']) ? ['ok' => true] : ['ok' => true, 'version' => 'test', 'navigateur' => 'arrete', 'session' => 'fermee', 'travail' => null]);
 }
 if ($path === '/session/tester') {
     if (($body['acces']['mot_de_passe'] ?? '') !== 'mot-de-passe-de-test') {
