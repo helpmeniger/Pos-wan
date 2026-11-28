@@ -2,6 +2,12 @@
 
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) — versions [SemVer](https://semver.org/lang/fr/).
 
+## [Module Fiscal Connect 1.2.1] — 2026-11-28
+
+- MARWA SECEF CONNECT : plus jamais « Erreur du pont (tester) » sans explication. Le test vérifie d'abord que c'est
+  bien le pont MARWA SECEF qui répond (version), puis affiche la cause et quoi faire : jeton refusé, autre programme sur
+  le port du pont, portail trop lent (5 min), erreur interne (chemin du journal du pont), avec la réponse reçue.
+
 ## [Module Fiscal Connect 1.2.0] — 2026-11-28
 
 - MARWA SECEF CONNECT : **configuration rapide** (identifiant, mot de passe, régime, ventes, mode essai/réel →
