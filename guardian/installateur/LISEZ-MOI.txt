@@ -1,0 +1,20 @@
+MARWA GUARDIAN — votre caisse protégée, vos données en sécurité
+================================================================
+
+INSTALLATION
+1. Double-cliquez sur « Installer-MARWA-GUARDIAN.exe » et acceptez l'autorisation Windows (administrateur).
+2. Choisissez le mot de passe de la console (8 caractères au moins).
+3. À la fin, la console s'ouvre. Un raccourci « MARWA GUARDIAN » est créé sur le bureau et dans le menu Démarrer.
+
+FONCTIONNEMENT
+- La surveillance est un service Windows (« MARWA GUARDIAN » dans services.msc) : elle démarre avec l'ordinateur,
+  même sans session ouverte, et Windows la relance toute seule si elle s'arrête. Aucune fenêtre ne doit rester ouverte.
+- Les alertes s'affichent dans le centre de notifications de Windows (notificateur lancé à l'ouverture de session).
+- Le raccourci « MARWA GUARDIAN » ouvre la console. Si la surveillance est arrêtée, il propose de la redémarrer.
+- Ne lancez pas « MarwaGuardian.exe » vous-même : il sert au service et à l'installateur.
+
+MISE À JOUR : relancez simplement le nouvel installateur ; l'historique et les réglages sont conservés.
+DÉSINSTALLATION : Paramètres → Applications → MARWA GUARDIAN. L'historique reste dans C:\ProgramData\MarwaGuardian.
+
+DÉPANNAGE : journal de fonctionnement C:\ProgramData\MarwaGuardian\guardian.log
+Assistance : +227 92 08 12 82 / +227 87 22 52 02

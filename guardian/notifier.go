@@ -62,6 +62,9 @@ func fetchAlerts(cl *http.Client) ([]Alert, string, error) {
 
 // runNotifier : boucle du notificateur (session de l'utilisateur) : interroge l'agent toutes les 20 secondes.
 func runNotifier() error {
+	if !singleInstance("MarwaGuardianNotificateur") {
+		return nil // déjà lancé dans cette session
+	}
 	lg := log.New(os.Stderr, "notificateur ", log.LstdFlags)
 	cl := &http.Client{Timeout: 10 * time.Second}
 	quiet := false

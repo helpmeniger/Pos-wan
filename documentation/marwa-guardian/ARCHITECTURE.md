@@ -76,8 +76,11 @@ réelles et l'architecture proposée, à valider avant la phase 2.
 
 ### 2.3 Sécurité de l'agent
 
-- **Compte de service virtuel** `NT SERVICE\MarwaGuardian` (pas « Administrateur ») : membre de « Lecteurs des journaux
-  d'événements », lecture seule sur le dossier POS Marwa, écriture seulement dans `%ProgramData%\MarwaGuardian`.
+- **Compte du service : LocalSystem** (depuis 0.3.2). Le compte virtuel `NT SERVICE\MarwaGuardian` prévu au départ
+  ne pouvait pas lire de façon fiable le journal Système, lancer le test de restauration ni écrire sur les clés USB : la
+  surveillance s'arrêtait. Contreparties : la console n'écoute que 127.0.0.1 (mot de passe, jeton anti-falsification),
+  le dossier `%ProgramData%\MarwaGuardian` est réservé à SYSTEM et aux administrateurs, le service n'ouvre aucun port
+  vers le réseau et ne modifie pas les fichiers de POS Marwa.
   Les réglages qui exigent l'administrateur (audit d'accès aux fichiers, journal du pare-feu) sont faits **une fois,
   par l'installateur, avec votre accord**, jamais par le service.
 - **Journal infalsifiable sans le voir** : chaque incident porte l'empreinte du précédent (chaîne SHA-256) ; une

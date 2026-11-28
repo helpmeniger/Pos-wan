@@ -58,3 +58,27 @@
 | **Imprimer le bilan** : tableau de bord mis en page pour l'imprimante (date, nom du poste), pour le technicien ou le dossier | ✅ testé (PDF produit par Chromium) |
 
 Bootstrap 5.3.3 et Bootstrap Icons 1.11.3 : mêmes versions que POS Marwa, gardées pour l'uniformité.
+
+## 6. Version 0.3.2 — installation Windows corrigée
+
+**Problème signalé** : le double-clic sur `MarwaGuardian.exe` ouvrait seulement une fenêtre noire ; rien n'était
+installé et la surveillance s'arrêtait en fermant la fenêtre.
+
+**Causes** : (1) `MarwaGuardian.exe` lancé sans commande démarrait l'agent au premier plan dans une console au lieu
+d'installer ; (2) l'installation exigeait une ligne de commande en administrateur ; (3) le compte virtuel du service
+risquait de ne pas pouvoir lire le programme laissé dans « Téléchargements », ni le journal Système.
+
+**Corrections** :
+| Correction | État |
+|---|---|
+| **Installateur Windows** `Installer-MARWA-GUARDIAN.exe` (NSIS) : assistant en français, droits administrateur demandés par Windows, mot de passe de la console, programmes dans `C:\Program Files\MARWA GUARDIAN`, service installé, démarré et **vérifié** (la console doit répondre, sinon message d'erreur au lieu d'un faux « installé »), raccourcis bureau et menu Démarrer, désinstallation dans Paramètres → Applications (historique conservé), mise à jour par-dessus | Construit sans avertissement ; **non exécuté** (voir ci-dessous) |
+| Service : démarrage automatique, relance après un plantage **et** après un arrêt sur erreur (10 s, 30 s, 1 min) | Écrit, **non exécuté** |
+| Compte du service : LocalSystem (voir ARCHITECTURE § 2.3) | Écrit, **non exécuté** |
+| Double-clic sur `MarwaGuardian.exe` ou sur le raccourci : ouvre la console si la surveillance tourne ; si elle est arrêtée, propose de la redémarrer ; si elle n'est pas installée, explique de lancer l'installateur. Plus jamais l'agent dans une fenêtre noire | Écrit, **non exécuté** |
+| Notificateur : une seule instance par session (pas de notification en double) | Écrit, **non exécuté** |
+
+**Essais réellement faits** : tests automatiques (23, réussis), compilation Windows, `go vet` pour Windows, construction
+de l'installateur (aucun avertissement NSIS), contrôle des fichiers : `MarwaGuardian.exe` en mode console (service,
+commandes), `MarwaGuardian-Notificateur.exe` et l'installateur en mode fenêtre. **Wine plante au démarrage dans cet
+environnement** : l'installateur n'a pu être lancé sur aucun Windows. Premier essai à faire sur le PC de test :
+installer, redémarrer le PC, vérifier « MARWA GUARDIAN » en cours d'exécution dans `services.msc`, ouvrir le raccourci.

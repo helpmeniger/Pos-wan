@@ -18,6 +18,13 @@ func runService() error {
 func install() error   { return errors.New("installation du service : Windows uniquement") }
 func uninstall() error { return errors.New("désinstallation du service : Windows uniquement") }
 
+func defaultCommand() string { return "run" }
+func accueil() error         { return openConsole() }
+func startService() error    { return errors.New("service : Windows uniquement") }
+
+// singleInstance : sans objet hors Windows (essais).
+func singleInstance(string) bool { return true }
+
 func openConsole() error {
 	cfg, _ := core.LoadConfig(platform.DataDir())
 	fmt.Printf("Console : http://127.0.0.1:%d/\n", cfg.Port)

@@ -3,6 +3,7 @@
 //
 // Commandes :
 //
+//	(sans commande)           Windows : ouvre la console si la surveillance tourne, sinon explique quoi faire
 //	guardian run              agent au premier plan (essais, dépannage)
 //	guardian service          lancé par Windows (service « MarwaGuardian »)
 //	guardian install          installe et démarre le service (administrateur)
@@ -38,7 +39,7 @@ var version = "dev"
 
 func main() {
 	core.Version = version
-	cmd := "run"
+	cmd := defaultCommand() // Windows : double-clic → accueil (console ou explication), jamais une fenêtre noire
 	if len(os.Args) > 1 {
 		cmd = os.Args[1]
 	}
@@ -56,6 +57,10 @@ func main() {
 		err = runNotifier()
 	case "console":
 		err = openConsole()
+	case "accueil":
+		err = accueil()
+	case "demarrer":
+		err = startService()
 	case "mot-de-passe":
 		err = setPassword()
 	case "verifier":

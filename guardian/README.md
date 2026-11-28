@@ -12,6 +12,11 @@ Agent de surveillance et de protection des données pour POS Marwa — « Votre 
     GUARDIAN_DATA=/tmp/g GUARDIAN_FIXTURES=guardian/internal/core/testdata go run ./guardian run
     # console : http://127.0.0.1:8750/
 
-## Windows (administrateur)
-    MarwaGuardian.exe install        # service + notificateur ; GUARDIAN_MOT_DE_PASSE=… pour fixer le mot de passe
-    MarwaGuardian.exe uninstall      # l'historique reste dans %ProgramData%\MarwaGuardian
+## Windows
+    Installer-MARWA-GUARDIAN.exe     # le seul fichier à lancer : assistant, mot de passe, service permanent, raccourcis
+Le service « MARWA GUARDIAN » démarre avec Windows (même sans session ouverte) et Windows le relance s'il s'arrête.
+Raccourci « MARWA GUARDIAN » : ouvre la console (ou propose de redémarrer la surveillance si elle est arrêtée).
+Désinstallation : Paramètres → Applications ; l'historique reste dans %ProgramData%\MarwaGuardian.
+
+Commandes (dépannage, administrateur) :
+    MarwaGuardian.exe install | uninstall | run | verifier | version
