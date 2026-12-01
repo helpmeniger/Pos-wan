@@ -267,3 +267,48 @@ func LowPriority(cmd *exec.Cmd) *exec.Cmd {
 
 // ExeName : nom d'un exécutable sous Windows.
 func ExeName(n string) string { return n + ".exe" }
+
+// Temperatures : zones thermiques exposées par Windows (compteurs de performance, puis ACPI). Beaucoup de PC de bureau
+// n'en exposent aucune : la console l'indique alors comme « non mesurable », sans rien inventer.
+func Temperatures() ([]Temperature, error) {
+	script := `$ErrorActionPreference='SilentlyContinue';` +
+		`Get-CimInstance -Namespace root/cimv2 -ClassName Win32_PerfFormattedData_Counters_ThermalZoneInformation | ForEach-Object { 'perf|' + $_.Name + '|' + $_.Temperature + '|K' };` +
+		`Get-CimInstance -Namespace root/wmi -ClassName MSAcpi_ThermalZoneTemperature | ForEach-Object { 'acpi|' + $_.InstanceName + '|' + $_.CurrentTemperature + '|dK' }`
+	out, err := hidden(exec.Command("powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", script)).Output()
+	if err != nil && len(out) == 0 {
+		return nil, fmt.Errorf("lecture des capteurs : %v", err)
+	}
+	t := ParseTemperatureLines(string(out))
+	if len(t) == 0 {
+		return nil, ErrNoSensor
+	}
+	return t, nil
+}
+
+func runHidden(name string, args ...string) error {
+	out, err := hidden(exec.Command(name, args...)).CombinedOutput()
+	if err != nil {
+		return fmt.Errorf("%s : %v — %s", name, err, strings.TrimSpace(string(out)))
+	}
+	return nil
+}
+
+// LockFile : seul le compte SYSTEM garde l'accès au fichier (désinstallateur de POS Marwa verrouillé : un double-clic
+// ou « Désinstaller » dans Paramètres → Applications est refusé par Windows).
+func LockFile(path string) error {
+	return runHidden("icacls", path, "/inheritance:r", "/grant:r", "*S-1-5-18:F")
+}
+
+// UnlockFile : droits d'origine (hérités du dossier).
+func UnlockFile(path string) error { return runHidden("icacls", path, "/reset") }
+
+// Droits du service MARWA GUARDIAN : protégé, les administrateurs ne peuvent ni l'arrêter ni le supprimer depuis
+// services.msc (ils gardent la lecture et la modification des droits : l'installateur et la désinstallation, après le
+// mot de passe du gardien, rétablissent les droits par défaut).
+const (
+	sddlProtected = "D:(A;;CCLCSWRPWPDTLOCRRC;;;SY)(A;;CCLCSWLOCRRCWD;;;BA)(A;;CCLCSWLOCRRC;;;IU)(A;;CCLCSWLOCRRC;;;SU)"
+	sddlDefault   = "D:(A;;CCLCSWRPWPDTLOCRRC;;;SY)(A;;CCDCLCSWRPWPDTLOCRSDRCWDWO;;;BA)(A;;CCLCSWLOCRRC;;;IU)(A;;CCLCSWLOCRRC;;;SU)"
+)
+
+func ProtectService(name string) error   { return runHidden("sc.exe", "sdset", name, sddlProtected) }
+func UnprotectService(name string) error { return runHidden("sc.exe", "sdset", name, sddlDefault) }

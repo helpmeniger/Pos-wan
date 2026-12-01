@@ -6,6 +6,7 @@ namespace Addons\Fiscal\Drivers\Niger;
 use Addons\Fiscal\DriverResult;
 use Addons\Fiscal\Drivers\AbstractDriver;
 use Addons\Fiscal\Secef\PontClient;
+use Addons\Fiscal\Secef\PontLauncher;
 use Addons\Fiscal\Secef\Secef;
 use App\Core\BusinessException;
 
@@ -37,9 +38,18 @@ final class EsfePontDriver extends AbstractDriver
         return ['testConnection', 'authenticate', 'certifyInvoice', 'getInvoiceStatus', 'issueCreditNote', 'getDeviceInfo'];
     }
 
+    /** Client du pont ; le jeton est créé et remis au pont automatiquement s'il manque. */
     private function client(): PontClient
     {
-        return new PontClient((string) Secef::config()['url_pont'], (string) ($this->secret('jeton_pont') ?? ''));
+        [$tok] = PontLauncher::ensureToken((int) $this->connector['id']);
+        return new PontClient((string) Secef::config()['url_pont'], $tok);
+    }
+
+    /** Pont démarré automatiquement s'il ne répond pas ; null si prêt. */
+    private function ready(): ?DriverResult
+    {
+        $why = PontLauncher::ensureRunning($this->client());
+        return $why === null ? null : DriverResult::fail(DriverResult::UNREACHABLE, $why);
     }
 
     /** Identifiants e-SECeF (déchiffrés au moment de l'envoi au pont local, jamais journalisés). */
@@ -58,12 +68,12 @@ final class EsfePontDriver extends AbstractDriver
 
     public function testConnection(): DriverResult
     {
-        if (!$this->secret('jeton_pont')) {
-            return DriverResult::fail(DriverResult::CONFIG_ERROR, 'Jeton du pont absent : générez-le dans Certification fiscale → MARWA SECEF CONNECT.');
-        }
         $acces = $this->acces();
         if (!$acces) {
             return DriverResult::fail(DriverResult::CONFIG_ERROR, 'Identifiant ou mot de passe e-SECeF non enregistré.');
+        }
+        if ($notReady = $this->ready()) {
+            return $notReady;
         }
         // D'abord : est-ce bien le pont MARWA SECEF qui répond (et dans quelle version) ?
         $e = $this->client()->call('GET', '/etat', null, 5);
@@ -113,8 +123,11 @@ final class EsfePontDriver extends AbstractDriver
             return DriverResult::fail(DriverResult::CONFIG_ERROR, $e->getMessage());
         }
         $acces = $this->acces();
-        if (!$acces || !$this->secret('jeton_pont')) {
-            return DriverResult::fail(DriverResult::CONFIG_ERROR, 'MARWA SECEF CONNECT n\'est pas configuré (identifiants e-SECeF ou jeton du pont).');
+        if (!$acces) {
+            return DriverResult::fail(DriverResult::CONFIG_ERROR, 'MARWA SECEF CONNECT n\'est pas configuré : enregistrez l\'identifiant et le mot de passe e-SECeF.');
+        }
+        if ($notReady = $this->ready()) {
+            return $notReady;
         }
         $body = ['facture' => $facture, 'certifier' => (bool) $c['certification_autorisee'], 'creer_articles' => (bool) $c['creer_articles'],
             'attente_s' => max(10, $this->timeout() - 5), 'acces' => $acces] + $this->options();
@@ -126,6 +139,9 @@ final class EsfePontDriver extends AbstractDriver
     {
         if (!preg_match('/^[a-f0-9]{64}$/', $idempotencyKey)) {
             return DriverResult::fail(DriverResult::CONFIG_ERROR, 'Clé de facture invalide.');
+        }
+        if ($notReady = $this->ready()) {
+            return $notReady;
         }
         $r = $this->client()->call('GET', '/factures/' . $idempotencyKey, null, 15);
         if ($r['status'] === 404) {

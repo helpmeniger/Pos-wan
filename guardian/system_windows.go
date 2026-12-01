@@ -132,7 +132,12 @@ func install() error {
 	}
 	s, err := m.OpenService(serviceName)
 	if err == nil {
-		// Mise à jour : arrêt, nouveau programme, même historique
+		// Mise à jour : droits par défaut rétablis (le service protégé ne s'arrête pas sinon), arrêt, nouveau programme
+		s.Close()
+		_ = platform.UnprotectService(serviceName)
+		if s, err = m.OpenService(serviceName); err != nil {
+			return err
+		}
 		stopService(s)
 		cur, err := s.Config()
 		if err != nil {
@@ -182,7 +187,11 @@ func install() error {
 			if ok := waitConsole(20 * time.Second); !ok {
 				return fmt.Errorf("le service tourne mais la console ne répond pas : voir %s", filepath.Join(dir, "guardian.log"))
 			}
-			fmt.Println("MARWA GUARDIAN installé : le service tourne et démarrera avec Windows.")
+			// Service protégé : ni arrêt ni suppression depuis services.msc (désinstallation : mot de passe du gardien)
+			if err := platform.ProtectService(serviceName); err != nil {
+				fmt.Fprintln(os.Stderr, "Avertissement : protection du service :", err)
+			}
+			fmt.Println("MARWA GUARDIAN installé : le service tourne, démarrera avec Windows et est protégé contre l'arrêt.")
 			return nil
 		}
 		if err == nil && st.State == svc.Stopped && i > 4 {
@@ -303,6 +312,16 @@ func singleInstance(name string) bool {
 }
 
 func uninstall() error {
+	if err := requireGuardianPassword(); err != nil {
+		return err
+	}
+	_ = platform.UnprotectService(serviceName)
+	cfg, _ := core.LoadConfig(platform.DataDir())
+	posDir := cfg.PosDir
+	if posDir == "" {
+		posDir = platform.RegString(`SOFTWARE\POSMarwaBureau`, "Dossier")
+	}
+	defer core.ReleaseLocks(posDir) // POS Marwa redevient désinstallable normalement
 	m, err := mgr.Connect()
 	if err != nil {
 		return fmt.Errorf("droits administrateur nécessaires : %w", err)

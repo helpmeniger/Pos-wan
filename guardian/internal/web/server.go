@@ -101,6 +101,10 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/destinations", s.auth(s.addDestination))
 	mux.HandleFunc("POST /api/destinations/{id}/retirer", s.auth(s.removeDestination))
 	mux.HandleFunc("POST /api/affichage", s.auth(s.display))
+	mux.HandleFunc("POST /api/reglages/temperature", s.auth(s.tempSettings))
+	mux.HandleFunc("POST /api/protection/desinstallation", s.auth(s.protUnlock))
+	mux.HandleFunc("POST /api/protection/accepter", s.auth(s.protAccept))
+	mux.HandleFunc("POST /api/protection/activer", s.auth(s.protToggle))
 	return s.guard(mux)
 }
 
@@ -162,6 +166,12 @@ func checkPassword(stored, pw string) bool {
 	}
 	got := argon2.IDKey([]byte(pw), salt, uint32(t), uint32(m), uint8(th), uint32(len(want)))
 	return subtle.ConstantTimeCompare(got, want) == 1
+}
+
+// VerifyPassword : mot de passe du gardien (désinstallation, mise à jour). Aucun mot de passe défini : accepté.
+func VerifyPassword(st *store.Store, pw string) bool {
+	stored := st.Get1("admin_mdp")
+	return stored == "" || checkPassword(stored, pw)
 }
 
 // SetPassword : mot de passe administrateur de la console (installateur, ou premier accès depuis ce PC).
@@ -450,7 +460,7 @@ func (s *Server) backups(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "etat": s.A.Status().Backups, "destinations": c.Destinations, "volumes": vols,
-		"reglages": map[string]any{"backup_warn_hours": c.BackupWarnHours, "backup_crit_hours": c.BackupCritHours, "restore_test_days": c.RestoreTestDays,
+		"reglages": map[string]any{"temp_warn_c": c.TempWarnC, "temp_crit_c": c.TempCritC, "temp_cold_c": c.TempColdC, "backup_warn_hours": c.BackupWarnHours, "backup_crit_hours": c.BackupCritHours, "restore_test_days": c.RestoreTestDays,
 			"pos_app_dir": c.PosAppDir, "mariadb_bin": c.MariaDBBin}})
 }
 
@@ -628,4 +638,110 @@ func (s *Server) display(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "menu": in.Menu})
+}
+
+// tempSettings : seuils de température (°C), contrôlés avant enregistrement.
+func (s *Server) tempSettings(w http.ResponseWriter, r *http.Request) {
+	var in struct {
+		Warn float64 `json:"temp_warn_c"`
+		Crit float64 `json:"temp_crit_c"`
+		Cold float64 `json:"temp_cold_c"`
+	}
+	if err := readBody(r, &in); err != nil {
+		fail(w, http.StatusBadRequest, "requête invalide")
+		return
+	}
+	if in.Cold < -20 || in.Cold >= in.Warn || in.Warn < 40 || in.Crit < in.Warn || in.Crit > 110 {
+		fail(w, http.StatusBadRequest, "seuils hors limites (froid < chaud ; chaud à partir de 40 °C ; critique entre le seuil chaud et 110 °C)")
+		return
+	}
+	c := s.A.Config()
+	c.TempWarnC, c.TempCritC, c.TempColdC = in.Warn, in.Crit, in.Cold
+	if err := s.A.SetConfig(c); err != nil {
+		fail(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+	_ = s.A.S.AddJournal("seuils de température", "administrateur", fmt.Sprintf("chaud %.0f °C, critique %.0f °C, froid %.0f °C", in.Warn, in.Crit, in.Cold), time.Now())
+	go s.A.CheckTemperature()
+	writeJSON(w, http.StatusOK, map[string]any{"ok": true})
+}
+
+// reauth : action sensible → mot de passe du gardien redemandé (même limite d'essais que la connexion). Refus en 403
+// (et non 401) : la session de la console reste ouverte.
+func (s *Server) reauth(w http.ResponseWriter, r *http.Request, in any, pw func() string) bool {
+	if err := readBody(r, in); err != nil {
+		fail(w, http.StatusBadRequest, "requête invalide")
+		return false
+	}
+	now := time.Now()
+	s.mu.Lock()
+	n := 0
+	for _, t := range s.fails {
+		if now.Sub(t) < 5*time.Minute {
+			n++
+		}
+	}
+	s.mu.Unlock()
+	if n >= 5 {
+		fail(w, http.StatusTooManyRequests, "trop d'essais : patientez 5 minutes")
+		return false
+	}
+	stored := s.A.S.Get1("admin_mdp")
+	if stored == "" || !checkPassword(stored, pw()) {
+		s.mu.Lock()
+		s.fails = append(s.fails, now)
+		s.mu.Unlock()
+		_ = s.A.S.AddJournal("action refusée", "console", "mot de passe du gardien incorrect", now)
+		fail(w, http.StatusForbidden, "mot de passe du gardien incorrect")
+		return false
+	}
+	return true
+}
+
+func (s *Server) protUnlock(w http.ResponseWriter, r *http.Request) {
+	var in struct {
+		MotDePasse string `json:"mot_de_passe"`
+	}
+	if !s.reauth(w, r, &in, func() string { return in.MotDePasse }) {
+		return
+	}
+	until, err := s.A.UnlockUninstall(15 * time.Minute)
+	if err != nil {
+		fail(w, http.StatusConflict, err.Error())
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "jusqua": until})
+}
+
+func (s *Server) protAccept(w http.ResponseWriter, r *http.Request) {
+	var in struct {
+		MotDePasse string `json:"mot_de_passe"`
+	}
+	if !s.reauth(w, r, &in, func() string { return in.MotDePasse }) {
+		return
+	}
+	if err := s.A.AcceptFiles(); err != nil {
+		fail(w, http.StatusConflict, err.Error())
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"ok": true})
+}
+
+func (s *Server) protToggle(w http.ResponseWriter, r *http.Request) {
+	var in struct {
+		MotDePasse string `json:"mot_de_passe"`
+		Actif      bool   `json:"actif"`
+	}
+	if !s.reauth(w, r, &in, func() string { return in.MotDePasse }) {
+		return
+	}
+	c := s.A.Config()
+	c.ProtectPos = in.Actif
+	if err := s.A.SetConfig(c); err != nil {
+		fail(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+	_ = s.A.S.AddJournal(map[bool]string{true: "protection de POS Marwa activée", false: "protection de POS Marwa désactivée"}[in.Actif], "administrateur", "", time.Now())
+	go s.A.CheckProtection()
+	writeJSON(w, http.StatusOK, map[string]any{"ok": true})
 }

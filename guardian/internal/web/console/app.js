@@ -17,7 +17,7 @@
     return 'il y a ' + Math.round(h / 24) + ' jours';
   };
   const SEV = { 1: ['Information', 'text-bg-primary'], 2: ['Avertissement', 'text-bg-warning'], 3: ['Critique', 'text-bg-danger'], 4: ['Urgence', 'text-bg-danger'] };
-  const TITLES = { tableau: 'Tableau de bord', incidents: 'Alertes et incidents', sauvegardes: 'Sauvegardes', journal: 'Journal et intégrité', configuration: 'Configuration' };
+  const TITLES = { protection: 'Protection de POS Marwa', tableau: 'Tableau de bord', incidents: 'Alertes et incidents', sauvegardes: 'Sauvegardes', journal: 'Journal et intégrité', configuration: 'Configuration' };
   const REASONS = { auto: 'Automatique', manuel: 'Manuelle', support_externe: 'Avant copie sur support', avant_migration: 'Avant mise à niveau de la base', avant_reprise_installation: 'Avant reprise' };
   const reason = (r) => REASONS[r] || (r.startsWith('avant_maj_module') ? 'Avant mise à jour d\'un module' : r.startsWith('avant_maj') ? 'Avant mise à jour de POS Marwa' : r.startsWith('avant_') ? 'Avant une opération' : r);
 
@@ -117,9 +117,14 @@
       fresh.length ? '' : (copies.length ? '<button type="button" class="btn btn-sm btn-outline-primary" data-act="copier">Copier maintenant</button>' : '<a class="btn btn-sm btn-primary" href="#sauvegardes"><i class="bi bi-usb-drive"></i> Ajouter</a>'));
     const sys = (st.disks || []).find((x) => x.system) || (st.disks || [])[0];
     if (sys) { const p = 100 * sys.free / sys.total; add(p >= 15 ? 'ok' : 'ko', 'Espace disque suffisant', size(sys.free) + ' libres (' + Math.round(p) + ' %)', ''); } else add('na', 'Espace disque suffisant', 'Non vérifié pour le moment', '');
+    const tp = st.temperatures; const g2 = b.reglages || {};
+    if (tp && tp.length) { const hi = tp[0].celsius, lo = tp[tp.length - 1].celsius; add(hi < g2.temp_warn_c && lo > g2.temp_cold_c ? 'ok' : 'ko', 'Température normale', hi >= g2.temp_warn_c ? Math.round(hi) + ' °C : trop chaud (aération, poussière, soleil)' : (lo <= g2.temp_cold_c ? Math.round(lo) + ' °C : trop froid' : Math.round(hi) + ' °C au plus chaud'), hi >= g2.temp_warn_c || lo <= g2.temp_cold_c ? '<a class="btn btn-sm btn-outline-primary" href="#incidents">Voir</a>' : ''); }
+    else add('na', 'Température normale', 'Non mesurable : ce PC ne fournit pas de capteur lisible', '');
     if (st.shutdowns_30d != null) add(st.shutdowns_30d ? 'ko' : 'ok', 'Aucun arrêt anormal du PC (30 jours)', st.shutdowns_30d ? st.shutdowns_30d + ' arrêt(s) anormal(aux) : voir les alertes ; un onduleur protège des coupures de courant.' : 'Aucun', st.shutdowns_30d ? '<a class="btn btn-sm btn-outline-primary" href="#incidents">Voir</a>' : '');
     const svc = st.services || []; const down = svc.filter((x) => x.exists && !x.running);
     add(!svc.length ? 'na' : (down.length ? 'ko' : 'ok'), 'Services de sécurité Windows en marche', !svc.length ? 'Non vérifiés' : (down.length ? 'Arrêté(s) : ' + down.map((x) => x.label || x.name).join(', ') : 'Pare-feu, Defender, journal des événements…'), '');
+    const pr = st.protection || {};
+    if (pr.applicable) add(pr.active && pr.locked && !(pr.changes || []).length ? 'ok' : 'ko', 'Logiciel POS Marwa protégé', !pr.active ? 'Protection désactivée' : ((pr.changes || []).length ? 'Fichiers du logiciel modifiés' : (pr.locked ? 'Désinstallation verrouillée, fichiers conformes' : 'Désinstallation non verrouillée')), pr.active && pr.locked && !(pr.changes || []).length ? '' : '<a class="btn btn-sm btn-outline-primary" href="#protection">Voir</a>');
     add(st.log_intact == null ? 'na' : (st.log_intact ? 'ok' : 'ko'), 'Historique de Guardian intact', st.log_intact == null ? 'Non vérifié' : (st.log_intact ? 'Aucune modification' : 'Modifié en dehors de Guardian'), st.log_intact === false ? '<a class="btn btn-sm btn-outline-danger" href="#journal">Voir</a>' : '');
     const checked = items.filter((i) => i.state === 'ok' || i.state === 'ko'); const ok = checked.filter((i) => i.state === 'ok').length;
     const ICON = { ok: 'bi-check-circle-fill text-success', ko: 'bi-exclamation-circle-fill text-warning', wait: 'bi-hourglass-split text-primary', na: 'bi-dash-circle text-secondary' };
@@ -134,7 +139,7 @@
   }
 
   // ------------------------------------------------------------------ navigation
-  const pages = { tableau: dashboard, incidents: incidents, sauvegardes: backups, journal: journal, configuration: configuration };
+  const pages = { protection: protectionPage, tableau: dashboard, incidents: incidents, sauvegardes: backups, journal: journal, configuration: configuration };
   function route() {
     const p = (location.hash || '#tableau').slice(1);
     const name = pages[p] ? p : 'tableau';
@@ -190,6 +195,7 @@
       line('Dernier démarrage de Windows', fmtDate(st.boot)),
       line('Mémoire disponible', st.memory ? size(st.memory.available) + ' sur ' + size(st.memory.total) : 'non vérifiée'),
       line('Processeur', st.cpu != null ? Math.round(st.cpu) + ' %' : 'non vérifié'),
+      line('Température', !st.temperatures ? 'non mesurable sur ce PC' : Math.round(st.temperatures[0].celsius) + ' °C (' + st.temperatures[0].sensor + ')', !st.temperatures ? 'text-secondary' : (st.temperatures[0].celsius >= 80 ? 'text-danger fw-semibold' : 'text-success')),
       line('Arrêts anormaux (30 jours)', String(st.shutdowns_30d ?? 0), st.shutdowns_30d >= 2 ? 'text-warning fw-semibold' : ''),
       line('Services Windows essentiels', svc.length ? (down.length ? down.length + ' arrêté(s)' : 'en marche') : 'non vérifiés', down.length ? 'text-danger fw-semibold' : 'text-success'),
       line('Historique de Guardian', st.log_intact === false ? 'modifié !' : (st.log_intact ? 'intact' : 'non vérifié'), st.log_intact === false ? 'text-danger fw-semibold' : 'text-success'),
@@ -302,6 +308,40 @@
     $('#copyNow').disabled = true; setTimeout(() => backups().catch(() => {}), 3000);
   });
 
+  // ------------------------------------------------------------------ protection de POS Marwa
+  let prActive = true;
+  async function protectionPage() {
+    const d = await api('/api/etat');
+    const p = (d.systeme || {}).protection || {};
+    prActive = !!p.active;
+    const k = [];
+    if (!p.applicable) {
+      k.push(kpi('bg-g7', 'bi-shield-lock', 'Protection de POS Marwa', 'Non applicable', p.note || 'POS Marwa Bureau non trouvé'));
+    } else {
+      k.push(kpi(!p.active ? 'bg-g7' : (p.locked ? 'bg-g1' : 'bg-g3'), 'bi-lock', 'Désinstallation de POS Marwa', !p.active ? 'Protection désactivée' : (p.unlocked_until ? 'Autorisée' : (p.locked ? 'Verrouillée' : 'Non verrouillée')), p.unlocked_until ? 'jusqu\'à ' + fmtDate(p.unlocked_until) : (p.uninstaller || '')));
+      const bad = (p.changes || []).length;
+      k.push(kpi(!p.active ? 'bg-g7' : (bad ? 'bg-g5' : 'bg-g1'), 'bi-file-earmark-check', 'Fichiers du logiciel', !p.active ? '—' : (bad ? 'Modifiés' : 'Conformes'), (p.files || 0) + ' fichiers surveillés' + (p.version ? ' · v' + p.version : '')));
+      k.push(kpi('bg-g2', 'bi-clock-history', 'Dernier contrôle', p.checked ? since(p.checked) : '—', 'toutes les 5 minutes'));
+    }
+    $('#prKpis').innerHTML = k.join('');
+    $('#prNote').innerHTML = (d.systeme.errors || {}).protection ? `<div class="alert alert-warning small">${esc(d.systeme.errors.protection)}</div>` : '';
+    $('#prFiles').innerHTML = (p.changes || []).length ? '<ul class="list-group list-group-flush">' + p.changes.map((c) => `<li class="list-group-item small text-danger">${esc(c)}</li>`).join('') + '</ul>'
+      : `<div class="empty-row small"><i class="bi bi-check2-circle text-success fs-4 d-block"></i>${p.active && p.applicable ? 'Aucune différence avec la référence.' : 'Surveillance inactive.'}</div>`;
+    $('#prToggle').innerHTML = prActive ? '<i class="bi bi-toggle-on"></i> Désactiver la protection' : '<i class="bi bi-toggle-off"></i> Activer la protection';
+  }
+  document.querySelectorAll('[data-pr]').forEach((b) => b.addEventListener('click', async () => {
+    const msg = $('#prMsg'); const pw = $('#prPw').value;
+    if (!pw) { msg.className = 'small mt-2 text-danger'; msg.textContent = 'Saisissez le mot de passe du gardien.'; return; }
+    const act = b.dataset.pr;
+    if (act === 'activer' && prActive && !confirm('Désactiver la protection de POS Marwa ? La désinstallation ne sera plus verrouillée.')) return;
+    const body = { mot_de_passe: pw }; if (act === 'activer') body.actif = !prActive;
+    const r = await api('/api/protection/' + act, { method: 'POST', body });
+    $('#prPw').value = '';
+    msg.className = 'small mt-2 ' + (r.ok ? 'text-success' : 'text-danger');
+    msg.textContent = r.ok ? ({ desinstallation: 'Désinstallation de POS Marwa autorisée jusqu\'à ' + fmtDate(r.jusqua) + '. Elle sera de nouveau verrouillée ensuite.', accepter: 'État actuel accepté comme référence.', activer: 'Réglage enregistré.' }[act]) : r.erreur;
+    setTimeout(() => protectionPage().catch(() => {}), 800);
+  }));
+
   // ------------------------------------------------------------------ journal
   async function journal() {
     const d = await api('/api/journal');
@@ -326,7 +366,13 @@
         <div class="col-12"><label class="form-label" for="s4">Dossier de l'application POS Marwa (WampServer seulement)</label><input id="s4" class="form-control form-control-sm" value="${esc(g.pos_app_dir)}" placeholder="ex. C:\\wamp64\\www\\pos"></div>
         <div class="col-12"><label class="form-label" for="s5">Dossier des programmes MariaDB/MySQL (vide = celui de POS Marwa Bureau)</label><input id="s5" class="form-control form-control-sm" value="${esc(g.mariadb_bin)}" placeholder="ex. C:\\wamp64\\bin\\mariadb\\mariadb11.4\\bin"></div>
         <div class="col-12"><div id="setMsg" class="small"></div><button class="btn btn-sm btn-primary mt-1"><i class="bi bi-check2"></i> Enregistrer</button></div></div></form></div>
-      <div class="col-12"><div class="card"><div class="card-header"><i class="bi bi-layout-sidebar-reverse"></i> Affichage</div><div class="card-body d-flex flex-wrap align-items-center gap-3">
+      <div class="col-lg-6"><form class="card h-100" id="tempSet"><div class="card-header"><i class="bi bi-thermometer-half"></i> Température de l'ordinateur</div><div class="card-body row g-2">
+        <div class="col-12 small text-secondary">Mesure actuelle : ${(st.temperatures || []).map((t) => esc(t.sensor) + ' : <b>' + Math.round(t.celsius) + ' °C</b>').join(' · ') || 'aucun capteur lisible sur ce PC (fréquent sur les PC de bureau)'}</div>
+        <div class="col-4"><label class="form-label" for="t1">Chaud à partir de (°C)</label><input id="t1" type="number" min="40" max="110" class="form-control form-control-sm" value="${g.temp_warn_c}"></div>
+        <div class="col-4"><label class="form-label" for="t2">Surchauffe critique (°C)</label><input id="t2" type="number" min="40" max="110" class="form-control form-control-sm" value="${g.temp_crit_c}"></div>
+        <div class="col-4"><label class="form-label" for="t3">Trop froid sous (°C)</label><input id="t3" type="number" min="-20" max="39" class="form-control form-control-sm" value="${g.temp_cold_c}"></div>
+        <div class="col-12"><div id="tempMsg" class="small"></div><button class="btn btn-sm btn-primary mt-1"><i class="bi bi-check2"></i> Enregistrer</button></div></div></form></div>
+      <div class="col-lg-6"><div class="card h-100"><div class="card-header"><i class="bi bi-layout-sidebar-reverse"></i> Affichage</div><div class="card-body d-flex flex-wrap align-items-center gap-3">
         <span class="small">Position du menu</span>
         <div class="btn-group btn-group-sm" role="group" aria-label="Position du menu">
           <input type="radio" class="btn-check" name="menuPos" id="mp1" value="droite" ${document.body.classList.contains('menu-left') ? '' : 'checked'}><label class="btn btn-outline-secondary" for="mp1"><i class="bi bi-layout-sidebar-reverse"></i> À droite (comme POS Marwa)</label>
@@ -334,13 +380,19 @@
         </div><span id="menuMsg" class="small"></span></div></div></div>
       <div class="col-12"><div class="card"><div class="card-header"><i class="bi bi-eye"></i> Ce que MARWA GUARDIAN surveille sur ce poste</div><div class="card-body small">
         <ul class="mb-2">
-          <li>Espace des disques, mémoire et processeur (valeurs mesurées, gardées 7 jours).</li>
+          <li>Espace des disques, mémoire et processeur (valeurs mesurées, gardées 7 jours) ; température de l'ordinateur quand un capteur est lisible (surchauffe, trop froid).</li>
           <li>Journal « Système » de Windows : arrêts anormaux, écrans bleus, erreurs matérielles, erreurs de disque, redémarrages.</li>
           <li>Services Windows essentiels : journal des événements, WMI, pare-feu, Microsoft Defender, DHCP, DNS (état seulement).</li>
           <li>POS Marwa : programme, application et base de données qui répondent ; journal de récupération de la base après un arrêt brutal.</li>
+          <li>Protection de POS Marwa : désinstallation verrouillée (mot de passe du gardien), fichiers du logiciel surveillés, copie du logiciel sur clé USB détectée.</li>
           <li>Sauvegardes de POS Marwa : empreinte et lecture complète de chaque sauvegarde, ancienneté, échecs de la sauvegarde automatique ; test de restauration dans une base séparée ; copies vers les destinations choisies (avec la configuration de POS Marwa).</li>
         </ul>
-        <p class="text-secondary mb-0">MARWA GUARDIAN ne lit ni le contenu des ventes ni les mots de passe, n'envoie rien sur Internet, ne modifie ni ne supprime les sauvegardes de POS Marwa et n'arrête aucun programme. Les seuls fichiers qu'il supprime sont ses propres copies anciennes (rotation), dans son dossier « MARWA GUARDIAN » sur chaque destination. La protection des fichiers, des accès, du réseau et de l'antivirus arrive aux phases suivantes.</p></div></div></div></div>`;
+        <p class="text-secondary mb-0">MARWA GUARDIAN ne lit ni le contenu des ventes ni les mots de passe, n'envoie rien sur Internet, ne modifie ni ne supprime les sauvegardes de POS Marwa et n'arrête aucun programme. Les seuls fichiers qu'il supprime sont ses propres copies anciennes (rotation), dans son dossier « MARWA GUARDIAN » sur chaque destination ; il ne modifie que les droits du désinstallateur de POS Marwa (verrou). La surveillance des accès, du réseau et de l'antivirus arrive aux phases suivantes.</p></div></div></div></div>`;
+    $('#tempSet').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const r = await api('/api/reglages/temperature', { method: 'POST', body: { temp_warn_c: Number($('#t1').value), temp_crit_c: Number($('#t2').value), temp_cold_c: Number($('#t3').value) } });
+      $('#tempMsg').className = 'small ' + (r.ok ? 'text-success' : 'text-danger'); $('#tempMsg').textContent = r.ok ? 'Seuils enregistrés.' : r.erreur;
+    });
     document.querySelectorAll('input[name=menuPos]').forEach((x) => x.addEventListener('change', async () => {
       const r = await api('/api/affichage', { method: 'POST', body: { menu: x.value } });
       if (r.ok) applyMenu(r.menu);

@@ -12,6 +12,7 @@
 //	guardian console          ouvre la console dans une fenêtre Edge
 //	guardian mot-de-passe     définit le mot de passe administrateur de la console
 //	guardian verifier         contrôle l'intégrité de l'historique
+//	guardian verifier-mdp     contrôle le mot de passe du gardien (GUARDIAN_MOT_DE_PASSE) : mise à jour, désinstallation
 package main
 
 import (
@@ -61,6 +62,8 @@ func main() {
 		err = accueil()
 	case "demarrer":
 		err = startService()
+	case "verifier-mdp":
+		err = requireGuardianPassword()
 	case "mot-de-passe":
 		err = setPassword()
 	case "verifier":
@@ -175,4 +178,28 @@ func verify() error {
 		return nil
 	}
 	return fmt.Errorf("historique modifié : %s", strings.Join(bad, " ; "))
+}
+
+// requireGuardianPassword : mise à jour et désinstallation exigent le mot de passe du gardien (variable
+// GUARDIAN_MOT_DE_PASSE transmise par l'installateur, sinon demandé dans la fenêtre). Sans mot de passe défini : accepté.
+func requireGuardianPassword() error {
+	_, _, s, _, err := setup()
+	if err != nil {
+		return err
+	}
+	defer s.Close()
+	if s.Get1("admin_mdp") == "" {
+		return nil
+	}
+	pw, ok := os.LookupEnv("GUARDIAN_MOT_DE_PASSE")
+	if !ok {
+		fmt.Print("Mot de passe du gardien : ")
+		line, _ := bufio.NewReader(os.Stdin).ReadString('\n')
+		pw = strings.TrimRight(line, "\r\n")
+	}
+	if !web.VerifyPassword(s, pw) {
+		_ = s.AddJournal("désinstallation ou mise à jour refusée", "installateur", "mot de passe du gardien incorrect", time.Now())
+		return errors.New("mot de passe du gardien incorrect : opération refusée")
+	}
+	return nil
 }

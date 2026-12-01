@@ -284,3 +284,34 @@ func TestBackupEndpoints(t *testing.T) {
 		t.Fatal("action sans jeton refusée")
 	}
 }
+
+func TestProtectionAndTemperatureEndpoints(t *testing.T) {
+	c, s, _ := setup(t)
+	_ = SetPassword(s, "Caisse-Securisee-2026")
+	_, d := c.do("POST", "/api/connexion", `{"mot_de_passe":"Caisse-Securisee-2026"}`, nil)
+	c.csrf = d["csrf"].(string)
+	// Mauvais mot de passe : refusé en 403 (la session reste ouverte)
+	if code, d := c.do("POST", "/api/protection/activer", `{"mot_de_passe":"faux","actif":false}`, nil); code != 403 || !strings.Contains(d["erreur"].(string), "incorrect") {
+		t.Fatalf("mot de passe du gardien exigé : %d %v", code, d)
+	}
+	if code, _ := c.do("GET", "/api/etat", "", nil); code != 200 {
+		t.Fatal("session toujours ouverte après un refus")
+	}
+	if code, _ := c.do("POST", "/api/protection/activer", `{"mot_de_passe":"Caisse-Securisee-2026","actif":false}`, nil); code != 200 {
+		t.Fatal("désactivation avec le bon mot de passe")
+	}
+	// POS Marwa Bureau absent : autorisation de désinstaller sans objet
+	if code, _ := c.do("POST", "/api/protection/desinstallation", `{"mot_de_passe":"Caisse-Securisee-2026"}`, nil); code != 409 {
+		t.Fatalf("sans POS Marwa Bureau : 409 attendu, %d", code)
+	}
+	// Seuils de température contrôlés
+	if code, _ := c.do("POST", "/api/reglages/temperature", `{"temp_warn_c":30,"temp_crit_c":90,"temp_cold_c":5}`, nil); code != 400 {
+		t.Fatal("seuil chaud trop bas refusé")
+	}
+	if code, _ := c.do("POST", "/api/reglages/temperature", `{"temp_warn_c":75,"temp_crit_c":88,"temp_cold_c":8}`, nil); code != 200 {
+		t.Fatal("seuils valides enregistrés")
+	}
+	if !VerifyPassword(s, "Caisse-Securisee-2026") || VerifyPassword(s, "faux") {
+		t.Fatal("VerifyPassword")
+	}
+}

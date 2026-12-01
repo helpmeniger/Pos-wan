@@ -164,6 +164,10 @@ Section "POS Marwa (obligatoire)" SecMain
   CreateShortcut "$SMPROGRAMS\POS Marwa\Désinstaller POS Marwa.lnk" "$INSTDIR\Desinstaller.exe"
 
   ; Désinstallation (Paramètres → Applications)
+  ; MARWA GUARDIAN peut verrouiller le désinstallateur (protection de POS Marwa) : droits rétablis pour le réécrire ;
+  ; Guardian le verrouille de nouveau dans les 5 minutes.
+  nsExec::Exec 'icacls "$INSTDIR\Desinstaller.exe" /reset'
+  Pop $0
   WriteUninstaller "$INSTDIR\Desinstaller.exe"
   WriteRegStr HKLM "Software\POSMarwaBureau" "Dossier" "$INSTDIR"
   WriteRegStr HKLM "Software\POSMarwaBureau" "Version" "${VERSION}"

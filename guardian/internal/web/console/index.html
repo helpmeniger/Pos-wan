@@ -38,6 +38,7 @@
       <a class="side-link" href="#incidents" data-page="incidents"><i class="bi bi-exclamation-triangle"></i> Alertes et incidents <span class="side-count" id="navCount"></span></a>
       <div class="side-group">Protection des données</div>
       <a class="side-link" href="#sauvegardes" data-page="sauvegardes"><i class="bi bi-hdd-stack"></i> Sauvegardes</a>
+      <a class="side-link" href="#protection" data-page="protection"><i class="bi bi-shield-lock"></i> Protection de POS Marwa</a>
       <div class="side-group">Administration</div>
       <a class="side-link" href="#journal" data-page="journal"><i class="bi bi-journal-check"></i> Journal et intégrité</a>
       <a class="side-link" href="#configuration" data-page="configuration"><i class="bi bi-gear"></i> Configuration</a>
@@ -98,6 +99,36 @@
               </form>
             </div>
           </div>
+        </div>
+      </section>
+
+      <section id="p-protection" class="page d-none">
+        <div class="row g-3 mb-3" id="prKpis"></div>
+        <div id="prNote"></div>
+        <div class="row g-3">
+          <div class="col-xl-7">
+            <form class="card mb-3" id="prForm"><div class="card-header"><i class="bi bi-key"></i> Actions protégées par le mot de passe du gardien</div>
+              <div class="card-body">
+                <label class="form-label" for="prPw">Mot de passe du gardien</label>
+                <input id="prPw" type="password" class="form-control mb-3" autocomplete="current-password" required>
+                <div class="d-flex flex-wrap gap-2">
+                  <button type="button" class="btn btn-warning" data-pr="desinstallation"><i class="bi bi-unlock"></i> Autoriser la désinstallation de POS Marwa (15 min)</button>
+                  <button type="button" class="btn btn-outline-primary" data-pr="accepter"><i class="bi bi-check2-square"></i> Accepter l'état actuel des fichiers</button>
+                  <button type="button" class="btn btn-outline-secondary" data-pr="activer" id="prToggle"></button>
+                </div>
+                <div id="prMsg" class="small mt-2"></div>
+              </div></form>
+            <div class="card mb-3"><div class="card-header"><i class="bi bi-file-earmark-diff"></i> Fichiers du logiciel</div><div id="prFiles"></div></div>
+          </div>
+          <div class="col-xl-5"><div class="card"><div class="card-header"><i class="bi bi-info-circle"></i> Ce que fait la protection, et ses limites</div><div class="card-body small">
+            <ul class="mb-2">
+              <li><b>Désinstallation verrouillée</b> : le désinstallateur de POS Marwa n'est accessible qu'au compte SYSTEM. Pour désinstaller : bouton ci-contre, avec le mot de passe du gardien (15 minutes).</li>
+              <li><b>Fichiers du logiciel surveillés</b> (programme, PHP, MariaDB) : modification, ajout ou suppression hors mise à jour → alerte. Une mise à jour de POS Marwa est reconnue.</li>
+              <li><b>Copie du logiciel</b> sur une clé USB ou un disque externe → alerte critique (les sauvegardes de MARWA GUARDIAN ne comptent pas).</li>
+              <li><b>MARWA GUARDIAN se protège</b> : il ne s'arrête pas depuis « Services » ; sa mise à jour et sa désinstallation exigent son mot de passe.</li>
+            </ul>
+            <p class="text-secondary mb-0"><b>Limites</b> : aucune protection n'est inviolable. Un administrateur de Windows peut toujours reprendre la main, et le compte qui fait tourner POS Marwa doit pouvoir lire ses fichiers : une copie ne peut pas être empêchée, seulement détectée. Une copie ne fonctionne pas sur un autre PC sans licence. Pour une protection forte : gardez le compte administrateur de Windows pour vous seul, et donnez aux caissiers un compte Windows standard.</p>
+          </div></div></div>
         </div>
       </section>
 

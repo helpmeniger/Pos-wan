@@ -60,17 +60,19 @@ func (a *Agent) Config() Config { return a.cfg() }
 
 // Status : état courant affiché par la console (dernières valeurs mesurées, jamais inventées).
 type Status struct {
-	UpdatedAt   time.Time          `json:"updated_at"`
-	Boot        time.Time          `json:"boot"`
-	CPU         *float64           `json:"cpu"`
-	Memory      *platform.Memory   `json:"memory"`
-	Disks       []platform.Disk    `json:"disks"`
-	Pos         PosStatus          `json:"pos"`
-	Services    []platform.Service `json:"services"`
-	Shutdowns30 int                `json:"shutdowns_30d"`
-	LogIntact   *bool              `json:"log_intact"`
-	Backups     BackupStatus       `json:"backups"`
-	Errors      map[string]string  `json:"errors"` // contrôle → erreur de lecture (honnêteté : « non vérifié »)
+	UpdatedAt   time.Time              `json:"updated_at"`
+	Boot        time.Time              `json:"boot"`
+	CPU         *float64               `json:"cpu"`
+	Memory      *platform.Memory       `json:"memory"`
+	Disks       []platform.Disk        `json:"disks"`
+	Pos         PosStatus              `json:"pos"`
+	Services    []platform.Service     `json:"services"`
+	Shutdowns30 int                    `json:"shutdowns_30d"`
+	LogIntact   *bool                  `json:"log_intact"`
+	Backups     BackupStatus           `json:"backups"`
+	Protection  ProtectionStatus       `json:"protection"`
+	Temps       []platform.Temperature `json:"temperatures"` // nil : aucun capteur lisible (Errors["temperature"])
+	Errors      map[string]string      `json:"errors"`       // contrôle → erreur de lecture (honnêteté : « non vérifié »)
 }
 
 // PosStatus : POS Marwa vu par l'agent.
@@ -149,6 +151,8 @@ func (a *Agent) Run(ctx context.Context) {
 		{name: "arrêts anormaux", every: 10 * time.Minute, fn: a.CheckShutdowns},
 		{name: "POS Marwa", every: 30 * time.Second, fn: a.CheckPos},
 		{name: "système", every: time.Minute, fn: a.CheckSystem},
+		{name: "température", every: 2 * time.Minute, fn: a.CheckTemperature},
+		{name: "protection de POS Marwa", every: 5 * time.Minute, fn: a.CheckProtection},
 		{name: "erreurs disque", every: 15 * time.Minute, fn: a.CheckDiskErrors},
 		{name: "services Windows", every: 5 * time.Minute, fn: a.CheckServices},
 		{name: "redémarrages", every: 30 * time.Minute, fn: a.CheckReboots},

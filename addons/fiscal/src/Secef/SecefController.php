@@ -49,7 +49,7 @@ final class SecefController extends Controller
     private static function pont(?array $c = null): PontClient
     {
         $c ??= self::connector();
-        return new PontClient((string) Secef::config()['url_pont'], $c ? (string) (Secrets::get((int) $c['id'], 'jeton_pont') ?? '') : '');
+        return new PontClient((string) Secef::config()['url_pont'], $c ? PontLauncher::ensureToken((int) $c['id'], Auth::id())[0] : '');
     }
 
     private static function acces(array $c): array
@@ -73,9 +73,12 @@ final class SecefController extends Controller
     {
         $c = self::connector();
         $etat = null;
-        if ($c && Secrets::get((int) $c['id'], 'jeton_pont')) {
-            $r = self::pont($c)->call('GET', '/etat', null, 4);
-            $etat = $r['ok'] ? $r['data'] : ['erreur' => $r['error'] ?? 'pont injoignable'];
+        if ($c && Secrets::get((int) $c['id'], 'identifiant') !== null) {
+            // Identifiants enregistrés : jeton et pont automatiques (aucune étape manuelle)
+            $client = self::pont($c);
+            $why = PontLauncher::ensureRunning($client, 0);
+            $r = $client->call('GET', '/etat', null, 4);
+            $etat = $r['ok'] ? $r['data'] : ['erreur' => $r['error'] ?? ($why ?? 'pont injoignable : il démarre, rechargez la page dans quelques secondes')];
         }
         $others = DB::all('SELECT p.name FROM fiscal_profiles p WHERE p.active = 1 AND (p.connector_id IS NULL OR p.connector_id <> ?)', [$c['id'] ?? 0]);
         view('fiscal::secef/index', ['title' => 'MARWA SECEF CONNECT', 'tab' => 'secef', 'cfg' => Secef::config(), 'connector' => $c,
@@ -151,7 +154,8 @@ final class SecefController extends Controller
             Secrets::put((int) $c['id'], 'mot_de_passe', $pw, Auth::id());
         }
         Audit::log('secef.acces', null, null, ['identifiant' => $id !== '' ? 'modifié' : 'inchangé', 'mot_de_passe' => $pw !== '' ? 'modifié' : 'inchangé']);
-        flash('success', 'Identifiants e-SECeF enregistrés (chiffrés ; jamais réaffichés).');
+        PontLauncher::ensureRunning(self::pont($c), 0); // jeton remis au pont et pont démarré, sans autre étape
+        flash('success', 'Identifiants e-SECeF enregistrés (chiffrés ; jamais réaffichés). Le pont est préparé automatiquement.');
         redirect('/fiscal/secef');
     }
 
@@ -195,31 +199,18 @@ final class SecefController extends Controller
         if ($pw !== '') {
             Secrets::put((int) $c['id'], 'mot_de_passe', $pw, Auth::id());
         }
-        $nouveauJeton = !Secrets::get((int) $c['id'], 'jeton_pont');
-        if ($nouveauJeton) {
-            [, $written] = self::newToken($c);
-            if (!$written) {
-                Audit::log('secef.express', null, null, ['regime' => $regime, 'reel' => $reel, 'jeton' => 'à copier']);
-                flash('warning', 'Configuration enregistrée. Le jeton du pont n\'a pas pu être écrit dans pont-secef\\jeton.txt : copiez-le ci-dessous.');
-                redirect('/fiscal/secef');
-            }
-        }
-        Audit::log('secef.express', null, null, ['regime' => $regime, 'reel' => $reel, 'ventes' => setting('fiscal_choix_caisse')]);
+        [, $written] = PontLauncher::ensureToken((int) $c['id'], Auth::id());
+        Audit::log('secef.express', null, null, ['regime' => $regime, 'reel' => $reel, 'ventes' => setting('fiscal_choix_caisse'), 'jeton_remis' => $written]);
         if ($reel && !empty($cfg['certification_autorisee'])) {
             Audit::log('secef.certification_autorisee', null, null, ['via' => 'configuration rapide']);
         }
-        // Le pont démarre dans les 10 secondes après la création du jeton (édition Bureau) : on l'attend, puis on teste
-        $pont = self::pont($c);
-        $up = false;
-        for ($i = 0, $n = $nouveauJeton ? 15 : 2; $i < $n && !$up; $i++) {
-            $up = $pont->call('GET', '/etat', null, 2)['ok'];
-            if (!$up && $i < $n - 1) {
-                sleep(1);
-            }
+        if (!$written) {
+            flash('warning', 'Configuration enregistrée, mais le dossier du pont n\'est pas accessible en écriture (pont-secef\\jeton.txt) : vérifiez les droits du dossier de POS Marwa.');
+            redirect('/fiscal/secef');
         }
-        if (!$up) {
-            flash('warning', 'Configuration enregistrée. Le pont MARWA SECEF ne répond pas encore'
-                . (\App\Core\Env::get('POS_EDITION', '') === 'bureau' ? ' : il démarre avec POS Marwa ; revenez sur cette page dans une minute puis « Tester la connexion ».' : ' : démarrez-le (demarrer-pont-secef.bat), puis « Tester la connexion ».'));
+        // Pont démarré automatiquement (édition Bureau : par POS Marwa ; sinon : par cette page), puis test de connexion
+        if ($why = PontLauncher::ensureRunning(self::pont($c), 20)) {
+            flash('warning', 'Configuration enregistrée. ' . $why);
             redirect('/fiscal/secef');
         }
         $driver = DriverRegistry::make($c);
@@ -269,6 +260,7 @@ final class SecefController extends Controller
     public function test(): void
     {
         $c = $this->attempt(fn() => self::requireConnector(), '/fiscal/secef');
+        PontLauncher::ensureToken((int) $c['id'], Auth::id());
         $driver = DriverRegistry::make($c);
         $r = FiscalEngine::call($driver, $c, null, 'testConnection', fn() => $driver->testConnection());
         DB::update('fiscal_connectors', ['status' => $r->isOk() ? 'ok' : 'error', 'last_test_at' => date('Y-m-d H:i:s'), 'last_test_message' => mb_substr($r->message, 0, 255)], 'id = ?', [$c['id']]);

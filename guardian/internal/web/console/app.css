@@ -113,3 +113,4 @@ dialog.dlg .modal-content { border: 0; }
 }
 
 #bkDir { max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: rtl; text-align: left; }
+.kpi .kpi-sub { overflow-wrap: anywhere; }

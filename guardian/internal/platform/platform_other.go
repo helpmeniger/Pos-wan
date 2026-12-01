@@ -11,6 +11,7 @@ package platform
 import (
 	"bufio"
 	"encoding/json"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -175,3 +176,47 @@ func LowPriority(cmd *exec.Cmd) *exec.Cmd {
 }
 
 func ExeName(n string) string { return n }
+
+// Temperatures : capteurs de Linux (/sys/class/thermal), ou fichier d'exemples temperatures.json pour les essais.
+func Temperatures() ([]Temperature, error) {
+	if f := fixtures(); f != "" {
+		if b, err := os.ReadFile(filepath.Join(f, "temperatures.json")); err == nil {
+			var t []Temperature
+			if err := json.Unmarshal(b, &t); err != nil {
+				return nil, err
+			}
+			if len(t) == 0 {
+				return nil, ErrNoSensor
+			}
+			return t, nil
+		}
+	}
+	zones, _ := filepath.Glob("/sys/class/thermal/thermal_zone*")
+	var b strings.Builder
+	for _, z := range zones {
+		typ, _ := os.ReadFile(filepath.Join(z, "type"))
+		v, err := os.ReadFile(filepath.Join(z, "temp"))
+		if err != nil {
+			continue
+		}
+		milli, err := strconv.ParseFloat(strings.TrimSpace(string(v)), 64)
+		if err != nil {
+			continue
+		}
+		fmt.Fprintf(&b, "sys|%s (%s)|%.1f|C\n", strings.TrimSpace(string(typ)), filepath.Base(z), milli/1000)
+	}
+	t := ParseTemperatureLines(b.String())
+	if len(t) == 0 {
+		return nil, ErrNoSensor
+	}
+	return t, nil
+}
+
+// LockFile : hors Windows (essais) : plus aucun droit sur le fichier.
+func LockFile(path string) error { return os.Chmod(path, 0) }
+
+// UnlockFile : droits d'origine.
+func UnlockFile(path string) error { return os.Chmod(path, 0o755) }
+
+func ProtectService(string) error   { return nil }
+func UnprotectService(string) error { return nil }

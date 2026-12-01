@@ -5,6 +5,8 @@ package platform
 
 import (
 	"encoding/xml"
+	"errors"
+	"math"
 	"strconv"
 	"strings"
 	"time"
@@ -116,4 +118,47 @@ type Volume struct {
 	Root      string `json:"root"`
 	Label     string `json:"label"`
 	Removable bool   `json:"removable"`
+}
+
+// Temperature : mesure d'un capteur de température de l'ordinateur.
+type Temperature struct {
+	Sensor  string  `json:"sensor"`
+	Celsius float64 `json:"celsius"`
+	Source  string  `json:"source"` // acpi, perf (Windows), sys (Linux), essai
+}
+
+// ErrNoSensor : l'ordinateur ne fournit aucune mesure de température lisible.
+var ErrNoSensor = errors.New("aucun capteur de température lisible (fréquent sur les PC de bureau : Windows ne fournit pas toujours cette mesure)")
+
+// PlausibleTemp : écarte les valeurs impossibles (capteur absent ou défectueux).
+func PlausibleTemp(c float64) bool { return c > -40 && c < 130 }
+
+// ParseTemperatureLines : lignes « source|capteur|valeur|unité » ; unités dK (dixièmes de kelvin), K ou C.
+func ParseTemperatureLines(raw string) []Temperature {
+	var out []Temperature
+	seen := map[string]bool{}
+	for _, line := range strings.Split(strings.ReplaceAll(raw, "\r", ""), "\n") {
+		f := strings.Split(strings.TrimSpace(line), "|")
+		if len(f) != 4 {
+			continue
+		}
+		v, err := strconv.ParseFloat(strings.ReplaceAll(strings.TrimSpace(f[2]), ",", "."), 64)
+		if err != nil {
+			continue
+		}
+		switch f[3] {
+		case "dK":
+			v = v/10 - 273.15
+		case "K":
+			v -= 273.15
+		}
+		v = math.Round(v*10) / 10
+		name := strings.TrimSpace(f[1])
+		if !PlausibleTemp(v) || name == "" || seen[f[0]+name] {
+			continue
+		}
+		seen[f[0]+name] = true
+		out = append(out, Temperature{Sensor: name, Celsius: v, Source: f[0]})
+	}
+	return out
 }

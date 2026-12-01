@@ -34,6 +34,14 @@ type Config struct {
 	RestoreTestDays int           `json:"restore_test_days"` // test de restauration au moins tous les N jours (0 = jamais automatiquement)
 	Destinations    []Destination `json:"destinations"`      // copies des sauvegardes vérifiées
 
+	// Température (capteurs de l'ordinateur) : surchauffe et froid
+	TempWarnC float64 `json:"temp_warn_c"` // à partir de : avertissement « chaud »
+	TempCritC float64 `json:"temp_crit_c"` // à partir de : critique « surchauffe »
+	TempColdC float64 `json:"temp_cold_c"` // en dessous : avertissement « trop froid »
+
+	// Protection de POS Marwa (désinstallation verrouillée, fichiers surveillés, copie détectée)
+	ProtectPos bool `json:"protect_pos"`
+
 	// Console : position du menu, comme dans POS Marwa (« droite » par défaut, ou « gauche »)
 	MenuPosition string `json:"menu_position"`
 }
@@ -57,7 +65,8 @@ func (d Destination) Name() string {
 
 func Defaults() Config {
 	return Config{Port: 8750, DiskWarnPercent: 15, DiskCritPercent: 5, DiskCritBytes: 2 << 30, MemWarnPercent: 10, MemCritPercent: 5,
-		CPUWarnPercent: 90, RebootsPerDayWarn: 3, MonitorPerformance: true, BackupWarnHours: 26, BackupCritHours: 72, RestoreTestDays: 7}
+		CPUWarnPercent: 90, RebootsPerDayWarn: 3, MonitorPerformance: true, BackupWarnHours: 26, BackupCritHours: 72, RestoreTestDays: 7,
+		TempWarnC: 80, TempCritC: 90, TempColdC: 5, ProtectPos: true}
 }
 
 // LoadConfig lit guardian.json (et le crée avec les valeurs par défaut s'il n'existe pas).
@@ -83,6 +92,9 @@ func LoadConfig(dir string) (Config, error) {
 	}
 	if c.BackupCritHours < c.BackupWarnHours {
 		c.BackupCritHours = c.BackupWarnHours * 3
+	}
+	if c.TempWarnC <= c.TempColdC || c.TempCritC < c.TempWarnC || c.TempCritC > 120 {
+		c.TempWarnC, c.TempCritC, c.TempColdC = 80, 90, 5
 	}
 	return c, nil
 }

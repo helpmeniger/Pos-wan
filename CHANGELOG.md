@@ -2,6 +2,22 @@
 
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) — versions [SemVer](https://semver.org/lang/fr/).
 
+## [Module Fiscal Connect 1.3.0] — 2026-12-01
+
+- MARWA SECEF CONNECT entièrement automatique à partir des identifiants : jeton du pont créé et remis au pont sans
+  bouton (et réécrit si jeton.txt a disparu, ex. module réinstallé), pont démarré automatiquement s'il ne répond pas
+  (édition Bureau : par POS Marwa.exe ; WampServer : en arrière-plan avec le Node.js de l'ordinateur), cause claire
+  sinon (Node.js absent, bibliothèque absente).
+- Playwright (playwright-core) **livré avec le module** : plus de « npm install » ; navigateur : Microsoft Edge de Windows.
+
+## [POS Marwa 3.17.2] — 2026-12-01
+
+- Restaurant : envoi des commandes en cuisine **au choix** (Paramètres ; activé par défaut). Désactivé : aucun bon,
+  écran cuisine masqué, bouton « Valider les articles ».
+- Historique des ventes : regroupement par vendeur, serveur, client, mode de paiement, article, catégorie, jour,
+  semaine, mois, heure, boutique, caisse, service, table ; un clic sur un groupe (ex. « Nita ») liste ses ventes.
+- Installateur Bureau : compatible avec le verrou de désinstallation de MARWA GUARDIAN.
+
 ## [Module Fiscal Connect 1.2.1] — 2026-11-28
 
 - MARWA SECEF CONNECT : plus jamais « Erreur du pont (tester) » sans explication. Le test vérifie d'abord que c'est

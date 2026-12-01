@@ -6903,6 +6903,15 @@ test('MARWA SECEF CONNECT : choix en caisse, régimes et groupes, articles, pont
         $h->req('POST', "$B/fiscal/secef/tester", http_build_query(['_csrf' => $t]));
         ok(str_contains((string) DB::value('SELECT last_test_message FROM fiscal_connectors WHERE id = ?', [$con['id']]), 'n\'est pas le pont MARWA SECEF'), 'programme sans version sur le port du pont : signalé');
         $setPont(['etat_sans_version' => false]);
+        // 15. Tout automatique : jeton.txt effacé (module réinstallé) → réécrit avec le même jeton, sans aucune action
+        $jf = BASE_PATH . '/addons/fiscal/pont-secef/jeton.txt';
+        @unlink($jf);
+        $h->req('POST', "$B/fiscal/secef/tester", http_build_query(['_csrf' => $t]));
+        eq($jeton, trim((string) @file_get_contents($jf)), 'jeton.txt réécrit automatiquement (même jeton)');
+        $L = Addons\Fiscal\Secef\PontLauncher::class;
+        $why = $L::blocker();
+        ok($why === null || str_contains($why, 'Node.js') || str_contains($why, 'Playwright'), 'démarreur du pont : cause claire si le pont ne peut pas démarrer (' . ($why ?? 'rien') . ')');
+        ok($L::ensureRunning(new Addons\Fiscal\Secef\PontClient("http://127.0.0.1:$port", $jeton), 0) === null, 'pont qui répond : rien à démarrer');
     } finally {
         proc_terminate($pont);
         foreach ($savedProfiles as $sp) {

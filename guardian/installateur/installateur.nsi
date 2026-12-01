@@ -66,6 +66,7 @@ VIAddVersionKey /LANG=1036 "ProductVersion" "${VERSION}"
 Page custom PageMotDePasse PageMotDePasseQuitter
 !insertmacro MUI_PAGE_INSTFILES
 !insertmacro MUI_PAGE_FINISH
+UninstPage custom un.PageMotDePasse un.PageMotDePasseQuitter
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "French"
@@ -74,6 +75,8 @@ Var MiseAJour
 Var ChampMdp1
 Var ChampMdp2
 Var MotDePasse
+Var AncienneVersion
+Var ChampActuel
 
 Function .onInit
   ${IfNot} ${RunningX64}
@@ -90,13 +93,30 @@ Function .onInit
   ${If} $0 != ""
     StrCpy $INSTDIR $0
     StrCpy $MiseAJour "1"
+    ReadRegStr $AncienneVersion HKLM "${CLE}" "Version"
   ${EndIf}
 FunctionEnd
 
 ; ---------------------------------------------------------------- mot de passe de la console (nouvelle installation)
 Function PageMotDePasse
   ${If} $MiseAJour == "1"
-    Abort ; mise à jour : le mot de passe existant est conservé
+    ; Mise à jour : le mot de passe existant est conservé, mais il est demandé (protection contre le remplacement)
+    StrCpy $0 $AncienneVersion 4
+    ${If} $0 == "0.2."
+    ${OrIf} $0 == "0.3."
+    ${OrIf} $AncienneVersion == ""
+      Abort ; versions sans protection : rien à vérifier
+    ${EndIf}
+    !insertmacro MUI_HEADER_TEXT "Mot de passe du gardien" "La mise à jour de MARWA GUARDIAN exige le mot de passe actuel."
+    nsDialogs::Create 1018
+    Pop $0
+    ${NSD_CreateLabel} 0 0 100% 24u "Saisissez le mot de passe actuel de la console MARWA GUARDIAN."
+    Pop $0
+    ${NSD_CreatePassword} 0 30u 60% 13u ""
+    Pop $ChampActuel
+    ${NSD_SetFocus} $ChampActuel
+    nsDialogs::Show
+    Return
   ${EndIf}
   !insertmacro MUI_HEADER_TEXT "Mot de passe de la console" "Il protège la console MARWA GUARDIAN de cet ordinateur."
   nsDialogs::Create 1018
@@ -116,6 +136,19 @@ Function PageMotDePasse
 FunctionEnd
 
 Function PageMotDePasseQuitter
+  ${If} $MiseAJour == "1"
+    ${NSD_GetText} $ChampActuel $0
+    System::Call 'Kernel32::SetEnvironmentVariable(t "GUARDIAN_MOT_DE_PASSE", t r0)'
+    nsExec::ExecToStack '"$INSTDIR\MarwaGuardian.exe" verifier-mdp'
+    Pop $1
+    Pop $2
+    System::Call 'Kernel32::SetEnvironmentVariable(t "GUARDIAN_MOT_DE_PASSE", p 0)'
+    ${If} $1 != 0
+      MessageBox MB_ICONSTOP "Mot de passe du gardien incorrect : la mise à jour est refusée."
+      Abort
+    ${EndIf}
+    Return
+  ${EndIf}
   ${NSD_GetText} $ChampMdp1 $0
   ${NSD_GetText} $ChampMdp2 $1
   StrLen $2 $0
@@ -138,6 +171,9 @@ Section "MARWA GUARDIAN" SecMain
 
   ; Mise à jour : arrêt du service et des notificateurs pour pouvoir remplacer les programmes
   DetailPrint "Arrêt de la surveillance en cours (s'il y en a une)…"
+  ; Service protégé (0.4 et plus) : droits par défaut rétablis pour pouvoir l'arrêter (mot de passe déjà vérifié)
+  nsExec::Exec 'sc.exe sdset MarwaGuardian D:(A;;CCLCSWRPWPDTLOCRRC;;;SY)(A;;CCDCLCSWRPWPDTLOCRSDRCWDWO;;;BA)(A;;CCLCSWLOCRRC;;;IU)(A;;CCLCSWLOCRRC;;;SU)'
+  Pop $0
   nsExec::ExecToLog 'sc.exe stop MarwaGuardian'
   Pop $0
   StrCpy $1 0
@@ -209,11 +245,44 @@ Function OuvrirConsole
 FunctionEnd
 
 ; ---------------------------------------------------------------- désinstallation (l'historique est conservé)
+Var UnChamp
+Var UnMdp
+Function un.PageMotDePasse
+  !insertmacro MUI_HEADER_TEXT "Mot de passe du gardien" "La désinstallation de MARWA GUARDIAN exige le mot de passe de la console."
+  nsDialogs::Create 1018
+  Pop $0
+  ${NSD_CreateLabel} 0 0 100% 24u "MARWA GUARDIAN protège POS Marwa. Saisissez le mot de passe de la console pour le désinstaller."
+  Pop $0
+  ${NSD_CreatePassword} 0 30u 60% 13u ""
+  Pop $UnChamp
+  ${NSD_SetFocus} $UnChamp
+  nsDialogs::Show
+FunctionEnd
+
+Function un.PageMotDePasseQuitter
+  ${NSD_GetText} $UnChamp $UnMdp
+  System::Call 'Kernel32::SetEnvironmentVariable(t "GUARDIAN_MOT_DE_PASSE", t "$UnMdp")'
+  nsExec::ExecToStack '"$INSTDIR\MarwaGuardian.exe" verifier-mdp'
+  Pop $1
+  Pop $2
+  ${If} $1 != 0
+    System::Call 'Kernel32::SetEnvironmentVariable(t "GUARDIAN_MOT_DE_PASSE", p 0)'
+    MessageBox MB_ICONSTOP "Mot de passe du gardien incorrect : la désinstallation est refusée."
+    Abort
+  ${EndIf}
+FunctionEnd
+
 Section "Uninstall"
   SetRegView 64
   SetShellVarContext all
+  ; Le mot de passe (vérifié à la page précédente) est encore dans l'environnement : la commande le contrôle aussi
   nsExec::ExecToLog '"$INSTDIR\MarwaGuardian.exe" uninstall'
   Pop $0
+  System::Call 'Kernel32::SetEnvironmentVariable(t "GUARDIAN_MOT_DE_PASSE", p 0)'
+  ${If} $0 != 0
+    MessageBox MB_ICONSTOP "La désinstallation a été refusée ou a échoué (code $0). Rien n'a été supprimé."
+    Abort
+  ${EndIf}
   nsExec::Exec 'taskkill.exe /F /IM MarwaGuardian-Notificateur.exe'
   Pop $0
   Sleep 1000
