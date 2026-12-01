@@ -126,7 +126,7 @@ final class Menu
         // Hébergement en ligne : ce qui exige le réseau local de la boutique n'est pas proposé
         $offline = SyncService::isOnline() ? self::LOCAL_ONLY : [];
         foreach ($groups as $g => $items) {
-            $f = array_values(array_filter($items, fn($i) => ($i[3] === null || can($i[3])) && (!isset($i[5]) || feature($i[5])) && !BusinessMode::hides($i[2]) && !in_array($i[2], $offline, true)));
+            $f = array_values(array_filter($items, fn($i) => ($i[3] === null || can($i[3])) && (!isset($i[5]) || feature($i[5])) && !BusinessMode::hides($i[2]) && !in_array($i[2], $offline, true) && ($i[2] !== '/kitchen' || RestaurantService::kitchenEnabled())));
             if ($f) {
                 $out[$g] = $f;
             }

@@ -58,13 +58,13 @@
       <button data-action="transfer"><i class="bi bi-arrow-left-right"></i><span>Table</span></button>
       <button data-action="bill"><i class="bi bi-receipt"></i><span>Addition</span></button>
       <button data-action="customer"><i class="bi bi-person"></i><span>Client</span></button>
-      <button data-action="printKitchen"><i class="bi bi-printer"></i><span>Bon cuisine</span></button>
+      <?php if (App\Services\RestaurantService::kitchenEnabled()): ?><button data-action="printKitchen"><i class="bi bi-printer"></i><span>Bon cuisine</span></button><?php endif; ?>
       <a href="<?= e(url('/restaurant')) ?>"><i class="bi bi-grid-3x3"></i><span>Plan de salle</span></a>
     </div>
     <div class="cart-head"><span>Article</span><span>Qté</span><span>P.U.</span><span>Total</span></div>
     <div class="cart" id="cart" tabindex="0"></div>
     <div class="pr-summary" id="summary"></div>
-    <button class="btn-send" data-action="send"><i class="bi bi-fire"></i> Envoyer en cuisine</button>
+    <button class="btn-send" data-action="send" data-kitchen="<?= App\Services\RestaurantService::kitchenEnabled() ? '1' : '0' ?>"><i class="bi bi-fire"></i> Envoyer en cuisine</button>
     <?php if (can('pos.sell')): ?><a class="btn-validate text-decoration-none" id="payBtn" href="<?= e(url('/restaurant/orders/' . $o['id'] . '/pay')) ?>"><i class="bi bi-cash-coin"></i> Encaisser</a><?php endif; ?>
   </aside>
 </div>

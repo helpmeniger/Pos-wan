@@ -75,7 +75,10 @@
     $('#summary').innerHTML = `<div><span>Total commande</span><span>${fmt(order.total)}</span></div>` + (order.paid > 0 ? `<div><span>Déjà payé</span><span>${fmt(order.paid)}</span></div>` : '') +
       (ready ? `<div class="text-warning"><span><i class="bi bi-bell-fill"></i> ${ready} article(s) prêt(s) à servir</span></div>` : '');
     $('.btn-send').disabled = !unsent;
-    $('.btn-send').innerHTML = `<i class="bi bi-fire"></i> Envoyer en cuisine${unsent ? ' (' + unsent + ')' : ''}`;
+    // Envoi en cuisine désactivé (Paramètres) : le bouton valide les articles, sans bon cuisine
+    $('.btn-send').innerHTML = $('.btn-send').dataset.kitchen === '0'
+      ? `<i class="bi bi-check2-circle"></i> Valider les articles${unsent ? ' (' + unsent + ')' : ''}`
+      : `<i class="bi bi-fire"></i> Envoyer en cuisine${unsent ? ' (' + unsent + ')' : ''}`;
     const pay = $('#payBtn'); if (pay) pay.classList.toggle('disabled', order.due <= 0);
   }
 

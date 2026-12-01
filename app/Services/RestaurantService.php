@@ -22,6 +22,12 @@ final class RestaurantService
     public const COURSES = [0 => 'Boisson', 1 => 'Entrée', 2 => 'Plat', 3 => 'Dessert'];
     public const TYPES = ['dine_in' => 'Sur place', 'takeaway' => 'À emporter', 'delivery' => 'Livraison'];
 
+    /** Envoi des commandes en cuisine (bons, écran cuisine, impression) : réglage au choix, activé par défaut. */
+    public static function kitchenEnabled(): bool
+    {
+        return setting('restaurant_kitchen', '1') !== '0';
+    }
+
     /** Postes de préparation configurés sur les catégories (+ cuisine par défaut). */
     public static function stations(): array
     {
@@ -185,8 +191,10 @@ final class RestaurantService
     private static function dispatch(int $orderId, array $items): array
     {
         $byStation = [];
+        $kitchen = self::kitchenEnabled();
         foreach ($items as $it) {
-            $byStation[$it['station'] ?: ''][] = $it;
+            // Envoi en cuisine désactivé (Paramètres) : aucun bon, les lignes passent directement à « servi »
+            $byStation[$kitchen ? ($it['station'] ?: '') : ''][] = $it;
         }
         $tickets = [];
         $now = date('Y-m-d H:i:s');

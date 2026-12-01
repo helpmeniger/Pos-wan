@@ -935,6 +935,24 @@ test('Restaurant : articles non envoyés partent en cuisine à l\'encaissement',
     ok(count(array_filter(S\RestaurantService::kitchenFeed('cuisine'), fn($t) => (int) $t['order_id'] === $o)) === 1, 'visible sur l\'écran cuisine');
 });
 
+test('Restaurant : envoi en cuisine désactivable (aucun bon, lignes servies directement)', function () use (&$R) {
+    actingAs('gerant');
+    setting_set('restaurant_kitchen', '0');
+    try {
+        ok(!S\RestaurantService::kitchenEnabled(), 'réglage désactivé');
+        $o = S\RestaurantService::open(null, 'takeaway', 1, ['name' => 'Sans cuisine']);
+        S\RestaurantService::addItem($o, (int) $R['plat'], 1);
+        $line = (int) DB::value('SELECT id FROM restaurant_order_items WHERE order_id = ?', [$o]);
+        eq([], S\RestaurantService::send($o), 'aucun bon cuisine');
+        eq('served', DB::value('SELECT status FROM restaurant_order_items WHERE id = ?', [$line]), 'ligne servie directement');
+        eq(0, count(array_filter(S\RestaurantService::kitchenFeed('cuisine'), fn($t) => (int) $t['order_id'] === $o)), 'rien sur l\'écran cuisine');
+        ok(!in_array('/kitchen', array_column(array_merge(...array_values(S\Menu::visible())), 2), true), 'menu : écran cuisine masqué');
+    } finally {
+        setting_set('restaurant_kitchen', '1');
+    }
+    ok(S\RestaurantService::kitchenEnabled(), 'activé par défaut / réactivé');
+});
+
 echo "\n== Version 1.4 : modules complémentaires, menu, assistance ==\n";
 test('Modules : découverte, manifestes invalides refusés', function () {
     $bad = App\Core\Addons::dir() . '/zz_test_invalide';
@@ -5314,6 +5332,19 @@ test('3.17 : plusieurs modes, caisse restaurant, reçu et historique du restaura
             $x = $a->req('GET', "$B/sales?group=$g&sort=montant");
             ok($x['code'] === 200 && str_contains($x['body'], 'Totaux par') && ($txt === '' || str_contains($x['body'], e($txt))) && !preg_match('/Fatal error|Warning:|Une erreur interne/', $x['body']), "regroupement par $g");
         }
+        // Nouveaux regroupements, et « voir ses ventes » depuis un groupe (ex. toutes les ventes d'un vendeur)
+        foreach (['article', 'categorie', 'semaine', 'mois', 'heure', 'boutique', 'caisse'] as $g) {
+            $x = $a->req('GET', "$B/sales?group=$g");
+            ok($x['code'] === 200 && str_contains($x['body'], 'Totaux par') && str_contains($x['body'], 'Voir ces ventes') && !preg_match('/Fatal error|Warning:|Notice:|Une erreur interne/', $x['body']), "regroupement par $g, avec lien vers les ventes");
+        }
+        $vend = DB::one('SELECT s.user_id, u.full_name FROM sales s JOIN users u ON u.id = s.user_id WHERE s.id = ?', [$pe['sale_id']]);
+        $x = $a->req('GET', "$B/sales?group=caissier")['body'];
+        ok(str_contains($x, 'user=' . $vend['user_id']), 'regroupement par vendeur : lien vers ses ventes');
+        $x = $a->req('GET', "$B/sales?user={$vend['user_id']}")['body'];
+        ok(str_contains($x, 'Vendeur : ' . e($vend['full_name'])) && str_contains($x, e($ne)), 'ventes d\'un vendeur : filtre nommé et ventes listées');
+        $prod = (int) DB::value('SELECT product_id FROM sale_items WHERE sale_id = ? LIMIT 1', [$pe['sale_id']]);
+        ok(str_contains($a->req('GET', "$B/sales?product=$prod")['body'], e($ne)), 'ventes d\'un article');
+        ok(!str_contains($a->req('GET', "$B/sales?customer=comptoir&q=" . rawurlencode($ne))['body'], 'Fatal'), 'client comptoir');
         // --- Écran client : articles proposés pendant la saisie du menu, texte centré
         $j = json_decode($a->req('GET', "$B/settings/display/articles?q=" . rawurlencode('Soda tes'))['body'], true);
         ok(($j['items'][0]['name'] ?? '') === 'Soda test' && str_contains($j['items'][0]['price_text'], '600'), 'menu : article proposé avec son prix');

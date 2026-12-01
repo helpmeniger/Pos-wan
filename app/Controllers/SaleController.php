@@ -28,14 +28,25 @@ final class SaleController extends Controller
     }
 
     /** Regroupements proposés dans l'historique : clé => [libellé, expression SQL (code, jamais l'utilisateur)] */
+    /**
+     * Regroupements : [libellé, expression du groupe, clé du groupe (pour ouvrir ses ventes), filtre de la liste].
+     * Ex. « Caissier / vendeur » : toutes les ventes de Nita, avec un clic pour les lister.
+     */
     private const GROUPS = [
-        'caissier' => ['Caissier / vendeur', 'u.full_name'],
-        'serveur' => ['Serveur', "COALESCE(w.full_name, '— Vente directe (sans serveur)')"],
-        'service' => ['Service (sur place, à emporter, livraison)', "CASE WHEN ro.id IS NULL THEN 'Vente directe' WHEN ro.type = 'takeaway' THEN 'À emporter' WHEN ro.type = 'delivery' THEN 'Livraison' ELSE 'Sur place' END"],
-        'table' => ['Table', "COALESCE(rt.name, CASE WHEN ro.type = 'takeaway' THEN '— À emporter' WHEN ro.type = 'delivery' THEN '— Livraison' ELSE '— Sans table' END)"],
-        'client' => ['Client', "COALESCE(c.name, '— Client comptoir')"],
-        'jour' => ['Jour', 'DATE(s.created_at)'],
-        'paiement' => ['Mode de paiement', ''],
+        'caissier' => ['Caissier / vendeur', 'u.full_name', 'u.id', 'user'],
+        'serveur' => ['Serveur', "COALESCE(w.full_name, '— Vente directe (sans serveur)')", 'w.id', 'waiter'],
+        'client' => ['Client', "COALESCE(c.name, '— Client comptoir')", 's.customer_id', 'customer'],
+        'paiement' => ['Mode de paiement', '', 'sp.method', 'method'],
+        'article' => ['Article vendu', '', 'si.product_id', 'product'],
+        'categorie' => ['Catégorie d\'articles', '', 'p.category_id', 'category'],
+        'jour' => ['Jour', 'DATE(s.created_at)', 'DATE(s.created_at)', 'jour'],
+        'semaine' => ['Semaine', 'DATE_SUB(DATE(s.created_at), INTERVAL WEEKDAY(s.created_at) DAY)', 'DATE_SUB(DATE(s.created_at), INTERVAL WEEKDAY(s.created_at) DAY)', 'semaine'],
+        'mois' => ['Mois', "DATE_FORMAT(s.created_at, '%Y-%m')", "DATE_FORMAT(s.created_at, '%Y-%m')", 'mois'],
+        'heure' => ['Heure de la journée', 'HOUR(s.created_at)', 'HOUR(s.created_at)', 'hour'],
+        'boutique' => ['Boutique', "COALESCE(st.name, '—')", 's.store_id', 'store'],
+        'caisse' => ['Caisse', "COALESCE(cr.name, '— Sans caisse')", 's.register_id', 'register'],
+        'service' => ['Service (sur place, à emporter, livraison)', "CASE WHEN ro.id IS NULL THEN 'Vente directe' WHEN ro.type = 'takeaway' THEN 'À emporter' WHEN ro.type = 'delivery' THEN 'Livraison' ELSE 'Sur place' END", "CASE WHEN ro.id IS NULL THEN 'direct' ELSE ro.type END", 'service'],
+        'table' => ['Table', "COALESCE(rt.name, CASE WHEN ro.type = 'takeaway' THEN '— À emporter' WHEN ro.type = 'delivery' THEN '— Livraison' ELSE '— Sans table' END)", 'rt.id', 'table'],
     ];
     private const SORTS = ['recent' => 's.id DESC', 'ancien' => 's.id ASC', 'montant' => 's.total DESC, s.id DESC', 'caissier' => 'u.full_name, s.id DESC', 'serveur' => 'w.full_name IS NULL, w.full_name, s.id DESC', 'client' => 'c.name IS NULL, c.name, s.id DESC'];
 
@@ -81,6 +92,33 @@ final class SaleController extends Controller
             $where[] = 'ro.table_id = ?';
             $params[] = $tid;
         }
+        // Filtres ouverts depuis un regroupement : client, boutique, caisse, article, catégorie, heure
+        $cust = (string) Request::query('customer', '');
+        if ($cust === 'comptoir') {
+            $where[] = 's.customer_id IS NULL';
+        } elseif ((int) $cust > 0) {
+            $where[] = 's.customer_id = ?';
+            $params[] = (int) $cust;
+        }
+        foreach (['store' => 's.store_id', 'register' => 's.register_id'] as $k => $col) {
+            if ($v = (int) Request::query($k, 0)) {
+                $where[] = "$col = ?";
+                $params[] = $v;
+            }
+        }
+        if ($v = (int) Request::query('product', 0)) {
+            $where[] = 'EXISTS (SELECT 1 FROM sale_items fi WHERE fi.sale_id = s.id AND fi.product_id = ?)';
+            $params[] = $v;
+        }
+        if ($v = (int) Request::query('category', 0)) {
+            $where[] = 'EXISTS (SELECT 1 FROM sale_items fi JOIN products fp ON fp.id = fi.product_id WHERE fi.sale_id = s.id AND fp.category_id = ?)';
+            $params[] = $v;
+        }
+        $hour = Request::query('hour', '');
+        if ($hour !== '' && $hour !== null && ctype_digit((string) $hour) && (int) $hour < 24) {
+            $where[] = 'HOUR(s.created_at) = ?';
+            $params[] = (int) $hour;
+        }
         $method = (string) Request::query('method', '');
         if ($method !== '' && isset(payment_methods()[$method])) {
             $where[] = 'EXISTS (SELECT 1 FROM sale_payments spm WHERE spm.sale_id = s.id AND spm.method = ?)';
@@ -88,6 +126,7 @@ final class SaleController extends Controller
         }
         $from_ = 'FROM sales s JOIN users u ON u.id = s.user_id LEFT JOIN customers c ON c.id = s.customer_id
             LEFT JOIN restaurant_orders ro ON ro.id = s.restaurant_order_id LEFT JOIN restaurant_tables rt ON rt.id = ro.table_id LEFT JOIN users w ON w.id = ro.waiter_id
+            LEFT JOIN stores st ON st.id = s.store_id LEFT JOIN cash_registers cr ON cr.id = s.register_id
             WHERE ' . implode(' AND ', $where);
         $order = self::SORTS[(string) Request::query('sort', 'recent')] ?? self::SORTS['recent'];
         if (\App\Core\Export::requested() && can('reports.export')) {
@@ -104,28 +143,98 @@ final class SaleController extends Controller
         $group = (string) Request::query('group', '');
         $groups = null;
         if (isset(self::GROUPS[$group])) {
+            $joins = 'JOIN users u ON u.id = s.user_id LEFT JOIN customers c ON c.id = s.customer_id
+                LEFT JOIN restaurant_orders ro ON ro.id = s.restaurant_order_id LEFT JOIN restaurant_tables rt ON rt.id = ro.table_id LEFT JOIN users w ON w.id = ro.waiter_id
+                LEFT JOIN stores st ON st.id = s.store_id LEFT JOIN cash_registers cr ON cr.id = s.register_id';
+            $cond = implode(' AND ', $where) . " AND s.status <> 'cancelled'";
             if ($group === 'paiement') {
-                $groups = DB::all("SELECT sp.method AS label, COUNT(DISTINCT s.id) n, SUM(sp.amount) t, 0 credit
-                    FROM sale_payments sp JOIN sales s ON s.id = sp.sale_id JOIN users u ON u.id = s.user_id LEFT JOIN customers c ON c.id = s.customer_id
-                    LEFT JOIN restaurant_orders ro ON ro.id = s.restaurant_order_id LEFT JOIN restaurant_tables rt ON rt.id = ro.table_id LEFT JOIN users w ON w.id = ro.waiter_id
-                    WHERE " . implode(' AND ', $where) . " AND s.status <> 'cancelled' GROUP BY sp.method ORDER BY t DESC", $params);
+                $groups = DB::all("SELECT sp.method AS label, sp.method AS k, COUNT(DISTINCT s.id) n, SUM(sp.amount) t, 0 credit
+                    FROM sale_payments sp JOIN sales s ON s.id = sp.sale_id $joins WHERE $cond GROUP BY sp.method ORDER BY t DESC", $params);
                 foreach ($groups as &$g) {
                     $g['label'] = t(method_label((string) $g['label']));
                 }
                 unset($g);
+            } elseif ($group === 'article' || $group === 'categorie') {
+                // Montant des lignes vendues (hors retours) ; une vente de plusieurs articles compte dans chacun
+                [$lab, $key] = $group === 'article' ? ['si.product_name', 'si.product_id'] : ["COALESCE(cat.name, '— Sans catégorie')", 'p.category_id'];
+                $groups = DB::all("SELECT $lab AS label, $key AS k, COUNT(DISTINCT s.id) n, COALESCE(SUM(si.line_total),0) t, SUM(si.quantity) qty, 0 credit
+                    FROM sale_items si JOIN sales s ON s.id = si.sale_id LEFT JOIN products p ON p.id = si.product_id LEFT JOIN categories cat ON cat.id = p.category_id $joins
+                    WHERE $cond GROUP BY k, label ORDER BY t DESC LIMIT 300", $params);
             } else {
-                $expr = self::GROUPS[$group][1];
-                $groups = DB::all("SELECT $expr AS label, COUNT(*) n, COALESCE(SUM(s.total),0) t, COALESCE(SUM(s.credit_amount),0) credit
-                    $from_ AND s.status <> 'cancelled' GROUP BY label ORDER BY " . ($group === 'jour' ? 'label' : 't DESC'), $params);
+                [, $expr, $key] = self::GROUPS[$group];
+                $sortG = in_array($group, ['jour', 'semaine', 'mois', 'heure'], true) ? 'label' : 't DESC';
+                $groups = DB::all("SELECT $expr AS label, $key AS k, COUNT(*) n, COALESCE(SUM(s.total),0) t, COALESCE(SUM(s.credit_amount),0) credit
+                    $from_ AND s.status <> 'cancelled' GROUP BY label, k ORDER BY $sortG", $params);
             }
+            // Lien « voir ses ventes » : la liste filtrée sur ce groupe (ex. toutes les ventes de Nita)
+            foreach ($groups as &$g) {
+                $g['link'] = self::groupLink($group, $g['k']);
+                if ($group === 'heure') {
+                    $g['label'] = sprintf('%02d h – %02d h', (int) $g['label'], ((int) $g['label'] + 1) % 24);
+                } elseif ($group === 'semaine') {
+                    $g['label'] = 'Semaine du ' . fdate((string) $g['label'], false);
+                } elseif ($group === 'mois') {
+                    $g['label'] = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'][(int) substr((string) $g['label'], 5, 2) - 1] . ' ' . substr((string) $g['label'], 0, 4);
+                } elseif ($group === 'jour') {
+                    $g['label'] = fdate((string) $g['label'], false);
+                }
+            }
+            unset($g);
+        }
+        // Libellé du filtre ouvert depuis un regroupement (ex. « Vendeur : Nita »)
+        $fl = [];
+        $name = fn(string $sql, int $id) => (string) (DB::value($sql, [$id]) ?? '');
+        if ((int) Request::query('user', 0)) {
+            $fl[] = 'Vendeur : ' . $name('SELECT full_name FROM users WHERE id = ?', (int) Request::query('user'));
+        }
+        if ((int) Request::query('waiter', 0)) {
+            $fl[] = 'Serveur : ' . $name('SELECT full_name FROM users WHERE id = ?', (int) Request::query('waiter'));
+        }
+        if ($cust === 'comptoir') {
+            $fl[] = 'Client comptoir';
+        } elseif ((int) $cust > 0) {
+            $fl[] = 'Client : ' . $name('SELECT name FROM customers WHERE id = ?', (int) $cust);
+        }
+        foreach (['product' => ['Article', 'SELECT name FROM products WHERE id = ?'], 'category' => ['Catégorie', 'SELECT name FROM categories WHERE id = ?'],
+            'store' => ['Boutique', 'SELECT name FROM stores WHERE id = ?'], 'register' => ['Caisse', 'SELECT name FROM cash_registers WHERE id = ?']] as $k => [$l, $sql]) {
+            if ((int) Request::query($k, 0)) {
+                $fl[] = $l . ' : ' . $name($sql, (int) Request::query($k));
+            }
+        }
+        if ($hour !== '' && $hour !== null && ctype_digit((string) $hour)) {
+            $fl[] = sprintf('Heure : %02d h – %02d h', (int) $hour, ((int) $hour + 1) % 24);
+        }
+        if ($method !== '' && isset(payment_methods()[$method])) {
+            $fl[] = 'Paiement : ' . t(method_label($method));
         }
         $users = can('sales.view_all') ? DB::all('SELECT id, full_name FROM users ORDER BY full_name') : [];
         $resto = \App\Services\BusinessMode::is('restaurant') || feature('restaurant');
-        view('sales/index', ['title' => 'Historique des ventes', 'p' => $p, 'from' => $from, 'to' => $to, 'tot' => $tot, 'users' => $users,
+        view('sales/index', ['title' => 'Historique des ventes', 'filterLabel' => implode(' · ', $fl), 'p' => $p, 'from' => $from, 'to' => $to, 'tot' => $tot, 'users' => $users,
             'resto' => $resto, 'groups' => $groups, 'group' => $group, 'groupList' => array_filter(self::GROUPS, fn($k) => $resto || !in_array($k, ['serveur', 'service', 'table'], true), ARRAY_FILTER_USE_KEY),
             'waiters' => $resto ? DB::all('SELECT DISTINCT w.id, w.full_name FROM restaurant_orders ro JOIN users w ON w.id = ro.waiter_id ORDER BY w.full_name') : [],
             'tables' => $resto ? DB::all('SELECT t.id, t.name, a.name AS area FROM restaurant_tables t JOIN restaurant_areas a ON a.id = t.area_id WHERE t.active = 1 ORDER BY a.sort_order, t.sort_order, t.name') : [],
             'sorts' => ['recent' => 'Plus récentes', 'ancien' => 'Plus anciennes', 'montant' => 'Montant', 'caissier' => 'Caissier', 'serveur' => 'Serveur', 'client' => 'Client']]);
+    }
+
+    /** Paramètres de la liste filtrée sur un groupe (null : pas de filtre possible, ex. vente sans serveur). */
+    private static function groupLink(string $group, mixed $k): ?array
+    {
+        $param = self::GROUPS[$group][3];
+        if ($group === 'client') {
+            return ['customer' => $k === null ? 'comptoir' : (int) $k, 'group' => null, 'page' => null];
+        }
+        if ($k === null || $k === '') {
+            return null;
+        }
+        switch ($group) {
+            case 'jour':
+                return ['from' => (string) $k, 'to' => (string) $k, 'group' => null, 'page' => null];
+            case 'semaine':
+                return ['from' => (string) $k, 'to' => date('Y-m-d', strtotime($k . ' +6 days')), 'group' => null, 'page' => null];
+            case 'mois':
+                return ['from' => $k . '-01', 'to' => date('Y-m-t', strtotime($k . '-01')), 'group' => null, 'page' => null];
+        }
+        return [$param => (string) $k, 'group' => null, 'page' => null];
     }
 
     public function show(int $id): void
