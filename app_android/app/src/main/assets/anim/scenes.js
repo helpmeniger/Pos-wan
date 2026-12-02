@@ -202,6 +202,30 @@ window.SC = (function () {
     E.move(cur, keys);
   }
 
+  /**
+   * Grand clavier AZERTY (avec pavé numérique si opt.num) posé dans parent (calque HUD 1920 x 1080).
+   * K.key(id) : touche ; K.press(id, a, b) : enfoncée de a à b ; K.hl(id, a, b) : entourée.
+   */
+  function board(E, parent, opt) {
+    opt = opt || {};
+    const $ = E.$, root = $("div", "kb2", parent);
+    const R = [
+      [["²"], ["&", 1, "1"], ["é", 1, "2"], ["\"", 1, "3"], ["'", 1, "4"], ["(", 1, "5"], ["-", 1, "6"], ["è", 1, "7"], ["_", 1, "8"], ["ç", 1, "9"], ["à", 1, "0"], [")"], ["="], ["&#9003;", 1.9, "bk"]],
+      [["Tab &#8677;", 1.4, "tab"], ["A"], ["Z"], ["E"], ["R"], ["T"], ["Y"], ["U"], ["I"], ["O"], ["P"], ["^"], ["$"], ["Entrée &#8629;", 1.5, "ent"]],
+      [["Verr. Maj", 1.75, "caps"], ["Q"], ["S"], ["D"], ["F"], ["G"], ["H"], ["J"], ["K"], ["L"], ["M"], ["ù"], ["*"], ["", 1.15, "x"]],
+      [["Maj &#8679;", 1.3, "shift"], ["<"], ["W"], ["X"], ["C"], ["V"], ["B"], ["N"], [","], [";"], [":"], ["!"], ["Maj &#8679;", 2.6, "shift2"]],
+      [["Ctrl", 1.5, "ctrl"], ["&#8862;", 1.2, "win"], ["Alt", 1.2, "alt"], ["", 6.6, "space"], ["Alt Gr", 1.3, "altgr"], ["Ctrl", 1.5, "ctrl2"]]];
+    const NUM = [[["Verr. Num", 1, "nlock"], ["/", 1, "ndiv"], ["*", 1, "nmul"], ["-", 1, "nmin"]], [["7", 1, "n7"], ["8", 1, "n8"], ["9", 1, "n9"], ["+", 1, "nplus"]], [["4", 1, "n4"], ["5", 1, "n5"], ["6", 1, "n6"], ["", 1, "nx"]], [["1", 1, "n1"], ["2", 1, "n2"], ["3", 1, "n3"], ["Entrée", 1, "nent"]], [["0", 2.08, "n0"], [".", 1, "ndot"], ["", 1, "ny"]]];
+    const U = opt.unit || 70, keys = {};
+    const block = (rows, host) => rows.forEach(r => { const row = $("div", "row", host); r.forEach(([l, w, id]) => { const k = $("div", "k", row, { width: (w || 1) * U + ((w || 1) - 1) * 8 + "px", height: U - 6 + "px", fontSize: Math.round(U * 0.3) + "px" }); k.innerHTML = l; const key = id || l; if (!keys[key]) keys[key] = k; if (!id && !keys[l]) keys[l] = k; }); });
+    const main = $("div", "main", root); block(R, main);
+    if (opt.num) { const n = $("div", "num", root); block(NUM, n); const led = $("i", "led", n); root.led = led; }
+    const K = { root, keys, key: id => keys[id],
+      press: (id, a, b) => E.cls(keys[id], "dn", a, b),
+      hl: (id, a, b) => E.cls(keys[id], "hl", a, b) };
+    return K;
+  }
+
   // ------------------------------------------------------------------ Microsoft Word
   /**
    * Fenêtre Word plein écran (1600 x 900) posée dans host (écran du moniteur).
@@ -217,9 +241,10 @@ window.SC = (function () {
     W.el.undo = t.querySelector(".undo"); W.el.redo = t.querySelector(".redo"); W.el.save = t.querySelector(".sv"); W.el.title = t.querySelector(".ttl");
     const tabs = $("div", "tabs", root);
     W.tabs = {};
-    ["Fichier", "Accueil", "Insertion", "Dessin", "Conception", "Mise en page", "Références", "Publipostage", "Révision", "Affichage", "Aide", "En-tête et pied de page"]
+    ["Fichier", "Accueil", "Insertion", "Dessin", "Conception", "Mise en page", "Références", "Publipostage", "Révision", "Affichage", "Aide", "En-tête et pied de page", "Format de l’image"]
       .forEach(n => { W.tabs[n] = $("span", "", tabs); W.tabs[n].textContent = n; });
     Object.assign(W.tabs["En-tête et pied de page"].style, { display: "none", color: "#185abd", fontWeight: "600" });
+    Object.assign(W.tabs["Format de l’image"].style, { display: "none", color: "#185abd", fontWeight: "600" });
     const ribbon = $("div", "ribbon", root);
     W.rb = {};
     const grp = (rb, label, html, launch) => {
@@ -236,7 +261,7 @@ window.SC = (function () {
       <span class="b high" style="flex-direction:column;line-height:14px">&#9998;<i style="display:block;width:20px;height:5px;background:#ffeb00"></i></span>
       <span class="b color" style="flex-direction:column;line-height:16px;font-weight:700">A<i style="display:block;width:20px;height:5px;background:#e00000"></i></span></div>`, true);
     const gpa = grp(rb, "Paragraphe", `<div style="display:flex;gap:1px;width:250px"><span class="b bul">&#8226;&#8801;</span><span class="b num">1&#8801;</span><span class="b mlt">&#8942;&#8801;</span><span class="b indl">&#8676;</span><span class="b indr">&#8677;</span><span class="b">&#182;</span></div>
-      <div style="display:flex;gap:1px"><span class="b al">&#8676;&#8801;</span><span class="b ac">&#8801;</span><span class="b ar">&#8801;&#8677;</span><span class="b aj">&#9776;</span><span class="b sp">&#8693;&#8801;</span></div>`, true);
+      <div style="display:flex;gap:1px"><span class="b al">&#8676;&#8801;</span><span class="b ac">&#8801;</span><span class="b ar">&#8801;&#8677;</span><span class="b aj">&#9776;</span><span class="b sp">&#8693;&#8801;</span><span class="b brd" style="font-size:20px">&#8862;&#9662;</span></div>`, true);
     const gs = grp(rb, "Styles", `<div class="sty"><div><span style="font-size:15px">AaBbCc</span><br>Normal</div><div><span style="font-size:15px">AaBbCc</span><br>Sans interligne</div><div class="t1"><b>AaBbCc</b>Titre 1</div><div class="t2"><b style="font-size:15px">AaBbCcD</b>Titre 2</div><div><b style="font-size:21px">AaB</b>Titre</div></div>`);
     const ge = grp(rb, "Édition", `<div style="display:flex;flex-direction:column;gap:2px"><span class="b" style="font-size:14px">&#128269; Rechercher &#9662;</span><span class="b repl" style="font-size:14px">&#8644; Remplacer</span><span class="b" style="font-size:14px">&#8689; Sélectionner &#9662;</span></div>`);
     W.el.repl = ge.querySelector(".repl");
@@ -244,7 +269,7 @@ window.SC = (function () {
       font: gp.querySelector(".font"), size: gp.querySelector(".size"), bold: gp.querySelector(".bold"), italic: gp.querySelector(".italic"), under: gp.querySelector(".under"),
       strike: gp.querySelector(".strike"), high: gp.querySelector(".high"), color: gp.querySelector(".color"), launchFont: gp.launch, launchPara: gpa.launch,
       bul: gpa.querySelector(".bul"), num: gpa.querySelector(".num"), mlt: gpa.querySelector(".mlt"), indl: gpa.querySelector(".indl"), indr: gpa.querySelector(".indr"),
-      al: gpa.querySelector(".al"), ac: gpa.querySelector(".ac"), ar: gpa.querySelector(".ar"), aj: gpa.querySelector(".aj"), sp: gpa.querySelector(".sp"),
+      brd: gpa.querySelector(".brd"), al: gpa.querySelector(".al"), ac: gpa.querySelector(".ac"), ar: gpa.querySelector(".ar"), aj: gpa.querySelector(".aj"), sp: gpa.querySelector(".sp"),
       t1: gs.querySelector(".t1"), t2: gs.querySelector(".t2"), grpFont: gp, grpPara: gpa, grpStyles: gs
     });
     // Insertion (décor)
@@ -254,6 +279,20 @@ window.SC = (function () {
     grp(rb, "Illustrations", `<span class="b big"><i style="background:#c43e1c">&#128444;</i>Images</span><span class="b big"><i style="background:#7a5cd6">&#9650;</i>Formes</span>`);
     const ghf = grp(rb, "En-tête et pied de page", `<span class="b big"><i style="background:#5a6b80">&#9636;</i>En-tête</span><span class="b big"><i style="background:#5a6b80">&#9635;</i>Pied de page</span><span class="b big pgnum"><i style="background:#326fbf">#</i>Numéro de page</span>`);
     W.el.pgnum = ghf.querySelector(".pgnum");
+    const gtx = grp(rb, "Texte", `<span class="b big tbox"><i style="background:#5a6b80">A&#9633;</i>Zone de texte</span><span class="b big drop"><i style="background:#5a6b80;font-family:serif">A&#8801;</i>Lettrine</span>`);
+    const gsy = grp(rb, "Symboles", `<span class="b big eq"><i style="background:#326fbf;font-family:serif">&pi;</i>Équation</span><span class="b big"><i style="background:#5a6b80">&Omega;</i>Symbole</span>`);
+    W.el.tbox = gtx.querySelector(".tbox"); W.el.drop = gtx.querySelector(".drop"); W.el.eq = gsy.querySelector(".eq");
+    // Conception (arrière-plan de la page)
+    rb = W.rb.Conception = $("div", "rb", ribbon);
+    grp(rb, "Mise en forme du document", `<div class="sty"><div><b>Titre</b>Thème</div><div><b style="color:#c43e1c">Titre</b>Couleurs</div><div><b style="font-family:serif">Titre</b>Polices</div></div>`);
+    const gbg = grp(rb, "Arrière-plan de la page", `<span class="b big"><i style="background:#5a6b80">A</i>Filigrane</span><span class="b big"><i style="background:#c9a227">&#9632;</i>Couleur de page</span><span class="b big pgb"><i style="background:#326fbf">&#9634;</i>Bordures de page</span>`);
+    W.el.pgb = gbg.querySelector(".pgb");
+    // Format de l'image (onglet contextuel)
+    rb = W.rb["Format de l’image"] = $("div", "rb", ribbon);
+    grp(rb, "Styles d’image", `<div class="sty">${["#fff", "#eee", "#ddd"].map((c, i) => `<div style="background:${c}"><span style="display:block;height:44px;border:${i ? 4 : 1}px solid ${i === 2 ? "#222" : "#999"};${i === 1 ? "box-shadow:3px 3px 6px #888" : ""}"></span></div>`).join("")}</div><div style="display:flex;flex-direction:column;gap:2px"><span class="b" style="font-size:14px">&#9634; Bordure de l’image &#9662;</span><span class="b fx" style="font-size:14px">&#10022; Effets &#9662;</span></div>`);
+    const gor = grp(rb, "Organiser", `<span class="b big"><i style="background:#5a6b80">&#9635;</i>Position</span><span class="b big wrap"><i style="background:#326fbf">&#8801;</i>Habillage du texte</span><div style="display:flex;flex-direction:column;gap:2px"><span class="b algn" style="font-size:14px">&#8676;&#8801; Aligner &#9662;</span><span class="b rot" style="font-size:14px">&#8635; Rotation &#9662;</span><span class="b" style="font-size:14px">&#9707; Grouper</span></div>`);
+    grp(rb, "Taille", `<div style="font-size:14px;line-height:2">&#8597; 6,2 cm<br>&#8596; 9,5 cm</div>`);
+    Object.assign(W.el, { wrap: gor.querySelector(".wrap"), algn: gor.querySelector(".algn"), rot: gor.querySelector(".rot"), fx: rb.querySelector(".fx") });
     // Mise en page
     rb = W.rb["Mise en page"] = $("div", "rb", ribbon);
     const gmp = grp(rb, "Mise en page", `<span class="b big"><i style="background:#5a6b80">&#9634;</i>Marges</span><span class="b big"><i style="background:#5a6b80">&#8635;</i>Orientation</span><span class="b big"><i style="background:#5a6b80">&#128196;</i>Taille</span><span class="b big"><i style="background:#5a6b80">&#9776;</i>Colonnes</span>
@@ -534,5 +573,5 @@ window.SC = (function () {
     return list;
   }
 
-  return { ppt, beats, findIn, backstage, excel, CROSS, deskSet, laptopSet, mouseCard, touchCard, mouseSVG, pos, corner, screenCam, IBEAM, cursorModes, typeText, keysCard, word, words, selectRange, tour };
+  return { board, ppt, beats, findIn, backstage, excel, CROSS, deskSet, laptopSet, mouseCard, touchCard, mouseSVG, pos, corner, screenCam, IBEAM, cursorModes, typeText, keysCard, word, words, selectRange, tour };
 })();

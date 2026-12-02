@@ -1,0 +1,19 @@
+{
+ "source": "caracterevid.mp3",
+ "title": "Insérez des symboles ou caractères spéciaux à l'aide de combinaisons de touches.",
+ "sentences": [
+  "Insérez des symboles ou caractères spéciaux à l'aide de combinaisons de touches.",
+  "Utilisation des raccourcis clavier.",
+  "Assurez-vous que NumLock est activé.",
+  "Maintenez la touche Alt enfoncée.",
+  "Tapez le code du symbole souhaité sur le pavé numérique.",
+  "Relâchez la touche Alt pour insérer le symbole.",
+  "Exemple.",
+  "Alt plus 64 insère l’arobase @.",
+  "Table des caractères sous Windows.",
+  "Appuyez sur Win plus R.",
+  "Tapez charmap et appuyez sur Entrée.",
+  "Une fenêtre avec des caractères spéciaux s'ouvrira.",
+  "Cliquez sur le caractère souhaité, puis sur Copier, et collez-le où vous voulez."
+ ]
+}

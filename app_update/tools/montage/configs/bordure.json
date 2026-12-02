@@ -1,0 +1,23 @@
+{
+ "source": "bordure.mp3",
+ "title": "Ajoutez des bordures, des motifs à un texte et à une page dans Word.",
+ "sentences": [
+  "Ajoutez des bordures, des motifs à un texte et à une page dans Word.",
+  "Ajoutez une bordure au texte.",
+  "Sélectionnez le texte.",
+  "Mettez en surbrillance le texte auquel vous voulez ajouter une bordure.",
+  "Cliquez sur l'onglet Accueil dans le ruban.",
+  "Dans le groupe de paragraphes, cliquez sur l'icône Bordure, un carré avec des lignes autour.",
+  "Sélectionnez Bordure extérieure ou Bordure personnalisée pour ajuster l'épaisseur, le style et la couleur de la bordure.",
+  "Ajoutez un motif au texte.",
+  "Sélectionnez le texte.",
+  "Mettez en surbrillance le texte que vous souhaitez styliser.",
+  "Appliquez un motif dans la fenêtre Bordure et trame.",
+  "Allez dans l'onglet Trame de fond.",
+  "Sélectionnez un motif dans la section Motifs et choisissez la couleur.",
+  "Ajoutez une bordure à la page.",
+  "Dans le groupe Bordure de page, cliquez sur Bordure de page.",
+  "Choisir le style de bordure.",
+  "Cliquez sur OK pour appliquer la bordure à votre page."
+ ]
+}

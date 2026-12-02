@@ -20,7 +20,8 @@ ANIM = ROOT / "app_android" / "app" / "src" / "main" / "assets" / "anim"
 LESSONS = {"2019": "vid1", "2018": "vid2", "2001": "vid3", "2002": "vid4", "2025": "vid5",
            "2016": "vid6", "1000": "vid7", "1001": "vid8", "1011": "tabetmotpassevid",
            "1006": "ramplacer", "1010": "sectionvid", "1013": "saisirdonnee", "2003": "telecharvid9", "2014": "tableauexcel",
-           "1003": "puce", "1007": "pagegarde", "1018": "protectionetmotsexcel", "P001": "pointpresentation", "P002": "pointdiapositiv", "P003": "pointfinal"}
+           "1003": "puce", "1007": "pagegarde", "1018": "protectionetmotsexcel", "P001": "pointpresentation", "P002": "pointdiapositiv", "P003": "pointfinal",
+           "1004": "bordure", "1008": "code2018", "1016": "croiseexcel", "2004": "emailvid", "2005": "caracterevid", "2015": "combinaisonvid"}
 
 
 def align_dp(sentences, segs):

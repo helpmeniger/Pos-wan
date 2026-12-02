@@ -2544,5 +2544,893 @@ window.T = {
   ],
   "duration": 132.0,
   "audio": "audio/P003.m4a"
+ },
+ "1004": {
+  "texts": [
+   "Ajoutez des bordures, des motifs à un texte et à une page dans Word.",
+   "Ajoutez une bordure au texte.",
+   "Sélectionnez le texte.",
+   "Mettez en surbrillance le texte auquel vous voulez ajouter une bordure.",
+   "Cliquez sur l'onglet Accueil dans le ruban.",
+   "Dans le groupe de paragraphes, cliquez sur l'icône Bordure, un carré avec des lignes autour.",
+   "Sélectionnez Bordure extérieure ou Bordure personnalisée pour ajuster l'épaisseur, le style et la couleur de la bordure.",
+   "Ajoutez un motif au texte.",
+   "Sélectionnez le texte.",
+   "Mettez en surbrillance le texte que vous souhaitez styliser.",
+   "Appliquez un motif dans la fenêtre Bordure et trame.",
+   "Allez dans l'onglet Trame de fond.",
+   "Sélectionnez un motif dans la section Motifs et choisissez la couleur.",
+   "Ajoutez une bordure à la page.",
+   "Dans le groupe Bordure de page, cliquez sur Bordure de page.",
+   "Choisir le style de bordure.",
+   "Cliquez sur OK pour appliquer la bordure à votre page."
+  ],
+  "sentences": [
+   [
+    0.0,
+    3.93
+   ],
+   [
+    4.43,
+    6.13
+   ],
+   [
+    6.66,
+    7.81
+   ],
+   [
+    7.81,
+    11.53
+   ],
+   [
+    12.1,
+    14.37
+   ],
+   [
+    14.86,
+    20.12
+   ],
+   [
+    20.81,
+    27.35
+   ],
+   [
+    27.93,
+    29.57
+   ],
+   [
+    30.08,
+    31.23
+   ],
+   [
+    31.23,
+    34.49
+   ],
+   [
+    35.01,
+    38.1
+   ],
+   [
+    38.5,
+    40.53
+   ],
+   [
+    40.97,
+    44.99
+   ],
+   [
+    45.34,
+    47.07
+   ],
+   [
+    47.58,
+    51.81
+   ],
+   [
+    52.75,
+    54.4
+   ],
+   [
+    54.78,
+    60.25
+   ]
+  ],
+  "duration": 65.3,
+  "audio": "audio/1004.m4a"
+ },
+ "1008": {
+  "texts": [
+   "Ajoutez des images et des formes dans Word.",
+   "Ouvrez votre document Word.",
+   "Allez dans l'onglet Insertion en haut de l'écran.",
+   "Cliquez sur Images dans le groupe Illustration.",
+   "Sélectionnez ce périphérique pour insérer une image à partir de votre ordinateur.",
+   "Vous pouvez aussi choisir Images en ligne pour insérer une image provenant d'Internet.",
+   "Après avoir sélectionné l'image, cliquez sur Insérer.",
+   "Ajoutez une forme dans Word.",
+   "Allez dans l'onglet Insertion.",
+   "Cliquez sur Formes dans le groupe Illustration.",
+   "Choisissez la forme que vous souhaitez ajouter, rectangle, cercle, flèche, etc.",
+   "Cliquez dans le document et faites glisser pour dessiner la forme.",
+   "Modifiez l'habillage du texte autour d'une image ou d'une forme.",
+   "Sélectionnez l'image ou la forme que vous avez insérée.",
+   "Un onglet supplémentaire Outils images ou Outils de dessin s'affichera.",
+   "Cliquez sur Habillage du texte.",
+   "Vous avez plusieurs options.",
+   "Carré.",
+   "Le texte entoure l'image de manière carrée.",
+   "Rapproché.",
+   "Le texte s'adapte plus près de l'image.",
+   "Aucun habillage.",
+   "Le texte ne s'adapte pas autour de l'image.",
+   "En haut et en bas.",
+   "Le texte s'affiche seulement au-dessus et en dessous de l'image.",
+   "Aligné avec le texte.",
+   "L'image se déplace avec le texte comme s'il faisait partie du paragraphe.",
+   "Aligner l'image ou la forme.",
+   "Cliquez sur l'image ou la forme.",
+   "Allez dans l'onglet Format.",
+   "Utilisez les options Aligner à gauche, Centrer ou Aligner à droite pour positionner l'objet dans le document.",
+   "Supprimer une image ou une forme.",
+   "Sélectionnez l'image ou la forme.",
+   "Appuyez sur la touche Supprimer de votre clavier.",
+   "Autres options.",
+   "Rotation, Effets.",
+   "Sélectionnez l'image ou la forme.",
+   "Utilisez les options dans l'onglet Format pour appliquer des effets comme des ombres, des bordures, ou pour faire pivoter l'objet.",
+   "Pour pivoter, cliquez sur l'icône de rotation située au-dessus de l'image ou de la forme et faites-la tourner dans la direction désirée.",
+   "Insérer des en-têtes et pieds de page dans Word.",
+   "Allez dans l'onglet Insertion.",
+   "Cliquez sur en-têtes ou pieds de page, puis choisissez un style dans la liste déroulante.",
+   "Modifiez le texte de l'en-tête ou du pied de page selon vos besoins.",
+   "Ouvrir avec le double-clic.",
+   "Double-cliquez directement dans la zone d'en-tête, en haut de la page, ou de pied de page, en bas de la page.",
+   "Une zone d'édition s'ouvre et l'onglet Conception, sous Outils d'en-tête et de pied de page, apparaît dans le ruban.",
+   "Modifier un en-tête ou un pied de page.",
+   "Une fois l'en-tête ou le pied ouvert, cliquez dans la zone pour modifier le texte existant ou ajouter de nouveaux éléments.",
+   "Utilisez l'onglet Conception pour insérer des numéros de page, des dates, des images ou ajuster les marges.",
+   "Pour quitter l'édition, double-cliquez en dehors de la zone de l'en-tête ou du pied de page, dans le corps du document.",
+   "Supprimer un en-tête ou un pied de page.",
+   "Double-cliquez sur l'en-tête ou le pied de page pour l'activer.",
+   "Effacez le contenu en utilisant la touche Supprimer ou Retour arrière.",
+   "Si vous souhaitez supprimer complètement l'en-tête ou le pied avec leur zone, allez dans Insertion, En-tête ou Pied de page, Supprimer l'en-tête ou Supprimer le pied de page.",
+   "Insérer une zone de texte.",
+   "Allez dans l'onglet Insertion.",
+   "Cliquez sur Zone de texte et sélectionnez un modèle ou dessinez votre propre zone.",
+   "Tapez ou collez le texte à l'intérieur de la zone.",
+   "Vous pouvez la déplacer ou la redimensionner comme vous le souhaitez.",
+   "Insérez une lettrine.",
+   "Sélectionnez la première lettre du paragraphe que vous voulez transformer en lettrine.",
+   "Allez dans l'onglet Insertion.",
+   "Cliquez sur Lettrine dans le groupe Texte et choisissez le style, dans le texte ou en marge.",
+   "Astuce.",
+   "Vous pouvez ajuster la taille et la position de la lettrine via Options de lettrine.",
+   "Insérer des équations.",
+   "Allez dans l'onglet Insertion.",
+   "Cliquez sur Équation dans le groupe Symboles.",
+   "Une zone s'ouvre pour écrire ou insérer une équation.",
+   "Sélectionnez une équation prédéfinie ou utilisez l'éditeur d'équations pour créer la vôtre.",
+   "Astuce.",
+   "Utilisez les touches ^ pour les puissances ou FRAC pour les fractions dans l'éditeur."
+  ],
+  "sentences": [
+   [
+    0.0,
+    2.5
+   ],
+   [
+    3.01,
+    4.66
+   ],
+   [
+    5.19,
+    7.78
+   ],
+   [
+    8.26,
+    10.73
+   ],
+   [
+    11.24,
+    15.67
+   ],
+   [
+    16.04,
+    20.37
+   ],
+   [
+    20.93,
+    24.24
+   ],
+   [
+    24.78,
+    26.42
+   ],
+   [
+    26.93,
+    28.55
+   ],
+   [
+    29.06,
+    31.46
+   ],
+   [
+    31.97,
+    37.6
+   ],
+   [
+    38.0,
+    41.23
+   ],
+   [
+    41.75,
+    44.93
+   ],
+   [
+    45.43,
+    48.36
+   ],
+   [
+    48.9,
+    52.53
+   ],
+   [
+    53.03,
+    54.81
+   ],
+   [
+    55.36,
+    56.77
+   ],
+   [
+    57.29,
+    57.68
+   ],
+   [
+    58.03,
+    60.21
+   ],
+   [
+    60.73,
+    61.43
+   ],
+   [
+    61.77,
+    63.93
+   ],
+   [
+    64.44,
+    65.44
+   ],
+   [
+    65.79,
+    68.11
+   ],
+   [
+    68.64,
+    69.57
+   ],
+   [
+    69.93,
+    73.01
+   ],
+   [
+    73.51,
+    74.84
+   ],
+   [
+    75.18,
+    78.8
+   ],
+   [
+    79.41,
+    81.04
+   ],
+   [
+    81.53,
+    83.31
+   ],
+   [
+    83.85,
+    85.19
+   ],
+   [
+    85.7,
+    88.49
+   ],
+   [
+    88.94,
+    91.61
+   ],
+   [
+    92.11,
+    93.99
+   ],
+   [
+    94.48,
+    96.37
+   ],
+   [
+    96.9,
+    98.05
+   ],
+   [
+    98.05,
+    99.5
+   ],
+   [
+    100.04,
+    102.59
+   ],
+   [
+    103.08,
+    110.2
+   ],
+   [
+    110.6,
+    118.92
+   ],
+   [
+    120.49,
+    122.92
+   ],
+   [
+    123.27,
+    125.69
+   ],
+   [
+    126.33,
+    131.13
+   ],
+   [
+    131.67,
+    135.18
+   ],
+   [
+    135.67,
+    137.16
+   ],
+   [
+    137.88,
+    145.28
+   ],
+   [
+    145.28,
+    152.9
+   ],
+   [
+    153.38,
+    154.99
+   ],
+   [
+    155.47,
+    159.44
+   ],
+   [
+    159.94,
+    165.76
+   ],
+   [
+    166.21,
+    171.81
+   ],
+   [
+    172.73,
+    174.88
+   ],
+   [
+    175.36,
+    178.35
+   ],
+   [
+    178.89,
+    182.63
+   ],
+   [
+    183.2,
+    192.12
+   ],
+   [
+    192.86,
+    194.47
+   ],
+   [
+    195.04,
+    196.76
+   ],
+   [
+    197.92,
+    202.82
+   ],
+   [
+    202.82,
+    205.79
+   ],
+   [
+    206.3,
+    209.55
+   ],
+   [
+    210.09,
+    211.4
+   ],
+   [
+    211.88,
+    216.06
+   ],
+   [
+    216.59,
+    218.31
+   ],
+   [
+    219.49,
+    224.75
+   ],
+   [
+    225.4,
+    226.37
+   ],
+   [
+    226.68,
+    230.54
+   ],
+   [
+    231.46,
+    232.8
+   ],
+   [
+    233.34,
+    235.6
+   ],
+   [
+    236.22,
+    238.85
+   ],
+   [
+    239.95,
+    242.82
+   ],
+   [
+    243.3,
+    248.03
+   ],
+   [
+    248.47,
+    248.87
+   ],
+   [
+    248.87,
+    254.0
+   ]
+  ],
+  "duration": 254.6,
+  "audio": "audio/1008.m4a"
+ },
+ "1016": {
+  "texts": [
+   "Créez un tableau croisé dynamique dans Excel.",
+   "Assurez-vous que vos données sont bien organisées dans un tableau Excel.",
+   "Chaque colonne doit avoir un en-tête.",
+   "Pas de lignes ou colonnes vides.",
+   "Exemples de données.",
+   "Nom, région, produit, vente, date.",
+   "Sélectionnez les données.",
+   "Allez dans l'onglet Insertion, Tableau croisé dynamique.",
+   "Dans la boîte de dialogue qui apparaît.",
+   "Plages ou tableaux.",
+   "Confirmez que la plage sélectionnée est correcte.",
+   "Choisissez l'emplacement.",
+   "Sélectionnez Nouvelle feuille de calcul ou Feuille existante.",
+   "Une zone vide pour le tableau apparaît avec un volet champ de tableau croisé dynamique.",
+   "Faites glisser les champs dans les zones appropriées.",
+   "Lignes.",
+   "Glissez nom ou région.",
+   "Colonnes.",
+   "Glissez produit.",
+   "Valeurs.",
+   "Glissez vente.",
+   "Par défaut, Excel utilisera la somme des ventes.",
+   "Analyser les données.",
+   "Le tableau généré résume vos données.",
+   "Par exemple, si région est en ligne et produit en colonne, vous verrez la somme des ventes par produit pour chaque région.",
+   "Personnaliser le tableau.",
+   "Utilisez les filtres pour trier les données, par exemple, une période précise.",
+   "Cliquez sur Valeurs pour changer le calcul, par exemple, moyenne, max, etc.",
+   "Vous pouvez actualiser les données en cas de modification en cliquant sur Actualiser dans l'onglet tableau croisé dynamique.",
+   "Réalisez un tableau croisé dynamique."
+  ],
+  "sentences": [
+   [
+    0.0,
+    2.85
+   ],
+   [
+    3.41,
+    6.9
+   ],
+   [
+    7.46,
+    9.44
+   ],
+   [
+    10.04,
+    11.94
+   ],
+   [
+    11.94,
+    13.24
+   ],
+   [
+    13.84,
+    17.07
+   ],
+   [
+    17.48,
+    18.88
+   ],
+   [
+    19.49,
+    22.6
+   ],
+   [
+    23.17,
+    25.14
+   ],
+   [
+    25.7,
+    26.55
+   ],
+   [
+    26.98,
+    29.38
+   ],
+   [
+    29.7,
+    31.19
+   ],
+   [
+    31.51,
+    34.75
+   ],
+   [
+    35.7,
+    39.94
+   ],
+   [
+    41.28,
+    44.18
+   ],
+   [
+    44.18,
+    44.72
+   ],
+   [
+    45.08,
+    46.35
+   ],
+   [
+    46.9,
+    47.44
+   ],
+   [
+    47.85,
+    49.5
+   ],
+   [
+    49.5,
+    50.5
+   ],
+   [
+    50.5,
+    51.75
+   ],
+   [
+    52.15,
+    53.9
+   ],
+   [
+    54.83,
+    55.92
+   ],
+   [
+    56.48,
+    58.48
+   ],
+   [
+    58.9,
+    65.07
+   ],
+   [
+    65.62,
+    66.99
+   ],
+   [
+    67.57,
+    72.03
+   ],
+   [
+    72.62,
+    78.35
+   ],
+   [
+    79.15,
+    85.25
+   ],
+   [
+    85.91,
+    86.9
+   ]
+  ],
+  "duration": 89.0,
+  "audio": "audio/1016.m4a"
+ },
+ "2004": {
+  "texts": [
+   "Éditez et envoyez un mail avec Gmail sur un ordinateur Windows.",
+   "Ouvrir Gmail.",
+   "Lancez votre navigateur Web, comme Chrome ou Firefox, et allez sur gmail.com.",
+   "Connectez-vous à votre compte si ce n'est pas déjà fait.",
+   "Composer un nouveau mail.",
+   "Cliquez sur le bouton Nouveau message ou Composer, généralement situé en haut à gauche de la page.",
+   "Rédigez votre message.",
+   "Dans la fenêtre qui s'ouvre, entrez l'adresse e-mail du destinataire dans le champ À.",
+   "Ajoutez un objet dans le champ Objet, puis tapez votre message dans le grand espace en dessous.",
+   "Ajoutez des pièces jointes, facultatif.",
+   "Si vous souhaitez ajouter des fichiers, cliquez sur l'icône de trombone en bas de la fenêtre du message et sélectionnez les fichiers à ajouter.",
+   "Envoyez le mail.",
+   "Une fois votre message prêt, cliquez sur le bouton Envoyer en bas à gauche de la fenêtre.",
+   "Voici des fonctionnalités supplémentaires pour enrichir vos e-mails.",
+   "CC.",
+   "Copie conforme.",
+   "Ajoutez des destinataires visibles par tous les autres.",
+   "CCI.",
+   "Copie conforme invisible.",
+   "Ajoutez des destinataires cachés, utiles pour envoyer à plusieurs personnes sans partager leurs adresses.",
+   "Formatez le texte.",
+   "Utilisez la barre d'outils sous le corps du message pour changer la police, la taille ou la couleur du texte, mettre du texte en gras B, italique I ou souligné U.",
+   "Ajoutez des listes numérotées ou à puce.",
+   "Vous pouvez également glisser et déposer des fichiers directement dans l'e-mail.",
+   "Insérez un lien hypertexte.",
+   "Sélectionnez un texte, cliquez sur l'icône Lien (chaîne) et ajoutez une URL.",
+   "Programmez un envoi.",
+   "Cliquez sur la flèche à côté du bouton Envoyer et sélectionnez Programmer l'envoi pour choisir une date et une heure.",
+   "Utilisez des modèles, templates.",
+   "Activez les modèles dans les paramètres avancés de Gmail pour réutiliser des e-mails fréquents.",
+   "Vérifiez avant l'envoi.",
+   "Relisez votre e-mail et utilisez la fonctionnalité de correction grammaticale et orthographique intégrée."
+  ],
+  "sentences": [
+   [
+    0.0,
+    4.03
+   ],
+   [
+    5.07,
+    5.97
+   ],
+   [
+    5.97,
+    10.83
+   ],
+   [
+    11.33,
+    14.8
+   ],
+   [
+    15.63,
+    18.21
+   ],
+   [
+    18.71,
+    22.91
+   ],
+   [
+    23.24,
+    25.48
+   ],
+   [
+    25.93,
+    31.78
+   ],
+   [
+    32.67,
+    37.73
+   ],
+   [
+    38.23,
+    40.37
+   ],
+   [
+    40.77,
+    47.25
+   ],
+   [
+    47.78,
+    48.63
+   ],
+   [
+    48.95,
+    53.52
+   ],
+   [
+    53.88,
+    57.45
+   ],
+   [
+    57.96,
+    58.36
+   ],
+   [
+    58.36,
+    59.7
+   ],
+   [
+    60.1,
+    62.66
+   ],
+   [
+    63.21,
+    63.61
+   ],
+   [
+    63.61,
+    65.49
+   ],
+   [
+    65.88,
+    70.88
+   ],
+   [
+    71.72,
+    72.94
+   ],
+   [
+    73.45,
+    84.64
+   ],
+   [
+    85.54,
+    87.87
+   ],
+   [
+    88.37,
+    91.94
+   ],
+   [
+    92.45,
+    94.41
+   ],
+   [
+    94.78,
+    99.9
+   ],
+   [
+    100.28,
+    101.52
+   ],
+   [
+    102.03,
+    107.91
+   ],
+   [
+    108.48,
+    110.61
+   ],
+   [
+    111.66,
+    116.28
+   ],
+   [
+    116.76,
+    118.13
+   ],
+   [
+    118.66,
+    124.13
+   ]
+  ],
+  "duration": 129.9,
+  "audio": "audio/2004.m4a"
+ },
+ "2005": {
+  "texts": [
+   "Insérez des symboles ou caractères spéciaux à l'aide de combinaisons de touches.",
+   "Utilisation des raccourcis clavier.",
+   "Assurez-vous que NumLock est activé.",
+   "Maintenez la touche Alt enfoncée.",
+   "Tapez le code du symbole souhaité sur le pavé numérique.",
+   "Relâchez la touche Alt pour insérer le symbole.",
+   "Exemple.",
+   "Alt plus 64 insère l’arobase @.",
+   "Table des caractères sous Windows.",
+   "Appuyez sur Win plus R.",
+   "Tapez charmap et appuyez sur Entrée.",
+   "Une fenêtre avec des caractères spéciaux s'ouvrira.",
+   "Cliquez sur le caractère souhaité, puis sur Copier, et collez-le où vous voulez."
+  ],
+  "sentences": [
+   [
+    0.0,
+    4.17
+   ],
+   [
+    4.67,
+    6.7
+   ],
+   [
+    7.27,
+    9.22
+   ],
+   [
+    9.53,
+    11.68
+   ],
+   [
+    11.68,
+    14.99
+   ],
+   [
+    15.61,
+    18.25
+   ],
+   [
+    18.77,
+    19.41
+   ],
+   [
+    19.8,
+    22.08
+   ],
+   [
+    22.59,
+    24.43
+   ],
+   [
+    24.97,
+    26.5
+   ],
+   [
+    27.01,
+    29.02
+   ],
+   [
+    29.37,
+    32.21
+   ],
+   [
+    32.71,
+    37.15
+   ]
+  ],
+  "duration": 39.8,
+  "audio": "audio/2005.m4a"
+ },
+ "2015": {
+  "texts": [
+   "Faire une combinaison de touches sur un clavier Windows.",
+   "Choisissez les touches que vous devez combiner, par exemple CTRL, ALT ou SHIFT avec d'autres touches comme C ou V.",
+   "Maintenez enfoncée la touche principale, comme CTRL ou ALT.",
+   "Tout en maintenant la touche principale, appuyez sur la touche secondaire, comme C pour copier ou V pour coller."
+  ],
+  "sentences": [
+   [
+    0.0,
+    3.18
+   ],
+   [
+    3.69,
+    10.25
+   ],
+   [
+    11.1,
+    14.55
+   ],
+   [
+    15.48,
+    21.59
+   ]
+  ],
+  "duration": 26.6,
+  "audio": "audio/2015.m4a"
  }
 };

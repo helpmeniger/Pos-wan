@@ -330,3 +330,62 @@ html, body { width: 100%; height: 100%; background: #0b0f17; overflow: hidden; f
 .ppt .notes { position: absolute; left: 230px; right: 0; bottom: 26px; height: 94px; background: #fff; border-top: 1px solid #d4d4d4; padding: 10px 20px; font-size: 16px; color: #888; }
 .ppt .show { position: absolute; inset: 0; background: #000; display: flex; align-items: center; justify-content: center; z-index: 40; }
 .ppt .show .slide { width: 1600px; height: 900px; box-shadow: none; transform-origin: center; }
+
+/* --- grand clavier (leçons 2005, 2015) --- */
+.kb2 { position: absolute; display: flex; gap: 26px; padding: 20px 22px 12px; border-radius: 26px; background: #2b3140; box-shadow: 0 30px 60px rgba(0,0,0,.35); z-index: 5; }
+.kb2 .row { display: flex; gap: 8px; margin-bottom: 8px; }
+.kb2 .k { height: 62px; border-radius: 10px; background: #f4f6fa; border-bottom: 6px solid #aab3c2; font: 700 21px "Segoe UI", Roboto, sans-serif; color: #1b2330; display: flex; align-items: center; justify-content: center; box-sizing: border-box; transition: none; }
+.kb2 .k.dn { transform: translateY(4px); border-bottom-width: 2px; background: #ffd27a; }
+.kb2 .k.hl { box-shadow: 0 0 0 5px #d9822b; }
+.kb2 .num { position: relative; }
+.kb2 .num .row:last-child .k:last-child { visibility: hidden; }
+.kb2 .num .led { position: absolute; right: 4px; top: -14px; width: 12px; height: 12px; border-radius: 50%; background: #555; }
+.kb2 .num .led.on { background: #3ce37a; box-shadow: 0 0 10px #3ce37a; }
+.kb2 .main .row:nth-child(3) .k:last-child { visibility: hidden; }
+/* --- onglets de boîte de dialogue (leçons 1004, 1008) --- */
+.word .dtabs { display: flex; gap: 2px; border-bottom: 1px solid #bbb; margin: -4px 0 12px; }
+.word .dtab { padding: 6px 14px; border: 1px solid transparent; border-bottom: 0; margin-bottom: -1px; }
+.word .dtab.on { background: #fff; border-color: #bbb; }
+.word .dtab.hl { background: #dbe6f6; }
+.word .lst { border: 1px solid #b9b9b9; background: #fff; height: 150px; overflow: hidden; }
+.word .lst div { height: 28px; display: flex; align-items: center; padding: 0 8px; }
+.word .lst div.on { background: #dbe6f6; }
+/* --- messagerie (leçon 2004) --- */
+.gm { position: absolute; inset: 0; background: #f6f8fc; font-family: "Segoe UI", Roboto, Arial, sans-serif; }
+.gm .top { height: 64px; display: flex; align-items: center; gap: 18px; padding: 0 20px; font-size: 22px; color: #444; }
+.gm .top .lg { font-size: 24px; font-weight: 600; color: #444; display: flex; align-items: center; gap: 10px; }
+.gm .top .lg b { width: 40px; height: 30px; border-radius: 4px; background: linear-gradient(90deg,#4285f4 25%,#ea4335 25% 75%,#34a853 75%); display: inline-block; }
+.gm .top .sr { width: 640px; height: 46px; border-radius: 23px; background: #e9eef6; margin-left: 90px; padding: 0 20px; line-height: 46px; font-size: 17px; color: #666; }
+.gm .top .gear { margin-left: auto; font-size: 26px; padding: 6px; border-radius: 50%; }
+.gm .top .gear.hl { background: #dbe6f6; }
+.gm .top .av { width: 40px; height: 40px; border-radius: 50%; background: #2a7d5f; color: #fff; text-align: center; line-height: 40px; font-size: 18px; }
+.gm .side { position: absolute; left: 0; top: 64px; width: 250px; padding: 8px 12px; font-size: 16px; color: #202124; }
+.gm .comp { width: 230px; white-space: nowrap; height: 56px; border-radius: 16px; background: #c2e7ff; display: flex; align-items: center; gap: 12px; padding: 0 22px; font-size: 16px; font-weight: 600; margin: 6px 0 16px; }
+.gm .comp.hl { box-shadow: 0 2px 8px rgba(0,0,0,.3); background: #a9dcff; }
+.gm .side div.f { padding: 8px 20px; border-radius: 0 18px 18px 0; display: flex; }
+.gm .side div.f.on { background: #d3e3fd; font-weight: 700; }
+.gm .list { position: absolute; left: 260px; right: 16px; top: 64px; bottom: 10px; background: #fff; border-radius: 16px; overflow: hidden; font-size: 16px; }
+.gm .list .r { display: flex; gap: 20px; padding: 0 20px; height: 44px; align-items: center; border-bottom: 1px solid #eef0f3; }
+.gm .list .r b { width: 200px; } .gm .list .r span { flex: 1; color: #5f6368; } .gm .list .r i { font-style: normal; color: #5f6368; font-size: 14px; }
+.gmc { position: absolute; right: 60px; bottom: 0; width: 720px; height: 580px; background: #fff; border-radius: 12px 12px 0 0; box-shadow: 0 8px 30px rgba(0,0,0,.35); display: flex; flex-direction: column; font-family: "Segoe UI", Roboto, Arial, sans-serif; font-size: 16px; z-index: 8; }
+.gmc .gh { height: 42px; background: #f2f6fc; border-radius: 12px 12px 0 0; display: flex; align-items: center; padding: 0 16px; font-weight: 600; }
+.gmc .gh span { margin-left: auto; color: #555; letter-spacing: 10px; }
+.gmc .gl { min-height: 40px; border-bottom: 1px solid #eceff1; margin: 0 16px; display: flex; align-items: center; gap: 10px; color: #202124; }
+.gmc .gl .lab { color: #5f6368; min-width: 30px; }
+.gmc .gl .ccl { margin-left: auto; color: #5f6368; }
+.gmc .gl .ccl span.hl { color: #0b57d0; text-decoration: underline; }
+.gmc .bd { flex: 1; padding: 14px 16px; white-space: pre-wrap; line-height: 1.5; overflow: hidden; }
+.gmc .att { padding: 0 16px; display: flex; gap: 10px; }
+.gmc .att div { border: 1px solid #dadce0; border-radius: 6px; padding: 6px 12px; background: #f5f5f5; font-size: 14px; }
+.gmc .ft { margin: 0 16px 6px; height: 40px; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.2); display: flex; align-items: center; gap: 4px; padding: 0 8px; font-size: 15px; color: #444; }
+.gmc .ft span { padding: 4px 8px; border-radius: 4px; } .gmc .ft span.hl, .gmc .ft span.on { background: #e3e8ef; }
+.gmc .bb { height: 64px; display: flex; align-items: center; gap: 6px; padding: 0 16px; color: #444; font-size: 20px; }
+.gmc .snd { background: #0b57d0; color: #fff; font-size: 16px; font-weight: 600; padding: 10px 22px; border-radius: 20px 0 0 20px; }
+.gmc .arr { background: #0b57d0; color: #fff; font-size: 14px; padding: 12px 12px; border-radius: 0 20px 20px 0; border-left: 1px solid #5c8de0; margin-right: 10px; }
+.gmc .snd.hl, .gmc .arr.hl { background: #0842a0; }
+.gmc .ic { padding: 6px 9px; border-radius: 50%; } .gmc .ic.hl { background: #e3e8ef; }
+.gm-pop { position: absolute; background: #fff; border-radius: 8px; box-shadow: 0 6px 24px rgba(0,0,0,.3); padding: 14px 18px; font-family: "Segoe UI", Roboto, Arial, sans-serif; font-size: 16px; z-index: 12; }
+.gm-pop .it { padding: 8px 10px; border-radius: 4px; } .gm-pop .it.hl { background: #e8f0fe; }
+.gm-pop .fl { border: 1px solid #c4c7c5; border-radius: 4px; padding: 6px 10px; min-height: 22px; margin: 4px 0 10px; }
+.gm-pop .bt { display: inline-block; color: #0b57d0; font-weight: 600; padding: 6px 14px; border-radius: 16px; } .gm-pop .bt.hl { background: #e8f0fe; }
+.gm-wavy { text-decoration: underline wavy #d93025; }
