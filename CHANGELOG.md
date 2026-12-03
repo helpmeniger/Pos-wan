@@ -2,6 +2,13 @@
 
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) — versions [SemVer](https://semver.org/lang/fr/).
 
+## [Module Fiscal Connect 1.3.1] — 2026-12-03
+
+- MARWA SECEF CONNECT : l'adresse du pont ne peut plus être celle de POS Marwa (ex. « http://localhost/pos » sous
+  WampServer, ou le port de POS Marwa Bureau) : elle est corrigée automatiquement en http://127.0.0.1:8760. Cause de
+  l'erreur « HTTP 404 … Page introuvable » (c'était POS Marwa qui répondait à la place du pont) ; message explicite si
+  cela se reproduit.
+
 ## [Module Fiscal Connect 1.3.0] — 2026-12-01
 
 - MARWA SECEF CONNECT entièrement automatique à partir des identifiants : jeton du pont créé et remis au pont sans

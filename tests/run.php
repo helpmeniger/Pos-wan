@@ -6903,6 +6903,12 @@ test('MARWA SECEF CONNECT : choix en caisse, régimes et groupes, articles, pont
         $h->req('POST', "$B/fiscal/secef/tester", http_build_query(['_csrf' => $t]));
         ok(str_contains((string) DB::value('SELECT last_test_message FROM fiscal_connectors WHERE id = ?', [$con['id']]), 'n\'est pas le pont MARWA SECEF'), 'programme sans version sur le port du pont : signalé');
         $setPont(['etat_sans_version' => false]);
+        // 16. Adresse du pont : jamais celle de POS Marwa (cause du « Page introuvable » renvoyé par POS Marwa)
+        foreach (['http://localhost/pos' => 'http://127.0.0.1:8760', 'http://127.0.0.1' => 'http://127.0.0.1:8760', 'http://127.0.0.1:8740' => 'http://127.0.0.1:8760',
+            'http://127.0.0.1:8760/' => 'http://127.0.0.1:8760', 'https://127.0.0.1:8760' => 'http://127.0.0.1:8760', 'http://localhost:9123' => 'http://127.0.0.1:9123'] as $in => $out) {
+            eq($out, $X::pontUrl($in), "adresse du pont « $in » → « $out »");
+        }
+        ok(str_contains($PC::explain(404, '{"ok":false,"error":"Page introuvable.","debug":null}'), 'c\'est POS Marwa'), 'réponse de POS Marwa reconnue et expliquée');
         // 15. Tout automatique : jeton.txt effacé (module réinstallé) → réécrit avec le même jeton, sans aucune action
         $jf = BASE_PATH . '/addons/fiscal/pont-secef/jeton.txt';
         @unlink($jf);

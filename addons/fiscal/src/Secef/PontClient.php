@@ -65,6 +65,11 @@ final class PontClient
     /** Réponse d'échec sans explication : dit ce qui se passe et quoi faire (jamais « erreur du pont » seul). */
     public static function explain(int $status, string $raw): string
     {
+        // Réponse de POS Marwa lui-même (format d'erreur de l'application) : l'adresse n'est pas celle du pont
+        if (str_contains($raw, '"debug"') || stripos($raw, '<html') !== false) {
+            return 'Pont MARWA SECEF (HTTP ' . $status . ') : c\'est POS Marwa (ou un site web) qui répond à l\'adresse du pont, pas le pont. '
+                . 'L\'adresse du pont doit être http://127.0.0.1:8760 (Réglages avancés) ; si elle l\'est déjà, un autre programme occupe le port 8760 : fermez-le puis redémarrez POS Marwa.';
+        }
         $extrait = mb_substr(trim(preg_replace('/\s+/', ' ', strip_tags($raw)) ?? ''), 0, 160);
         $hint = match (true) {
             $status === 401 => 'le pont refuse le jeton : cliquez « Nouveau jeton » dans MARWA SECEF CONNECT (le pont redémarre avec).',

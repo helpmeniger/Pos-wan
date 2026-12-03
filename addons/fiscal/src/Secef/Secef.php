@@ -75,7 +75,28 @@ final class Secef
         $c = json_decode((string) setting('secef_config', ''), true);
         $c = is_array($c) ? $c + self::DEFAUTS : self::DEFAUTS;
         $c['paiements'] = (array) $c['paiements'] + self::PAIEMENTS_DEFAUT;
+        $c['url_pont'] = self::pontUrl((string) $c['url_pont']);
         return $c;
+    }
+
+    /**
+     * Adresse du pont : toujours « http://127.0.0.1:<port> » sans chemin (le pont écoute à la racine), jamais celle de
+     * POS Marwa lui-même (ex. « http://localhost/pos » sous WampServer, ou le port de POS Marwa Bureau) : une adresse
+     * invalide enregistrée par erreur est remplacée par celle du pont (127.0.0.1:8760).
+     */
+    public static function pontUrl(string $u): string
+    {
+        $defaut = self::DEFAUTS['url_pont'];
+        $p = parse_url(rtrim(trim($u), '/'));
+        if (!$p || ($p['scheme'] ?? '') !== 'http' || !in_array($p['host'] ?? '', ['127.0.0.1', 'localhost'], true) || empty($p['port'])
+            || !empty($p['path']) || isset($p['query'])) {
+            return $defaut;
+        }
+        $posPorts = array_filter([(int) \App\Core\Env::get('POS_BUREAU_PORT', 0), (int) ($_SERVER['SERVER_PORT'] ?? 0)]);
+        if (in_array((int) $p['port'], $posPorts, true) || in_array((int) $p['port'], [80, 443, 3306, 3407, 8740], true)) {
+            return $defaut;
+        }
+        return 'http://127.0.0.1:' . (int) $p['port'];
     }
 
     public static function saveConfig(array $in): array
@@ -100,6 +121,7 @@ final class Secef
                 throw new BusinessException('Le pont MARWA SECEF doit tourner sur cet ordinateur (127.0.0.1) : il manipule votre session e-SECeF.');
             }
         }
+        $c['url_pont'] = self::pontUrl($c['url_pont']); // jamais l'adresse de POS Marwa
         if (isset($in['regime'])) {
             $c['regime'] = array_key_exists($in['regime'], self::REGIMES) ? $in['regime'] : throw new BusinessException('Régime inconnu.');
         }
