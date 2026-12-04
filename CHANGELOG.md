@@ -2,6 +2,16 @@
 
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) — versions [SemVer](https://semver.org/lang/fr/).
 
+## [Module Fiscal Connect 1.4.0 · POS Marwa 3.17.3] — 2026-12-04
+
+- MARWA SECEF CONNECT : **navigateur de certification**. Après la configuration (identifiants saisis une seule fois),
+  un navigateur s'ouvre sur le site de la DGI, se connecte seul et reste prêt ; on le voit travailler (fenêtre
+  visible par défaut, saisie à vitesse humaine, bandeau indiquant l'étape en cours). Ouvert dès l'ouverture de la
+  caisse, session maintenue toutes les 8 minutes, relancé s'il est fermé.
+- À chaque vente à certifier, il saisit la facture, certifie et relève les références officielles (Code SECeF/DGI,
+  NIM, compteurs, heure, ISF, **n° de facture e-SFE**) imprimées sur le ticket et la facture A4.
+- Le navigateur n'enregistre jamais le mot de passe (gestionnaire de mots de passe désactivé dans son profil).
+
 ## [Module Fiscal Connect 1.3.1] — 2026-12-03
 
 - MARWA SECEF CONNECT : l'adresse du pont ne peut plus être celle de POS Marwa (ex. « http://localhost/pos » sous

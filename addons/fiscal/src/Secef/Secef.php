@@ -64,7 +64,7 @@ final class Secef
         'case_cochee' => false,          // la case « Facture certifiée DGI » est-elle cochée d'office en caisse ?
         'creer_articles' => false,       // programmer automatiquement sur l'e-SFE un article absent (action sur le portail)
         'certification_autorisee' => false, // tant que false : la facture est préparée et vérifiée, jamais certifiée
-        'fenetre_visible' => false,
+        'fenetre_visible' => true,       // navigateur de certification visible : on voit chaque étape
         'reference_commentaire' => true, // n° de vente POS dans la ligne de commentaire (retrouver la facture)
         'client_avec_nif' => 'morale',   // type de client e-SFE quand le client POS a un NIF
         'client_sans_nif' => 'physique',

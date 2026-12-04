@@ -26,6 +26,15 @@ du caissier), mode **Essai** ou **Réel** (le mode réel demande votre mot de pa
 programmation automatique des articles, attend le pont (édition Bureau : démarrage automatique) et teste la connexion.
 Le reste se fait seul à chaque vente, en arrière-plan.
 
+### Le navigateur de certification (module 1.4.0)
+
+Avec « Voir le navigateur de certification » (coché par défaut), une fenêtre de navigateur s'ouvre sur le site de la
+DGI dès la configuration puis à chaque ouverture de la caisse : elle se connecte seule (identifiant et mot de passe
+tapés comme par une personne), ouvre l'e-SFE et attend. Un bandeau « MARWA SECEF CONNECT » en bas à gauche indique
+l'étape en cours. Laissez cette fenêtre ouverte (vous pouvez la réduire) ; fermée, elle se rouvre seule. À chaque
+vente à certifier, la facture est saisie et certifiée sous vos yeux ; les références relevées sont imprimées sur le
+ticket. Décochez la case pour qu'il travaille caché.
+
 ### Réglages avancés (facultatif)
 
 Paramètres → **Certification fiscale (MARWA SECEF CONNECT)** :

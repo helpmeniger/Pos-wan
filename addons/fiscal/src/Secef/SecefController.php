@@ -190,7 +190,7 @@ final class SecefController extends Controller
             $this->fail('Mode réel : saisissez votre mot de passe POS Marwa pour confirmer.', '/fiscal/secef');
         }
         $cfg = $this->attempt(fn() => Secef::saveConfig(['actif' => true, 'regime' => $regime, 'groupe_defaut' => 'H', 'creer_articles' => true,
-            'certification_autorisee' => $reel]), '/fiscal/secef');
+            'certification_autorisee' => $reel, 'fenetre_visible' => Request::str('fenetre') === '1']), '/fiscal/secef');
         setting_set('fiscal_choix_caisse', Request::str('ventes') === 'au_choix' ? 'au_choix' : 'toutes');
         $c = $this->attempt(fn() => self::ensureConnector(true), '/fiscal/secef');
         if ($id !== '') {
@@ -217,7 +217,7 @@ final class SecefController extends Controller
         $r = FiscalEngine::call($driver, $c, null, 'testConnection', fn() => $driver->testConnection());
         DB::update('fiscal_connectors', ['status' => $r->isOk() ? 'ok' : 'error', 'last_test_at' => date('Y-m-d H:i:s'), 'last_test_message' => mb_substr($r->message, 0, 255)], 'id = ?', [$c['id']]);
         flash($r->isOk() ? 'success' : 'danger', $r->isOk()
-            ? 'C\'est prêt : connexion à l\'e-SECeF réussie (' . $r->message . '). ' . ($reel ? 'Les ventes seront certifiées automatiquement en arrière-plan.' : 'Mode essai : les factures sont préparées et vérifiées sur l\'e-SFE, sans être certifiées.')
+            ? 'C\'est prêt : connexion à l\'e-SECeF réussie (' . $r->message . ').' . ($cfg['fenetre_visible'] ? ' Le navigateur de certification reste ouvert : vous y voyez chaque étape. ' : ' ') . ($reel ? 'Les ventes seront certifiées automatiquement en arrière-plan.' : 'Mode essai : les factures sont préparées et vérifiées sur l\'e-SFE, sans être certifiées.')
             : 'Configuration enregistrée, mais la connexion à l\'e-SECeF a échoué : ' . $r->message);
         redirect('/fiscal/secef');
     }
@@ -425,6 +425,27 @@ final class SecefController extends Controller
     // ------------------------------------------------------------------ caisse
 
     /** Lancement / poursuite de la certification d'une vente (appelé par la caisse ; peut durer jusqu'à 2 minutes). */
+    /**
+     * Réveil depuis la caisse : pont démarré si besoin et navigateur de certification ouvert et connecté en
+     * arrière-plan (au plus une fois toutes les 5 minutes par session). Ne fait jamais attendre la caisse.
+     */
+    public function wake(): void
+    {
+        $cfg = Secef::config();
+        $c = self::connector();
+        $last = (int) \App\Core\Session::get('secef_reveil', 0);
+        if (!$cfg['actif'] || !$c || Secrets::get((int) $c['id'], 'identifiant') === null || time() - $last < 300) {
+            json_response(['ok' => true, 'etat' => 'rien']);
+        }
+        \App\Core\Session::set('secef_reveil', time());
+        $client = self::pont($c);
+        if ($why = PontLauncher::ensureRunning($client, 12)) {
+            json_response(['ok' => false, 'etat' => 'pont', 'message' => $why]);
+        }
+        $r = $client->call('POST', '/session/ouvrir', ['acces' => self::acces($c), 'url_portail' => $cfg['url_portail'], 'fenetre_visible' => (bool) $cfg['fenetre_visible']], 5);
+        json_response(['ok' => $r['ok'], 'etat' => $r['data']['etat'] ?? 'erreur', 'message' => $r['error'] ?? ($r['data']['message'] ?? '')]);
+    }
+
     public function certifySale(int $id): void
     {
         $this->jsonAttempt(function () use ($id) {

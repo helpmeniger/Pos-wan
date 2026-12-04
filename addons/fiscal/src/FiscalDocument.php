@@ -39,6 +39,9 @@ final class FiscalDocument
             if (!empty($proof['isf'])) {
                 $lines[] = ['ISF', (string) $proof['isf']];
             }
+            if (!empty($proof['numero_esfe'])) {
+                $lines[] = ['N° facture e-SFE', (string) $proof['numero_esfe']];
+            }
             $mentions[] = 'Vérification : sygmef.impots.gouv.ne/Verification (Code SECeF/DGI + NIM).';
             return ['status' => 'certified', 'simulation' => false, 'title' => 'FACTURE CERTIFIÉE e-SECeF', 'banner' => null,
                 'lines' => $lines, 'mentions' => $mentions, 'note' => null, 'qr' => $c['qr_payload'] ?: null];

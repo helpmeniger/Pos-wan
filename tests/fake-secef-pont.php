@@ -28,6 +28,11 @@ if ($path === '/session/tester') {
     }
     $json(200, ['ok' => true, 'nim' => 'TEST-NIM-0001', 'message' => 'Session e-SECeF ouverte (TEST).']);
 }
+if ($path === '/session/ouvrir') {
+    $db['ouvertures'][] = ['identifiant' => $body['acces']['identifiant'] ?? null, 'fenetre_visible' => $body['fenetre_visible'] ?? null];
+    $save();
+    $json(200, ['ok' => true, 'etat' => 'ouverture', 'message' => 'Ouverture du navigateur de certification en cours.']);
+}
 if ($path === '/factures/soumettre') {
     $f = $body['facture'];
     $cle = $f['cle'];
@@ -41,7 +46,7 @@ if ($path === '/factures/soumettre') {
     $res = ['total' => $f['total']];
     $job = match ($sc) {
         'certifie' => ['ok' => true, 'cle' => $cle, 'etat' => 'certifiee', 'certification_envoyee' => true, 'message' => 'Facture certifiée.',
-            'resultat' => $res + ['code_secef' => 'TEST-SECEF-' . strtoupper(substr($cle, 0, 12)), 'nim' => 'TEST-NIM-0001', 'compteurs' => '1/1 FV (TEST)', 'heure' => '20/11/2026 18:00:00']],
+            'resultat' => $res + ['code_secef' => 'TEST-SECEF-' . strtoupper(substr($cle, 0, 12)), 'nim' => 'TEST-NIM-0001', 'compteurs' => '1/1 FV (TEST)', 'heure' => '20/11/2026 18:00:00', 'numero' => 'FV-TEST-0001']],
         'prepare' => ['ok' => true, 'cle' => $cle, 'etat' => 'preparee', 'certification_envoyee' => false, 'message' => 'Facture préparée et vérifiée.', 'resultat' => $res],
         'lent' => ['ok' => true, 'cle' => $cle, 'etat' => 'en_cours', 'certification_envoyee' => true, 'message' => '', 'resultat' => null],
         'incertaine' => ['ok' => true, 'cle' => $cle, 'etat' => 'incertaine', 'certification_envoyee' => true, 'message' => 'Résultat non relevé.', 'resultat' => null],

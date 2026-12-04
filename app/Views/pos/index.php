@@ -129,6 +129,7 @@
       <label><input type="checkbox" id="optA4"> Facture A4</label>
       <?php // MARWA SECEF CONNECT : le caissier choisit, vente par vente, une facture certifiée DGI ou une vente ordinaire
       $fiscalChoice = App\Core\Addons::isActive('fiscal') && setting('fiscal_choix_caisse', 'toutes') === 'au_choix' && class_exists(Addons\Fiscal\Secef\Secef::class) && Addons\Fiscal\Secef\Secef::config()['actif'];
+      if (App\Core\Addons::isActive('fiscal') && class_exists(Addons\Fiscal\Secef\Secef::class) && Addons\Fiscal\Secef\Secef::config()['actif']): ?><span id="secefReveil" hidden></span><?php endif;
       if ($fiscalChoice): $fiscalDefault = (bool) Addons\Fiscal\Secef\Secef::config()['case_cochee']; ?>
       <label class="text-success fw-semibold" title="Facture certifiée par l'e-SECeF de la DGI (sinon : vente ordinaire)"><input type="checkbox" id="optFiscal" data-default="<?= $fiscalDefault ? '1' : '0' ?>" <?= $fiscalDefault ? 'checked' : '' ?>> Facture certifiée DGI</label>
       <?php endif; ?>

@@ -36,20 +36,42 @@ class Portail {
     this.ecritures = false; // ouvert seulement pendant « programmer un article » et « CERTIFIER »
     this.bloquees = 0;
     this.visible = null;
+    this.memo = null; // dernière connexion demandée (identifiants en mémoire seulement, jamais sur disque) : maintien de session
+    this.derniere = null; // date de la dernière activité sur le portail
+    this.statutTexte = 'En attente';
   }
 
   etat() {
-    return { navigateur: this.ctx ? 'demarre' : 'arrete', session: this.page && /\/esfe\/pos/.test(this.page.url()) ? 'ouverte' : (this.ctx ? 'inconnue' : 'fermee') };
+    const ouverte = this.page && !this.page.isClosed() && /\/esfe\/pos/.test(this.page.url());
+    return { navigateur: this.ctx ? 'demarre' : 'arrete', fenetre: this.visible ? 'visible' : 'cachee', session: ouverte ? 'ouverte' : (this.ctx ? 'inconnue' : 'fermee'),
+      statut: this.statutTexte, derniere_activite: this.derniere };
+  }
+
+  /**
+   * Bandeau « MARWA SECEF CONNECT » sur la page du portail (fenêtre visible) : ce que fait le navigateur en ce moment.
+   * Purement informatif : il ne reçoit aucun clic (pointer-events: none) et ne modifie pas le portail.
+   */
+  async statut(texte) {
+    this.statutTexte = texte;
+    this.derniere = new Date().toISOString();
+    if (!this.page || this.page.isClosed()) return;
+    await this.page.evaluate((t) => {
+      try { sessionStorage.setItem('marwaStatut', t); } catch (e) { /* stockage indisponible */ }
+      if (window.__marwaBandeau) window.__marwaBandeau(t);
+    }, texte).catch(() => {});
   }
 
   async demarrer(visible) {
     if (this.ctx && this.visible === !!visible) return;
     await this.arreter();
-    const opts = { headless: !visible, locale: 'fr-FR', viewport: { width: 1440, height: 900 }, acceptDownloads: true, args: ['--disable-features=Translate'] };
+    // Fenêtre visible : gestes ralentis comme ceux d'une personne (on suit chaque étape) ; cachée : vitesse normale
+    const opts = { headless: !visible, slowMo: visible ? 60 : 0, locale: 'fr-FR', viewport: visible ? null : { width: 1440, height: 900 }, acceptDownloads: true,
+      args: ['--disable-features=Translate,PasswordManagerOnboarding,AutofillServerCommunication', '--disable-save-password-bubble', ...(visible ? ['--start-maximized'] : [])] };
     if (this.cfg.proxy) opts.proxy = { server: this.cfg.proxy };
     const n = this.cfg.navigateur;
     if (n === 'msedge' || n === 'chrome') opts.channel = n;
     else if (n !== 'chromium' && fs.existsSync(n)) opts.executablePath = n;
+    this.preferences();
     try {
       this.ctx = await pw.chromium.launchPersistentContext(this.cfg.profil, opts);
     } catch (e) {
@@ -59,6 +81,23 @@ class Portail {
       this.ctx = await pw.chromium.launchPersistentContext(this.cfg.profil, opts);
     }
     this.visible = !!visible;
+    // Fenêtre fermée par l'utilisateur : le navigateur sera relancé à la prochaine opération (ou au maintien de session)
+    this.ctx.on('close', () => { this.ctx = null; this.page = null; this.statutTexte = 'Navigateur fermé : il se rouvre à la prochaine vente (ou dans 8 minutes au plus)'; this.log('navigateur fermé'); });
+    await this.ctx.addInitScript(() => {
+      const poser = () => {
+        if (!document.body || document.getElementById('marwa-statut')) return;
+        const b = document.createElement('div');
+        b.id = 'marwa-statut';
+        b.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:2147483647;pointer-events:none;max-width:46vw;background:rgba(20,33,61,.92);color:#fff;'
+          + 'font:600 13px/1.35 Segoe UI,Arial,sans-serif;padding:8px 12px;border-radius:10px;border-left:4px solid #f39c12;box-shadow:0 4px 16px rgba(0,0,0,.3)';
+        document.body.appendChild(b);
+        window.__marwaBandeau = (t) => { b.textContent = 'MARWA SECEF CONNECT — ' + t; };
+        let t = 'En attente'; try { t = sessionStorage.getItem('marwaStatut') || t; } catch (e) { /* rien */ }
+        window.__marwaBandeau(t);
+      };
+      document.addEventListener('DOMContentLoaded', poser);
+      setInterval(poser, 2000); // l'application e-SFE remplace parfois le contenu de la page
+    });
     await this.ctx.route('**/api/**', (route) => {
       const m = route.request().method();
       if (m === 'GET' || m === 'HEAD' || m === 'OPTIONS' || this.ecritures) return route.continue();
@@ -69,6 +108,25 @@ class Portail {
     this.page = this.ctx.pages()[0] || await this.ctx.newPage();
     this.page.on('dialog', (d) => d.dismiss().catch(() => {}));
     this.log('navigateur démarré', n, visible ? '(fenêtre visible)' : '(sans fenêtre)');
+  }
+
+  /**
+   * Profil du navigateur : gestionnaire de mots de passe et saisie automatique désactivés (les identifiants e-SECeF
+   * restent uniquement, chiffrés, dans POS Marwa ; le navigateur ne propose jamais de les enregistrer).
+   */
+  preferences() {
+    const f = path.join(this.cfg.profil, 'Default', 'Preferences');
+    let pref = {};
+    try { pref = JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { /* premier démarrage */ }
+    pref.credentials_enable_service = false;
+    pref.credentials_enable_autosignin = false;
+    pref.profile = Object.assign({}, pref.profile, { password_manager_enabled: false });
+    pref.autofill = Object.assign({}, pref.autofill, { profile_enabled: false, credit_card_enabled: false });
+    pref.translate = Object.assign({}, pref.translate, { enabled: false });
+    try {
+      fs.mkdirSync(path.dirname(f), { recursive: true, mode: 0o700 });
+      fs.writeFileSync(f, JSON.stringify(pref));
+    } catch (e) { this.log('préférences du navigateur non écrites :', e.message); }
   }
 
   async arreter() {
@@ -103,7 +161,9 @@ class Portail {
 
   /** Session e-SECeF ouverte et application e-SFE chargée (connexion avec le NIF si nécessaire). */
   async session(acces, urlPortail, visible) {
+    if (acces && acces.identifiant) this.memo = { acces, urlPortail, visible };
     await this.demarrer(visible);
+    if (!this.page || this.page.isClosed()) this.page = this.ctx.pages()[0] || await this.ctx.newPage();
     const p = this.page;
     const base = (urlPortail || 'https://esecef.impots.gouv.ne').replace(/\/+$/, '');
     if (/\/esfe\/pos/.test(p.url())) {
@@ -120,8 +180,17 @@ class Portail {
     }
     if (await p.locator('#UserName').count()) {
       if (!acces || !acces.identifiant || !acces.mot_de_passe) throw new EtatPortail('identifiants', 'Identifiants e-SECeF absents.');
-      await p.fill('#UserName', acces.identifiant);
-      await p.fill('#Password', acces.mot_de_passe);
+      await this.statut('Connexion au portail e-SECeF…');
+      if (this.visible) {
+        // Saisie comme une personne : caractère par caractère
+        await p.fill('#UserName', '');
+        await p.locator('#UserName').pressSequentially(acces.identifiant, { delay: 70 });
+        await p.fill('#Password', '');
+        await p.locator('#Password').pressSequentially(acces.mot_de_passe, { delay: 70 });
+      } else {
+        await p.fill('#UserName', acces.identifiant);
+        await p.fill('#Password', acces.mot_de_passe);
+      }
       await Promise.all([p.waitForLoadState('domcontentloaded', { timeout: 90000 }), p.click('button:has-text("Se connecter"), input[type=submit]')]);
       await p.waitForTimeout(2500);
       const t = await this.texte();
@@ -149,6 +218,7 @@ class Portail {
       }
     }
     this.log('application e-SFE ouverte');
+    await this.statut('Connecté à l\'e-SFE — prêt pour les ventes à certifier');
     return { deja: false };
   }
 
@@ -159,6 +229,7 @@ class Portail {
   }
 
   async deconnecter(urlPortail) {
+    this.memo = null; // plus de maintien de session après une déconnexion demandée
     if (!this.page) return;
     const base = (urlPortail || 'https://esecef.impots.gouv.ne').replace(/\/+$/, '');
     await this.page.goto(base + '/Manage', { waitUntil: 'domcontentloaded', timeout: 60000 }).catch(() => {});
@@ -484,6 +555,7 @@ class Portail {
       compteurs: lire(/SECeF Compteurs\s*:?\s*\n?\s*([^\n]{1,80})/i),
       heure: lire(/SECeF Heure\s*:?\s*\n?\s*([^\n]{4,40})/i),
       isf: lire(/\bISF\s*:?\s*\n?\s*([A-Z0-9-]{4,30})/),
+      numero: lire(/(?:N°|Numéro|No\.?)\s*(?:de\s+(?:la\s+)?)?facture\s*:?\s*\n?\s*([A-Z0-9][A-Z0-9\-\/]{2,40})/i),
       total: null, qr: null, pdf: null,
     };
     if (!r.code_secef || !r.nim) {

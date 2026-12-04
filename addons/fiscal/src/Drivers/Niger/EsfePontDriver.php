@@ -180,7 +180,7 @@ final class EsfePontDriver extends AbstractDriver
                     'fiscal_number' => $code, 'signature' => $code, 'device_id' => $nim,
                     'counters' => isset($res['compteurs']) ? (string) $res['compteurs'] : null,
                     'qr_payload' => isset($res['qr']) && $res['qr'] !== '' ? (string) $res['qr'] : null,
-                    'secef_heure' => $res['heure'] ?? null, 'isf' => $res['isf'] ?? null, 'pdf' => $res['pdf'] ?? null, 'total_portail' => $res['total'] ?? null,
+                    'secef_heure' => $res['heure'] ?? null, 'isf' => $res['isf'] ?? null, 'numero_esfe' => $res['numero'] ?? null, 'pdf' => $res['pdf'] ?? null, 'total_portail' => $res['total'] ?? null,
                 ], $req, $resp, $r['status']);
             case 'preparee':
                 return DriverResult::fail(DriverResult::CONFIG_ERROR, 'Facture préparée et vérifiée sur l\'e-SFE' . (isset($res['total']) ? ' (total ' . $res['total'] . ')' : '')

@@ -60,4 +60,5 @@ $router->post('/fiscal/secef/articles/{id}/programmer', [S::class, 'programArtic
 $router->post('/fiscal/secef/categories', [S::class, 'saveCategories'], 'fiscal.configure');
 // Caisse : suivi de la certification d'une vente (droit de vendre)
 $router->post('/fiscal/ventes/{id}/certifier', [S::class, 'certifySale'], 'pos.sell');
+$router->post('/fiscal/secef/reveil', [S::class, 'wake'], 'pos.sell');
 $router->get('/fiscal/ventes/{id}/etat', [S::class, 'saleStatus'], 'pos.sell');

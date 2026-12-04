@@ -6809,6 +6809,7 @@ test('MARWA SECEF CONNECT : choix en caisse, régimes et groupes, articles, pont
         ok(!str_contains((string) DB::value('SELECT GROUP_CONCAT(COALESCE(request_redacted, "")) FROM fiscal_invoice_logs WHERE certification_id = ?', [$cert['id']]), 'mot-de-passe-de-test'), 'journaux : aucun mot de passe');
         $tk = $h->req('GET', "$B/sales/{$c['sale_id']}/ticket")['body'];
         ok(str_contains($tk, 'Code SECeF/DGI') && str_contains($tk, $cert['fiscal_number']) && str_contains($tk, 'SECeF NIM') && str_contains($tk, 'sygmef.impots.gouv.ne/Verification'), 'ticket : éléments de sécurité e-SECeF et vérification');
+        ok(str_contains($tk, 'N° facture e-SFE') && str_contains($tk, 'FV-TEST-0001'), 'ticket : n° de la facture e-SFE relevé sur le portail');
         ok(str_contains($h->req('GET', "$B/sales/{$c['sale_id']}/invoice")['body'], 'FACTURE CERTIFIÉE e-SECeF'), 'facture A4 certifiée');
         $certifier($c['sale_id'], true);
         eq(2, count($etat()['soumissions']), 'certifiée : jamais resoumise, même sur « Réessayer »');
@@ -6903,6 +6904,14 @@ test('MARWA SECEF CONNECT : choix en caisse, régimes et groupes, articles, pont
         $h->req('POST', "$B/fiscal/secef/tester", http_build_query(['_csrf' => $t]));
         ok(str_contains((string) DB::value('SELECT last_test_message FROM fiscal_connectors WHERE id = ?', [$con['id']]), 'n\'est pas le pont MARWA SECEF'), 'programme sans version sur le port du pont : signalé');
         $setPont(['etat_sans_version' => false]);
+        // 17. Caisse ouverte : navigateur de certification démarré et connecté en arrière-plan (une fois par 5 min)
+        $setPont(['ouvertures' => []]);
+        $wk = fn() => json_decode($hc->req('POST', "$B/fiscal/secef/reveil", json_encode(['_csrf' => $tc]), ['Content-Type: application/json', 'Accept: application/json', 'X-CSRF-Token: ' . $tc])['body'], true);
+        $w1 = $wk();
+        ok(($w1['ok'] ?? false) && ($w1['etat'] ?? '') === 'ouverture', 'réveil depuis la caisse : ouverture demandée (' . json_encode($w1) . ')');
+        ok(count($etat()['ouvertures'] ?? []) === 1 && ($etat()['ouvertures'][0]['fenetre_visible'] ?? null) === $X::config()['fenetre_visible'], 'pont : session ouverte avec les identifiants enregistrés, fenêtre selon le réglage');
+        eq('rien', $wk()['etat'] ?? null, 'second réveil dans les 5 minutes : rien de plus');
+        ok(str_contains($hc->req('GET', "$B/pos")['body'], 'id="secefReveil"'), 'caisse : réveil du navigateur de certification');
         // 16. Adresse du pont : jamais celle de POS Marwa (cause du « Page introuvable » renvoyé par POS Marwa)
         foreach (['http://localhost/pos' => 'http://127.0.0.1:8760', 'http://127.0.0.1' => 'http://127.0.0.1:8760', 'http://127.0.0.1:8740' => 'http://127.0.0.1:8760',
             'http://127.0.0.1:8760/' => 'http://127.0.0.1:8760', 'https://127.0.0.1:8760' => 'http://127.0.0.1:8760', 'http://localhost:9123' => 'http://127.0.0.1:9123'] as $in => $out) {

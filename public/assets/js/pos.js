@@ -70,6 +70,10 @@
     } catch (e) { /* audio indisponible */ }
   }
   // Coupure réseau ou serveur injoignable : réponse { ok: false, offline: true } au lieu d'une exception
+  // Certification e-SECeF : à l'ouverture de la caisse, le navigateur de certification est démarré et connecté en
+  // arrière-plan (la caisse n'attend pas) ; il est ainsi prêt avant la première vente à certifier.
+  if (document.getElementById('secefReveil')) setTimeout(() => { api('/fiscal/secef/reveil', { method: 'POST', body: { _csrf: CFG.csrf }, timeout: 20000 }).catch(() => {}); }, 1500);
+
   async function api(url, opts = {}) {
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), opts.timeout || 15000);
