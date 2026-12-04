@@ -66,7 +66,7 @@ class Portail {
     await this.arreter();
     // Fenêtre visible : gestes ralentis comme ceux d'une personne (on suit chaque étape) ; cachée : vitesse normale
     const opts = { headless: !visible, slowMo: visible ? 60 : 0, locale: 'fr-FR', viewport: visible ? null : { width: 1440, height: 900 }, acceptDownloads: true,
-      args: ['--disable-features=Translate,PasswordManagerOnboarding,AutofillServerCommunication', '--disable-save-password-bubble', ...(visible ? ['--start-maximized'] : [])] };
+      args: ['--disable-features=Translate,PasswordManagerOnboarding,AutofillServerCommunication', '--disable-save-password-bubble', '--hide-crash-restore-bubble', ...(visible ? ['--start-maximized'] : [])] };
     if (this.cfg.proxy) opts.proxy = { server: this.cfg.proxy };
     const n = this.cfg.navigateur;
     if (n === 'msedge' || n === 'chrome') opts.channel = n;
@@ -123,6 +123,8 @@ class Portail {
     pref.profile = Object.assign({}, pref.profile, { password_manager_enabled: false });
     pref.autofill = Object.assign({}, pref.autofill, { profile_enabled: false, credit_card_enabled: false });
     pref.translate = Object.assign({}, pref.translate, { enabled: false });
+    pref.profile.exit_type = 'Normal'; // pas de bulle « Restaurer les pages » après un arrêt brutal
+    pref.profile.exited_cleanly = true;
     try {
       fs.mkdirSync(path.dirname(f), { recursive: true, mode: 0o700 });
       fs.writeFileSync(f, JSON.stringify(pref));
@@ -144,9 +146,11 @@ class Portail {
       const n = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’`]/g, "'").replace(/\s+/g, ' ').trim().toUpperCase();
       const root = p ? [...document.querySelectorAll(p)].filter(vis).pop() || null : document;
       if (!root) return false;
-      const c = [...root.querySelectorAll('ion-button,button,a,ion-item,ion-chip,ion-label,ion-radio,div,span')]
+      const c = [...root.querySelectorAll('ion-segment-button,ion-button,button,a,ion-item,ion-chip,ion-label,ion-radio,div,span')]
         .filter((e) => vis(e) && n(e.innerText) === n(l));
-      const el = c.find((e) => /^(ION-BUTTON|BUTTON|A|ION-RADIO)$/.test(e.tagName)) || c[0];
+      // Boutons de segment (« MODE TTC / MODE HT », vu le 04/12/2026) : le clic doit viser le segment lui-même
+      const el = c.find((e) => /^(ION-SEGMENT-BUTTON|ION-BUTTON|BUTTON|A|ION-RADIO)$/.test(e.tagName))
+        || (c[0] && c[0].closest('ion-segment-button, ion-button, button')) || c[0];
       if (!el) return false;
       el.click();
       return true;
@@ -214,7 +218,7 @@ class Portail {
     for (let essai = 1; ; essai++) {
       await ouvrir.first().click();
       try {
-        await this.attendreTexte(/Bienvenue sur la plateforme de facturation/, Math.round(this.cfg.delaiChargement / 2));
+        await this.attendreAccueil(Math.round(this.cfg.delaiChargement / 2));
         break;
       } catch (e) {
         if (essai >= 2) throw new EtatPortail('reseau', 'L\'application e-SFE ne s\'est pas chargée à temps.', true);
@@ -225,6 +229,24 @@ class Portail {
     this.log('application e-SFE ouverte');
     await this.statut('Connecté à l\'e-SFE — prêt pour les ventes à certifier');
     return { deja: false };
+  }
+
+  /**
+   * Chargement de l'e-SFE : un brouillon d'une tentative précédente fait afficher « Continuer à modifier la facture ?
+   * Projet de la facture trouvée dans le dépôt local » (vu le 04/12/2026) et bloque le chargement tant qu'on ne répond
+   * pas. Réponse : NON (le brouillon n'est jamais repris ; la facture est refaite à partir de POS Marwa).
+   */
+  async attendreAccueil(ms) {
+    const fin = Date.now() + ms;
+    while (Date.now() < fin) {
+      const t = await this.texte().catch(() => '');
+      if (/Bienvenue sur la plateforme de facturation/i.test(t)) return;
+      if (/Continuer à modifier la facture|Projet de la facture trouvée/i.test(t)) {
+        if (await this.cliquer('NON', 'ion-alert', false) || await this.cliquer('NON', null, false)) this.log('brouillon de facture précédent écarté (NON)');
+      }
+      await this.page.waitForTimeout(2000);
+    }
+    throw new Error('délai dépassé');
   }
 
   async nim() {
@@ -341,13 +363,33 @@ class Portail {
     await this.remplir('ion-modal', 'name', a.designation);
     if (a.code) await this.remplir('ion-modal', 'code', a.code);
     await this.choisirOption(this.page.locator('ion-modal ion-select[formcontrolname="taxGroup"]').last(), `[${a.groupe}]`);
+    // Mode du prix : le champ correspondant n'est saisissable qu'une fois le segment choisi (vu le 04/12/2026)
+    const champ = a.mode === 'HT' ? 'priceExc' : 'priceInc';
+    const actif = async (fcn) => this.page.locator(`ion-modal ion-input[formcontrolname="${fcn}"] input:visible`).last().isEditable({ timeout: 1500 }).catch(() => false);
     await this.cliquer(a.mode === 'HT' ? 'MODE HT' : 'MODE TTC', 'ion-modal', false);
-    await this.remplir('ion-modal', a.mode === 'HT' ? 'priceExc' : 'priceInc', a.prix);
+    await this.page.waitForTimeout(700);
+    if (!(await actif(champ))) {
+      const seg = this.page.locator(`ion-modal ion-segment-button:has-text("${a.mode === 'HT' ? 'MODE HT' : 'MODE TTC'}")`).last();
+      if (await seg.count()) { await seg.click().catch(() => {}); await this.page.waitForTimeout(700); }
+    }
+    if (await actif(champ)) {
+      await this.remplir('ion-modal', champ, a.prix);
+    } else if (['A', 'H'].includes(a.groupe) && await actif('priceExc')) {
+      // Groupes sans taxe (H : régime IS, A : exonéré) : prix HT = prix TTC
+      this.log('mode TTC non sélectionnable : prix saisi en HT (groupe ' + a.groupe + ', sans taxe)');
+      await this.remplir('ion-modal', 'priceExc', a.prix);
+    } else {
+      throw new EtatPortail('formulaire', `Champ de prix « ${a.mode} » non saisissable dans « Programmer l'article » : le portail a peut-être changé.`);
+    }
     this.ecritures = true;
     try {
       await this.cliquer('AJOUTER', 'ion-modal');
       await this.page.waitForFunction(() => ![...document.querySelectorAll('ion-modal')].some((m) => /Programmer l'article/.test(m.innerText || '')), null, { timeout: 60000 })
-        .catch(async () => { throw new EtatPortail('refusee', 'Article refusé par l\'e-SFE : ' + (await this.texte()).match(/[^\n]*(obligatoire|invalide|existe)[^\n]*/i)?.[0] || 'fenêtre restée ouverte'); });
+        .catch(async () => {
+          const m = (await this.texte()).match(/[^\n]*(obligatoire|invalide|existe|déjà)[^\n]*/i);
+          await this.page.keyboard.press('Escape').catch(() => {});
+          throw new EtatPortail('refusee', 'Article refusé par l\'e-SFE : ' + (m ? m[0] : 'la fenêtre « Programmer l\'article » est restée ouverte'));
+        });
     } finally {
       this.ecritures = false;
     }
@@ -367,21 +409,27 @@ class Portail {
       await inp.fill('');
       if (this.visible) await inp.pressSequentially(designation, { delay: 40 }); else await inp.fill(designation);
       if (!(await this.cliquer('CHERCHER', null, false))) await inp.press('Enter');
-      await p.waitForTimeout(2000);
     }
-    return p.evaluate(([d, add]) => {
+    const chercher = () => p.evaluate(([d, add]) => {
       const vis = (e) => !!(e.offsetWidth || e.offsetHeight);
-      const n = (s) => String(s || '').replace(/\s+/g, ' ').trim().toLowerCase();
+      const n = (s) => String(s || '').normalize('NFC').replace(/\s+/g, ' ').trim().toLowerCase();
       for (const ic of document.querySelectorAll('ion-icon[name="bag-add-outline"], ion-icon[name="remove-circle-outline"]')) {
         if (!vis(ic)) continue;
         const row = ic.closest('mat-row, tr, ion-item, ion-row');
-        if (row && n((row.innerText || '').split('\n')[0]) === n(d)) {
+        const cellule = row && (row.querySelector('mat-cell, td') || row);
+        if (row && (n((row.innerText || '').split('\n')[0]) === n(d) || n(cellule.innerText) === n(d))) {
           if (add && ic.getAttribute('name') === 'bag-add-outline') (ic.closest('ion-button, button') || ic).click();
           return true;
         }
       }
       return false;
     }, [designation, !!ajouter]);
+    // Le résultat de la recherche arrive du serveur de la DGI : il peut mettre plusieurs secondes (réseau lent)
+    for (let i = 0; i < 25; i++) {
+      await p.waitForTimeout(1000);
+      if (await chercher()) return true;
+    }
+    return false;
   }
 
   /** L'article est-il programmé sur l'e-SFE ? (écran Articles, recherche ; lecture seule) */
@@ -429,10 +477,15 @@ class Portail {
     await this.page.waitForTimeout(1500);
     const champs = await this.page.evaluate(() => [...document.querySelectorAll('ion-modal ion-input')].map((e) => e.getAttribute('formcontrolname') || ''));
     const qte = champs.find((c) => /quant/i.test(c));
-    const prix = champs.find((c) => /price|prix/i.test(c) && !/exc/i.test(c));
+    // « Modifier article » (vu le 04/12/2026) : Prix (TTC) en lecture seule, Quantité, réduction repliée
+    // (priceModificationValue) : seul un vrai champ de prix saisissable est retouché, jamais la réduction
+    const prix = champs.find((c) => /price|prix/i.test(c) && !/exc|modif|reduc|discount|remise/i.test(c));
     if (!qte) { await this.page.keyboard.press('Escape'); throw new EtatPortail('formulaire', 'Champ « Quantité » introuvable dans la modification de ligne (champs : ' + champs.join(', ') + ').'); }
     await this.remplir('ion-modal', qte, l.quantite);
-    if (prix && l.prix_unitaire != null) await this.remplir('ion-modal', prix, l.prix_unitaire);
+    if (prix && l.prix_unitaire != null && l.prixDifferent) {
+      const champPrix = this.page.locator(`ion-modal ion-input[formcontrolname="${prix}"] input:visible`).last();
+      if (await champPrix.count() && await champPrix.isEditable({ timeout: 1500 }).catch(() => false)) await champPrix.fill(String(l.prix_unitaire));
+    }
     if (!(await this.cliquer('MODIFIER', 'ion-modal', false))) await this.cliquer('AJOUTER', 'ion-modal');
     await this.page.waitForTimeout(1500);
   }
@@ -474,15 +527,32 @@ class Portail {
         const b = h && [...h.querySelectorAll('ion-button')].find((x) => /MODIFIER/i.test(x.innerText));
         if (b) b.click();
       });
-      await p.waitForSelector('ion-modal ion-radio-group', { timeout: 20000 });
-      await this.cliquer(f.client.type === 'morale' ? 'Personne morale' : 'Personne physique', 'ion-modal');
-      await p.waitForTimeout(800);
-      if (f.client.nif) await this.remplir('ion-modal', 'tin', f.client.nif);
+      await p.waitForSelector('ion-modal ion-radio-group', { timeout: 30000 });
+      // Type de client : boutons radio ion-radio value « pm » (personne morale) / « pp » (physique), vu le 04/12/2026 ;
+      // un clic sur le libellé ne coche rien
+      const radio = p.locator(`ion-modal ion-radio[value="${f.client.type === 'morale' ? 'pm' : 'pp'}"]`).last();
+      await radio.click();
+      await p.waitForFunction((v) => [...document.querySelectorAll('ion-modal ion-radio')].some((r) => r.getAttribute('value') === v && r.getAttribute('aria-checked') === 'true'),
+        f.client.type === 'morale' ? 'pm' : 'pp', { timeout: 10000 }).catch(() => { throw new EtatPortail('formulaire', 'Type de client non sélectionnable sur l\'e-SFE.'); });
+      await p.waitForTimeout(600);
+      if (f.client.nif) await this.remplir('ion-modal', 'tin', String(f.client.nif).replace(/\D/g, '').slice(0, 16));
       await this.remplir('ion-modal', 'name', f.client.nom);
       if (f.client.adresse) await this.remplir('ion-modal', 'address', f.client.adresse);
       if (f.client.contact) await this.remplir('ion-modal', 'contact', f.client.contact);
-      await this.cliquer('MODIFIER', 'ion-modal');
+      await p.waitForTimeout(600);
+      const valider = p.locator('ion-modal ion-button[type="submit"]').last();
+      if (await valider.getAttribute('disabled') !== null || await valider.getAttribute('aria-disabled') === 'true') {
+        const msg = (await this.texte()).match(/[^\n]*(NIF|invalide|obligatoire)[^\n]*/i);
+        throw new EtatPortail('refusee', 'Client refusé par l\'e-SFE' + (msg ? ' : ' + msg[0] : ' (formulaire incomplet)') + '.');
+      }
+      await valider.click();
       await p.waitForTimeout(1500);
+      // Contrôle : la fiche « Informations sur le client » de la facture affiche bien ce client
+      const fiche = await p.evaluate(() => {
+        const h = [...document.querySelectorAll('ion-card, ion-item, div')].filter((e) => /^Informations sur le client/.test((e.innerText || '').trim())).sort((a, b) => a.innerText.length - b.innerText.length)[0];
+        return h ? h.innerText : '';
+      });
+      if (!norm(fiche).includes(norm(f.client.nom))) throw new EtatPortail('formulaire', `Client « ${f.client.nom} » non enregistré sur la facture de l'e-SFE.`);
       const err = (await this.texte()).match(/L'NIF[^\n]*/);
       if (err) throw new EtatPortail('refusee', 'Client refusé par l\'e-SFE : ' + err[0]);
     }
@@ -514,7 +584,7 @@ class Portail {
       if (idx < 0) throw new EtatPortail('formulaire', `« ${l.designation} » n'apparaît pas dans le panier après l'ajout.`);
       const [, prix, qte] = lignes[idx].map((x, k) => (k === 0 ? x : nombre(x)));
       if (Math.abs((qte || 0) - l.quantite) > 0.0005 || (prix != null && Math.abs(prix - l.prix_unitaire) > 0.009)) {
-        await this.ajusterLigne(idx, l);
+        await this.ajusterLigne(idx, Object.assign({}, l, { prixDifferent: prix != null && Math.abs(prix - l.prix_unitaire) > 0.009 }));
       }
     }
     // Contrôle ligne par ligne du panier

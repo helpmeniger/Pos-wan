@@ -157,6 +157,16 @@ Aucune donnée personnelle n'est reprise ici.
 | 8 | Panier : Désignation, Prix, Quantité, Montant [TTC], Actions ; Paiement « ESPECES » ; Total | Quantité corrigée par ☰ si ≠ 1 ; contrôle ligne par ligne et du total |
 | 9 | Bandeau « …, Groupes: H » + APERÇU ; 3. Répartition des impôts (H - 0 %) ; encadré rouge « Facture non certifiée … appuyer sur le bouton CERTIFIER » ; en bas Total, **CERTIFIER** et **ANNULER** (FERMER si panier vide, avec « Erreurs de facturation » si montant 0) | Mode essai : ANNULER ; mode réel : CERTIFIER |
 
+### 8.1 Essais sur le vrai portail (04/12/2026, avec l'autorisation du contribuable, mode essai : rien de certifié)
+
+| Point relevé sur le vrai portail | Correction du pont (1.2.1) |
+|---|---|
+| Au retour sur l'e-SFE, fenêtre « Continuer à modifier la facture ? » (brouillon gardé dans le navigateur) | Réponse **NON**, puis attente de l'accueil |
+| « Programmer l'article » : boutons **MODE TTC / MODE HT** (`ion-segment-button`) ; le champ prix reste désactivé tant que le mode n'est pas choisi | Clic sur le mode puis contrôle qu'il est actif ; prix HT (`priceExc`) si le champ TTC n'existe pas |
+| « Modifier article » (☰ du panier) : prix TTC en lecture seule, Quantité, et un champ de **réduction** | Seule la quantité est modifiée ; le champ de réduction n'est jamais pris pour le prix |
+| Recherche d'article lente sur une connexion lente : l'article existait mais n'était pas encore affiché | Attente jusqu'à 25 s de la liste filtrée avant de conclure qu'il manque (sinon double programmation refusée) |
+| Fenêtre « Informations sur le client » : boutons radio `ion-radio` (`value="pp"` personne physique, `value="pm"` personne morale) ; cliquer sur le libellé ne coche rien ; « Modifier » reste désactivé avec « Veuillez d'abord sélectionner le type de client » ; champs `tin` (chiffres, 16 au plus), `name`, `address`, `contact` | Clic sur le bouton radio lui-même, contrôle `aria-checked="true"`, refus clair si « Modifier » reste désactivé, puis **contrôle que la fiche client de la facture affiche le nom** (sinon arrêt, rien n'est certifié) |
+
 **Encore inconnu** : l'écran affiché après CERTIFIER (la vidéo s'arrête avant). Le pont lit les libellés « Code
 SECeF/DGI », « SECeF NIM », « SECeF Compteurs », « SECeF Heure » et « N° facture » s'ils apparaissent ; sinon la
 facture est « incertaine », jamais affichée comme certifiée. Une capture de cet écran permettra de l'ajuster.

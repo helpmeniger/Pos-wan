@@ -2,6 +2,20 @@
 
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) — versions [SemVer](https://semver.org/lang/fr/).
 
+## [Module Fiscal Connect 1.4.2 · pont MARWA SECEF 1.2.1] — 2026-12-04
+
+- Navigateur de certification corrigé après des **essais sur le vrai portail e-SFE** (autorisés par le contribuable,
+  mode essai : facture préparée puis ANNULER, rien de certifié) :
+  - fenêtre « Continuer à modifier la facture ? » au démarrage : réponse NON ;
+  - programmation d'un article : bouton MODE TTC / MODE HT cliqué avant le prix (le champ prix restait bloqué) ;
+  - quantité du panier : le champ de réduction n'est plus pris pour le prix ;
+  - recherche d'article : attente jusqu'à 25 s sur une connexion lente (un article existant était reprogrammé, refusé) ;
+  - **client** : le type (personne morale / physique) n'était pas coché, la facture partait sans client sans que rien
+    ne le signale. Le bouton radio est maintenant coché et vérifié, et la fiche client de la facture est contrôlée ;
+    en cas d'écart, la vente n'est pas certifiée et un message clair est donné.
+- Encore à vérifier sur le vrai portail : l'écran qui suit CERTIFIER (références de la facture). Tant qu'il n'est pas
+  relevé, une facture dont les références ne sont pas lues reste « incertaine », jamais affichée comme certifiée.
+
 ## [Module Modèles de documents 1.0.1] — 2026-12-04
 
 - Tickets : prix unitaire et total ne se collent plus quand la désignation est longue (ex. « 16016 000 » au lieu de
