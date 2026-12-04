@@ -10,6 +10,9 @@
 .m-ticket table.m-lignes th { font-size: .9em; text-align: left; padding: 2px 0; }
 .m-ticket table.m-lignes td { padding: 2px 0; vertical-align: top; }
 .m-ticket table.m-lignes .q { width: 2.6em; font-weight: 700; }
+/* Prix et totaux : jamais coupés ni collés à la colonne voisine, même avec une désignation longue */
+.m-ticket table.m-lignes .num { white-space: nowrap; padding-left: .6em; text-align: right; width: 1%; }
+.m-ticket table.m-lignes .t-item { overflow-wrap: anywhere; }
 .m-ticket .m-sub { font-size: .82em; color: #222; }
 .m-ticket .m-row { display: flex; justify-content: space-between; gap: 6px; }
 .m-ticket .m-net { display: flex; flex-wrap: wrap; gap: 0 8px; justify-content: space-between; align-items: baseline; font-size: 1.45em; font-weight: 800; margin: 4px 0; }

@@ -2,6 +2,11 @@
 
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) — versions [SemVer](https://semver.org/lang/fr/).
 
+## [Module Modèles de documents 1.0.1] — 2026-12-04
+
+- Tickets : prix unitaire et total ne se collent plus quand la désignation est longue (ex. « 16016 000 » au lieu de
+  « 160 » et « 16 000 »). Trouvé par l'essai complet de certification (100 cartes de visite, client SMCC).
+
 ## [Module Fiscal Connect 1.4.1 · POS Marwa 3.17.4] — 2026-12-04
 
 - Navigateur de certification aligné sur le parcours réel du portail (vidéo du contribuable) : formulaire ouvert par
