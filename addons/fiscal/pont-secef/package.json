@@ -1,6 +1,6 @@
 {
   "name": "marwa-secef-pont",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "description": "Pont local MARWA SECEF CONNECT : POS Marwa <-> application e-SFE de l'e-SECeF (DGI Niger), par Playwright.",
   "main": "serveur.js",

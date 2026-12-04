@@ -140,10 +140,12 @@ class Portail {
   async cliquer(libelle, portee, obligatoire = true) {
     const ok = await this.page.evaluate(([l, p]) => {
       const vis = (e) => !!(e.offsetWidth || e.offsetHeight);
+      // Le portail écrit parfois sans accent (« EMETTRE UNE FACTURE ») : comparaison sans accents ni espaces multiples
+      const n = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’`]/g, "'").replace(/\s+/g, ' ').trim().toUpperCase();
       const root = p ? [...document.querySelectorAll(p)].filter(vis).pop() || null : document;
       if (!root) return false;
       const c = [...root.querySelectorAll('ion-button,button,a,ion-item,ion-chip,ion-label,ion-radio,div,span')]
-        .filter((e) => vis(e) && (e.innerText || '').trim().toUpperCase() === l.toUpperCase());
+        .filter((e) => vis(e) && n(e.innerText) === n(l));
       const el = c.find((e) => /^(ION-BUTTON|BUTTON|A|ION-RADIO)$/.test(e.tagName)) || c[0];
       if (!el) return false;
       el.click();
@@ -191,6 +193,9 @@ class Portail {
         await p.fill('#UserName', acces.identifiant);
         await p.fill('#Password', acces.mot_de_passe);
       }
+      // « Mémoriser mes informations » : toujours décoché (rien n'est mémorisé par le navigateur)
+      const memo = p.locator('input[type=checkbox]:visible').first();
+      if (await memo.count() && await memo.isChecked().catch(() => false)) await memo.uncheck().catch(() => {});
       await Promise.all([p.waitForLoadState('domcontentloaded', { timeout: 90000 }), p.click('button:has-text("Se connecter"), input[type=submit]')]);
       await p.waitForTimeout(2500);
       const t = await this.texte();
@@ -244,6 +249,31 @@ class Portail {
     await this.page.waitForTimeout(2500);
   }
 
+  /**
+   * Aller à un écran de l'e-SFE comme une personne : bouton de la carte de l'accueil (« ÉMETTRE UNE FACTURE »,
+   * « GESTION DES ARTICLES », vu le 04/12/2026), sinon menu supérieur, sinon menu latéral (☰, petit écran).
+   */
+  async allerA(boutonAccueil, menuHaut, menuLateral, attendu) {
+    const p = this.page;
+    if (attendu.test(await this.texte())) return;
+    let ok = await this.cliquer(boutonAccueil, null, false) || await this.cliquer(menuHaut, null, false);
+    if (!ok) {
+      const burger = p.locator('ion-menu-button:visible, ion-buttons ion-button:has(ion-icon[name="menu"]):visible').first();
+      if (await burger.count()) { await burger.click(); await p.waitForTimeout(1200); ok = await this.cliquer(menuLateral, 'ion-menu', false); }
+    }
+    if (!ok) throw new EtatPortail('formulaire', `Accès à « ${menuLateral} » introuvable sur l'e-SFE : le portail a peut-être changé.`);
+    await this.attendreTexte(attendu, 60000).catch(() => { throw new EtatPortail('reseau', `Écran « ${menuLateral} » non chargé à temps.`, true); });
+    await p.waitForTimeout(800);
+  }
+
+  allerFactures() {
+    return this.allerA('EMETTRE UNE FACTURE', 'FACTURES', 'Factures', /Enregistrement d.une nouvelle facture|Opérateur actuel|Projet de la facture|enregistrer au moins un nom d.opérateur/i);
+  }
+
+  allerArticles() {
+    return this.allerA('GESTION DES ARTICLES', 'ARTICLES', 'Articles', /Gérer les articles programmés/i);
+  }
+
   // ------------------------------------------------------------------ articles
 
   /** Lignes visibles de la liste des articles (écran Articles ou section « 2. Articles » d'une facture). */
@@ -263,8 +293,7 @@ class Portail {
   }
 
   async listerArticles() {
-    await this.menu('ARTICLES');
-    await this.attendreTexte(/Gérer les articles programmés/, 60000);
+    await this.allerArticles();
     await this.page.waitForTimeout(2000);
     const vus = new Map();
     for (let page = 0; page < 300; page++) {
@@ -306,7 +335,7 @@ class Portail {
   /** Programme un article sur l'e-SFE (ÉCRITURE sur le portail : appelée seulement à la demande de POS Marwa). */
   async programmerArticle(a) {
     if (!/^[ABCDFGHIJKL]$/.test(a.groupe || '')) throw new EtatPortail('formulaire', 'Groupe de taxation invalide.');
-    await this.menu('ARTICLES');
+    await this.allerArticles();
     await this.cliquer('PROGRAMMER UN ARTICLE');
     await this.page.waitForSelector('ion-modal ion-input[formcontrolname="name"]', { timeout: 30000 });
     await this.remplir('ion-modal', 'name', a.designation);
@@ -332,8 +361,14 @@ class Portail {
   async trouverArticle(designation, ajouter) {
     const p = this.page;
     // L'application garde les pages déjà visitées, cachées : seul le champ visible compte
-    const inp = p.locator('ion-input input[placeholder="Chercher"]:visible').first();
-    if (await inp.count()) { await inp.fill(designation); await this.cliquer('CHERCHER', null, false); await p.waitForTimeout(2000); }
+    if (await this.cliquer('RÉINITIALISER', null, false)) await p.waitForTimeout(1200); // recherche précédente effacée
+    const inp = p.locator('ion-input input[placeholder="Chercher"]:visible, input[placeholder="Chercher"]:visible').first();
+    if (await inp.count()) {
+      await inp.fill('');
+      if (this.visible) await inp.pressSequentially(designation, { delay: 40 }); else await inp.fill(designation);
+      if (!(await this.cliquer('CHERCHER', null, false))) await inp.press('Enter');
+      await p.waitForTimeout(2000);
+    }
     return p.evaluate(([d, add]) => {
       const vis = (e) => !!(e.offsetWidth || e.offsetHeight);
       const n = (s) => String(s || '').replace(/\s+/g, ' ').trim().toLowerCase();
@@ -351,8 +386,7 @@ class Portail {
 
   /** L'article est-il programmé sur l'e-SFE ? (écran Articles, recherche ; lecture seule) */
   async articleExiste(designation) {
-    await this.menu('ARTICLES');
-    await this.attendreTexte(/Gérer les articles programmés/, 60000);
+    await this.allerArticles();
     return this.trouverArticle(designation, false);
   }
 
@@ -409,7 +443,7 @@ class Portail {
    */
   async preparer(f, options) {
     const p = this.page;
-    await this.menu('FACTURES');
+    await this.allerFactures();
     if (/Projet de la facture|Continuer à modifier la facture/i.test(await this.texte())) {
       await this.cliquer('NON', null, false); // projet local d'une tentative précédente : jamais repris (la facture est refaite)
       await p.waitForTimeout(2000);

@@ -2,6 +2,14 @@
 
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) — versions [SemVer](https://semver.org/lang/fr/).
 
+## [Module Fiscal Connect 1.4.1 · POS Marwa 3.17.4] — 2026-12-04
+
+- Navigateur de certification aligné sur le parcours réel du portail (vidéo du contribuable) : formulaire ouvert par
+  « EMETTRE UNE FACTURE » (sinon menu supérieur ou menu ☰), libellés comparés sans accents, **RÉINITIALISER avant
+  chaque recherche d'article** (le 2ᵉ article d'une facture n'était pas trouvé), « Mémoriser mes informations » jamais
+  cochée. Essai complet (essai, certification de 3 articles avec quantités, article absent) sur un faux portail local
+  reproduisant les écrans de la vidéo.
+
 ## [Module Fiscal Connect 1.4.0 · POS Marwa 3.17.3] — 2026-12-04
 
 - MARWA SECEF CONNECT : **navigateur de certification**. Après la configuration (identifiants saisis une seule fois),

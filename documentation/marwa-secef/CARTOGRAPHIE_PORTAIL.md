@@ -140,6 +140,27 @@ Essai local (bloqué côté serveur) : un article du groupe H ajouté au panier 
 répartition « **H - 0%** : Montant = HT, TVA 0 », bandeau « Facture non certifiée », boutons APERÇU,
 CERTIFIER, ANNULER. Facture vide : erreur « Le montant de la facture ne peut pas être 0… ».
 
+## 8. Parcours complet d'une facture — vidéo du contribuable (04/12/2026) ✅
+
+Enregistrement d'écran fourni par le contribuable (téléphone, Chrome), du lancement à la facture prête à certifier.
+Aucune donnée personnelle n'est reprise ici.
+
+| Étape | Écran observé | Ce que fait le pont |
+|---|---|---|
+| 1 | `esecef.impots.gouv.ne` : « BIENVENUE SUR LA PLATEFORME e-SECeF », bouton « Accès à la plateforme e-SECeF » | Clic sur ce bouton si `/Manage` ne mène pas à la connexion |
+| 2 | `sygmef.impots.gouv.ne` : « Identifiant de l'utilisateur », « Mot de passe », case « Mémoriser mes informations », bouton « Se connecter » | Saisie caractère par caractère (fenêtre visible) ; **case « Mémoriser » laissée décochée** |
+| 3 | `esecef.impots.gouv.ne/Manage` : raison sociale, NIF, « Il y a 1 e-SECeF actif(s) », tableau NIM / Type / bouton vert **e-SFE** | Clic sur le bouton e-SFE (formulaire `OpenEsfe`) |
+| 4 | e-SFE : « Bienvenue sur la plateforme de facturation en ligne e-SFE », cartes Factures (**EMETTRE UNE FACTURE**, sans accent), Articles (GESTION DES ARTICLES), Journal, Rapports, Configuration | Bouton de la carte en priorité, sinon menu supérieur, sinon menu ☰ ; libellés comparés **sans accents** |
+| 5 | « Opérateur actuel : … » (CHANGER D'OPÉRATEUR) ; « Enregistrement d'une nouvelle facture » : FV, FT, FA, EV, ET, EA, boutons PRIX TTC / PRIX HT | Contrôle de l'opérateur, clic FV → PRIX TTC |
+| 6 | Bandeau jaune « Type: FV, Mode: TTC, CTIN » ; 1. Informations générales (vendeur, NIM, opérateur), Informations sur le client (MODIFIER), PRECOMPTE ISB (N/A), Commentaires (MODIFIER) | Attente du bandeau et de la liste des articles |
+| 7 | 2. Articles : champ « Chercher » + **CHERCHER**, qui devient **RÉINITIALISER** après une recherche ; PROGRAMMER UN ARTICLE ; liste Désignation / Prix « [groupe] » / Actions (sac +, ☰), 10 par page | **RÉINITIALISER avant chaque nouvelle recherche** (sinon le 2ᵉ article n'est pas trouvé), puis recherche et sac + |
+| 8 | Panier : Désignation, Prix, Quantité, Montant [TTC], Actions ; Paiement « ESPECES » ; Total | Quantité corrigée par ☰ si ≠ 1 ; contrôle ligne par ligne et du total |
+| 9 | Bandeau « …, Groupes: H » + APERÇU ; 3. Répartition des impôts (H - 0 %) ; encadré rouge « Facture non certifiée … appuyer sur le bouton CERTIFIER » ; en bas Total, **CERTIFIER** et **ANNULER** (FERMER si panier vide, avec « Erreurs de facturation » si montant 0) | Mode essai : ANNULER ; mode réel : CERTIFIER |
+
+**Encore inconnu** : l'écran affiché après CERTIFIER (la vidéo s'arrête avant). Le pont lit les libellés « Code
+SECeF/DGI », « SECeF NIM », « SECeF Compteurs », « SECeF Heure » et « N° facture » s'ils apparaissent ; sinon la
+facture est « incertaine », jamais affichée comme certifiée. Une capture de cet écran permettra de l'ajuster.
+
 ## 6. Inconnus à lever en phase 2 (connecté)
 
 1. ~~Groupes de taxation~~ ✅ relevés (§ 7).

@@ -1,7 +1,7 @@
 {
     "code": "fiscal",
     "name": "Marwa Fiscal Connect",
-    "version": "1.4.0",
+    "version": "1.4.1",
     "requires": "3.7.0",
     "author": "POS Marwa",
     "description": "Connexion des factures aux dispositifs fiscaux (MCF) et aux plateformes de facturation normalisée : connecteurs, pilotes, profils pays à configurer d'après les textes officiels, file d'attente, preuves de certification, journaux. Aucun pilote n'est déclaré compatible sans vérification du protocole officiel. Inclut MARWA SECEF CONNECT (Niger, e-SECeF) : choix « facture certifiée DGI » en caisse, régimes et groupes de taxation, correspondance des articles, pont local Node.js/Playwright.",
