@@ -7574,6 +7574,132 @@ test('Menu de gestion en tuiles (édition Bureau) : réglage, accueil sur le men
     }
 });
 
+test('Marwa Zakat al-Mal : assiette, nisab, hawl lunaire, riba, créances douteuses, calcul arrêté, versements', function () use ($B) {
+    App\Core\Addons::install('banques', false);
+    App\Core\Addons::install('zakat', false);
+    ok(App\Core\Addons::isActive('zakat'), 'module actif');
+    $Z = Addons\Zakat\Zakat::class;
+    actingAs('admin');
+    foreach (['zakat_debut_hawl', 'zakat_prix_or_g', 'zakat_prix_argent_g', 'zakat_prix_date', 'zakat_capital_initial'] as $k) {
+        setting_set($k, '');
+    }
+    eq('reglages', $Z::compute()['etat'], 'sans début de hawl ni prix du gramme : réglages à compléter, rien d\'affirmé');
+    throws(fn() => $Z::close(), 'réglages');
+    throws(fn() => $Z::saveSettings(['debut_hawl' => date('Y-m-d', strtotime('+3 days')), 'prix_or_g' => '60000']), 'futur');
+    throws(fn() => $Z::saveSettings(['debut_hawl' => date('Y-m-d', strtotime('-360 days')), 'nisab_base' => 'or']), 'gramme');
+
+    // Calendrier : un hawl lunaire = même date de l'hégire l'année suivante (354 ou 355 jours)
+    $end = $Z::hawlEnd('2026-02-18', 'lunaire');
+    $days = (strtotime($end) - strtotime('2026-02-18')) / 86400;
+    ok($days >= 354 && $days <= 355, "hawl lunaire de $days jours");
+    $fmt = new IntlDateFormatter('fr_FR@calendar=islamic-umalqura', IntlDateFormatter::NONE, IntlDateFormatter::NONE, 'UTC', IntlDateFormatter::TRADITIONAL, 'd M y');
+    [$d1, $m1, $y1] = explode(' ', $fmt->format(strtotime('2026-02-18 12:00 UTC')));
+    [$d2, $m2, $y2] = explode(' ', $fmt->format(strtotime($end . ' 12:00 UTC')));
+    ok($d1 === $d2 && $m1 === $m2 && (int) $y2 === (int) $y1 + 1, 'fin du hawl : même jour et même mois de l\'hégire, année suivante');
+    eq('2027-02-18', $Z::hawlEnd('2026-02-18', 'solaire'), 'année solaire');
+    ok(str_contains($Z::hijri('2026-02-18'), '1447'), 'date de l\'hégire affichée');
+
+    $Z::saveSettings(['debut_hawl' => date('Y-m-d', strtotime('-360 days')), 'annee' => 'lunaire', 'nisab_base' => 'or', 'prix_or_g' => '60 000', 'valeur_stock' => 'gros', 'douteuses_jours' => '365']);
+    $c0 = $Z::compute();
+    eq(5100000.0, $c0['nisab'], 'nisab = 85 g × prix du gramme d\'or');
+    ok(abs(max(0, $c0['liquidites'] + $c0['marchandises'] + $c0['creances'] - $c0['dettes']) - $c0['base']) < 0.01, 'assiette = liquidités + marchandises + créances − dettes');
+
+    // Éléments saisis à la main
+    throws(fn() => $Z::saveLine(['kind' => 'x', 'label' => 'A', 'amount' => 1]), 'genre');
+    throws(fn() => $Z::saveLine(['kind' => 'liquidite', 'label' => 'Épargne', 'amount' => '-5']), 'invalide');
+    $l1 = $Z::saveLine(['kind' => 'liquidite', 'label' => 'Épargne du commerce', 'amount' => '10 000 000']);
+    $l2 = $Z::saveLine(['kind' => 'dette', 'label' => 'Salaires de novembre', 'amount' => '1 000 000']);
+    $l3 = $Z::saveLine(['kind' => 'immobilisation', 'label' => 'Congélateur', 'amount' => '750 000']);
+    $c1 = $Z::compute();
+    eq(round(max(0, $c0['base']) + 9000000, 2), $c1['base'], 'liquidité ajoutée, dette déduite, bien d\'exploitation non compté');
+    eq(750000.0, $c1['immobilisations_total'], 'bien d\'exploitation noté pour mémoire');
+    ok($c1['reached'] && $c1['etat'] === 'due', 'nisab atteint et hawl achevé : zakat due');
+    eq(round($c1['base'] * 0.025, 0), $c1['zakat'], 'zakat = 2,5 % de l\'assiette');
+
+    // Marchandises à leur valeur marchande ; lots périmés retirés
+    $pid = DB::insert('products', ['reference' => 'ZK-1', 'name' => 'Tissu wax', 'sale_price' => 300, 'wholesale_price' => 250, 'cost_price' => 100, 'track_stock' => 1, 'status' => 'active']);
+    DB::run('INSERT INTO stock_levels (product_id, warehouse_id, quantity) VALUES (?, 1, 10)', [$pid]);
+    eq(2500.0, round($Z::compute()['marchandises'] - $c1['marchandises'], 2), 'stock estimé au prix de gros');
+    $delta = function (string $basis) use ($Z, $pid) {
+        setting_set('zakat_valeur_stock', $basis);
+        $with = $Z::compute()['marchandises'];
+        DB::run('UPDATE stock_levels SET quantity = 0 WHERE product_id = ?', [$pid]);
+        $without = $Z::compute()['marchandises'];
+        DB::run('UPDATE stock_levels SET quantity = 10 WHERE product_id = ?', [$pid]);
+        return round($with - $without, 2);
+    };
+    eq([3000.0, 1000.0, 2500.0], [$delta('vente'), $delta('revient'), $delta('gros')], 'valeur au prix de vente, au prix de revient, au prix de gros');
+    setting_set('zakat_valeur_stock', 'gros');
+    DB::insert('stock_lots', ['product_id' => $pid, 'warehouse_id' => 1, 'lot_number' => 'L-PERIME', 'expiry_date' => date('Y-m-d', strtotime('-2 days')), 'quantity' => 4, 'unit_cost' => 100]);
+    eq(1500.0, round($Z::compute()['marchandises'] - $c1['marchandises'], 2), 'lot périmé (4 pièces) retiré : invendable');
+
+    // Créances : un client sans mouvement depuis plus d'un an est douteux
+    $cl = DB::insert('customers', ['name' => 'Client ancien ZK', 'balance' => 40000]);
+    DB::insert('customer_transactions', ['customer_id' => $cl, 'type' => 'credit_sale', 'amount' => 40000, 'balance_after' => 40000, 'user_id' => 1, 'created_at' => date('Y-m-d H:i:s', strtotime('-400 days'))]);
+    $c2 = $Z::compute();
+    ok(in_array('Client ancien ZK', array_column($c2['doubtful'], 'name'), true), 'créance douteuse détectée');
+    setting_set('zakat_inclure_douteuses', '1');
+    eq(40000.0, round($Z::compute()['creances'] - $c2['creances'], 2), 'créances douteuses comptées sur demande');
+    setting_set('zakat_inclure_douteuses', '0');
+
+    // Riba : intérêts reçus retirés de l'assiette
+    $acc = Addons\Banques\BankService::saveAccount(['name' => 'Compte zakat test', 'kind' => 'banque', 'opening_balance' => '0']);
+    Addons\Banques\BankService::operation('interets', ['account_id' => $acc, 'amount' => '3 000', 'description' => 'Intérêts']);
+    $c3 = $Z::compute();
+    eq(3000.0, $c3['riba'], 'intérêts (riba) relevés');
+    eq($c2['base'], $c3['base'], 'riba : crédité sur le compte mais retiré de l\'assiette');
+
+    // Prix du gramme trop ancien : arrêt refusé
+    setting_set('zakat_prix_date', date('Y-m-d', strtotime('-40 days')));
+    throws(fn() => $Z::close(), '30 jours');
+    setting_set('zakat_prix_date', date('Y-m-d'));
+
+    // Arrêt de l'année et versements
+    $hawlEnd = $c3['hawl_end'];
+    $id = $Z::close('Essai');
+    $k = $Z::calcul($id);
+    eq($c3['zakat'], (float) $k['zakat_due'], 'calcul arrêté = calcul affiché');
+    eq($hawlEnd, setting('zakat_debut_hawl'), 'hawl suivant : commence à la fin du précédent');
+    throws(fn() => $Z::pay($id, ['amount' => $k['zakat_due'] + 1, 'categorie' => 'fuqara']), 'reste');
+    throws(fn() => $Z::pay($id, ['amount' => 1000, 'categorie' => 'x']), 'catégorie');
+    $v1 = $Z::pay($id, ['amount' => '100 000', 'categorie' => 'fuqara', 'method' => 'cash', 'depense' => 1, 'beneficiaire' => 'Comité de la mosquée']);
+    $exp = (int) DB::value('SELECT expense_id FROM zakat_versements WHERE id = ?', [$v1]);
+    ok($exp > 0 && DB::value('SELECT c.name FROM expenses e JOIN expense_categories c ON c.id = e.category_id WHERE e.id = ?', [$exp]) === 'Zakat', 'versement aussi enregistré en dépense « Zakat »');
+    $v2 = $Z::pay($id, ['amount' => '50 000', 'categorie' => 'gharimin', 'method' => 'mobile_money']);
+    eq(round((float) $k['zakat_due'] - 150000, 2), $Z::calcul($id)['remaining'], 'reste à verser');
+    throws(fn() => $Z::cancelPayment($v1, ''), 'motif');
+    $Z::cancelPayment($v1, 'Erreur de saisie');
+    ok(DB::value('SELECT status FROM expenses WHERE id = ?', [$exp]) !== 'valid', 'versement annulé : dépense contrepassée');
+    eq(round((float) $k['zakat_due'] - 50000, 2), $Z::calcul($id)['remaining'], 'versement annulé : plus compté, mais gardé dans l\'historique');
+    eq(2, count($Z::calcul($id)['versements']));
+
+    // Alerte de fin de hawl
+    setting_set('zakat_debut_hawl', date('Y-m-d', strtotime('-345 days')));
+    ok(($Z::alert()[1] ?? '') !== '' && str_contains($Z::alert()[1], 'jour'), 'alerte avant la fin du hawl');
+    setting_set('zakat_debut_hawl', date('Y-m-d', strtotime('-30 days')));
+    eq(null, $Z::alert(), 'pas d\'alerte en début d\'année');
+
+    // Écrans et droits
+    $a = new Http();
+    $a->login($B, 'admin', 'Essai-Niamey-2026');
+    $pg = $a->req('GET', "$B/zakat");
+    ok($pg['code'] === 200 && str_contains($pg['body'], 'Assiette de la zakat') && str_contains($pg['body'], 'chiffre d') && str_contains($pg['body'], 'Épargne du commerce'), 'page Zakat');
+    eq(200, $a->req('GET', "$B/zakat?edit=$l1")['code'], 'modification d\'un élément');
+    ok(str_contains($a->req('GET', "$B/zakat/calculs/$id")['body'], 'ANNULÉ'), 'calcul arrêté : versement annulé barré');
+    eq(200, $a->req('GET', "$B/zakat/calculs/$id?imprimer=1")['code'], 'impression du calcul');
+    $tok = $a->token("$B/zakat");
+    $r = $a->req('POST', "$B/zakat/elements", http_build_query(['_csrf' => $tok, 'kind' => 'creance', 'label' => 'Prêt à un confrère', 'amount' => '200000']));
+    ok($r['code'] === 302 && (int) DB::value("SELECT COUNT(*) FROM zakat_lignes WHERE label = 'Prêt à un confrère'") === 1, 'ajout d\'un élément depuis la page');
+    $c = new Http();
+    $c->login($B, 'caissier', 'Mot-de-passe-2026');
+    eq(403, $c->req('GET', "$B/zakat")['code'], 'caissier : accès refusé');
+    $g = new Http();
+    $g->login($B, 'gerant', 'Mot-de-passe-2026');
+    eq(403, $g->req('GET', "$B/zakat")['code'], 'gérant : accès refusé (propriétaire seulement)');
+    DB::run('DELETE FROM stock_lots WHERE product_id = ?', [$pid]);
+    DB::run('DELETE FROM stock_levels WHERE product_id = ?', [$pid]);
+});
+
 test('Installateur désactivé après installation', function () use ($B) {
     eq(404, (new Http())->req('GET', "$B/install")['code']);
 });

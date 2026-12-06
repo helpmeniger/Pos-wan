@@ -1,0 +1,32 @@
+{
+    "code": "zakat",
+    "name": "Marwa Zakat al-Mal",
+    "version": "1.0.0",
+    "requires": "3.17.0",
+    "author": "POS Marwa",
+    "description": "Calcul automatique de la zakat du commerce (zakat al-tijâra) à partir des données de POS Marwa : argent en caisse et sur les comptes, marchandises en stock à leur valeur marchande, créances recouvrables, moins les dettes exigibles ; nisab (85 g d'or ou 595 g d'argent), année lunaire (hawl) avec dates de l'hégire, taux de 2,5 %. Entrées et sorties de l'année, capital du début et ce qui reste, intérêts (riba) à écarter, calculs arrêtés et versements par catégorie de bénéficiaires (les huit catégories du Coran, sourate 9, verset 60).",
+    "icon": "bi-moon-stars",
+    "color": "#0f766e",
+    "permissions": {
+        "zakat.view": "Zakat : voir le calcul et l'historique",
+        "zakat.manage": "Zakat : régler le calcul, arrêter la zakat de l'année et enregistrer les versements"
+    },
+    "roles": {
+        "owner": ["zakat.view", "zakat.manage"]
+    },
+    "menu": [
+        { "group": "Trésorerie & banques", "label": "Zakat al-Mal", "icon": "bi-moon-stars", "url": "/zakat", "permission": "zakat.view", "color": "#0f766e" }
+    ],
+    "settings": {
+        "zakat_debut_hawl": "",
+        "zakat_annee": "lunaire",
+        "zakat_nisab_base": "or",
+        "zakat_prix_or_g": "",
+        "zakat_prix_argent_g": "",
+        "zakat_prix_date": "",
+        "zakat_valeur_stock": "gros",
+        "zakat_creances_douteuses_jours": "365",
+        "zakat_inclure_douteuses": "0",
+        "zakat_capital_initial": ""
+    }
+}

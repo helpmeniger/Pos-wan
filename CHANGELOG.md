@@ -2,6 +2,23 @@
 
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) — versions [SemVer](https://semver.org/lang/fr/).
 
+## [Module Marwa Zakat al-Mal 1.0.0 · POS Marwa 3.17.5] — 2026-12-06
+
+- Nouveau module **Marwa Zakat al-Mal** (Trésorerie & banques → Zakat al-Mal, propriétaire) : zakat du commerce
+  calculée automatiquement avec les données de POS Marwa, selon l'avis majoritaire des écoles (dont l'école malikite)
+  et la norme AAOIFI n° 35 :
+  - assiette = liquidités (caisses ouvertes, clôtures non versées, banques, coffres, mobile money)
+    + marchandises à leur valeur marchande (prix de gros, de vente ou de revient au choix ; lots périmés retirés)
+    + créances recouvrables (créances douteuses à part) − dettes exigibles ;
+  - nisab 85 g d'or ou 595 g d'argent au prix du jour saisi ; année lunaire (hawl) avec dates de l'hégire
+    (calendrier Umm al-Qura) ; 2,5 % (2,577 % en année solaire) ;
+  - intérêts bancaires (riba) retirés de l'assiette et signalés comme à donner en totalité ;
+  - biens et dettes hors POS saisis à la main ; biens d'exploitation notés, non soumis ;
+  - entrées et sorties de l'année, capital du début et ce qui reste (le chiffre d'affaires est affiché pour
+    information : la zakat ne porte pas sur lui) ;
+  - zakat de l'année arrêtée et imprimable, versements par catégorie de bénéficiaires (Coran 9:60), en dépense
+    « Zakat » si souhaité, annulation tracée ; alerte 15 jours avant la fin du hawl.
+
 ## [Module Fiscal Connect 1.4.2 · pont MARWA SECEF 1.2.1] — 2026-12-04
 
 - Navigateur de certification corrigé après des **essais sur le vrai portail e-SFE** (autorisés par le contribuable,

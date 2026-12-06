@@ -28,6 +28,9 @@ final class Notifications
                 }
             }
         }
+        if (\App\Core\Addons::isActive('zakat') && can('zakat.view') && ($z = \Addons\Zakat\Zakat::alert())) {
+            $items[] = $z;
+        }
         if (\App\Core\Addons::isActive('pressing') && can('pressing.view')) {
             $late = (int) DB::value("SELECT COUNT(*) FROM pressing_orders WHERE status IN ('received','processing') AND due_date < CURDATE()");
             $soon = (int) DB::value("SELECT COUNT(*) FROM pressing_orders WHERE status IN ('received','processing') AND due_date BETWEEN CURDATE() AND CURDATE() + INTERVAL ? DAY", [max(0, (int) setting('pressing_alerte_jours', '1'))]);
