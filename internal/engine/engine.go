@@ -230,7 +230,7 @@ func (e *Engine) Close() {
 	e.stopOnce.Do(func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer cancel()
-		e.Proxy.Stop(ctx)
+		e.Proxy.Close(ctx)
 		e.Store.Close()
 	})
 }

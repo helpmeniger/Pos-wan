@@ -619,6 +619,28 @@ div{background:#fff;padding:32px 40px;border-radius:12px;box-shadow:0 4px 24px #
 </head><body><div><h1>%s</h1><p>%s</p><small>Erreur %d</small></div></body></html>`, html.EscapeString(title), html.EscapeString(title), html.EscapeString(msg), code)
 }
 
+// Close stops the servers and closes the access log (required on Windows, where open files cannot be removed).
+func (s *Server) Close(ctx context.Context) {
+	s.Stop(ctx)
+	s.accessMu.Lock()
+	defer s.accessMu.Unlock()
+	if c, ok := s.access.(io.Closer); ok {
+		c.Close()
+	}
+}
+
+// Close closes the current file; a later Write reopens it.
+func (d *DailyAccessLog) Close() error {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	if d.f == nil {
+		return nil
+	}
+	err := d.f.Close()
+	d.f, d.day = nil, ""
+	return err
+}
+
 // DailyAccessLog returns a writer appending to logs/access-YYYY-MM-DD.log.
 type DailyAccessLog struct {
 	Dir string
