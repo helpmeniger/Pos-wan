@@ -95,12 +95,12 @@ func (e *Engine) TestApp(ctx context.Context, id int64) (*diag.AppFacts, []diag.
 
 // DomainInput is the payload to create/update a domain.
 type DomainInput struct {
-	ID           int64              `json:"id"`
-	Name         string             `json:"name"`
-	DDNSProvider string             `json:"ddns_provider"`
-	DDNSConfig   dnsmgr.DDNSConfig  `json:"ddns_config"`
-	DDNSEnabled  bool               `json:"ddns_enabled"`
-	Secret       string             `json:"secret"`
+	ID           int64             `json:"id"`
+	Name         string            `json:"name"`
+	DDNSProvider string            `json:"ddns_provider"`
+	DDNSConfig   dnsmgr.DDNSConfig `json:"ddns_config"`
+	DDNSEnabled  bool              `json:"ddns_enabled"`
+	Secret       string            `json:"secret"`
 }
 
 // SaveDomain stores a domain; the DDNS secret is encrypted.
@@ -347,16 +347,16 @@ func Alternatives() []Alternative {
 			Steps: []string{"Contactez le service client et demandez la sortie du CGNAT / une « IP fixe »", "Redémarrez la box puis relancez le diagnostic"}},
 		{Name: "VPS relais (point d'entrée)", Description: "Un petit serveur dans le cloud (VPS) possède une IP publique ; il relaie le trafic vers ce serveur via un tunnel chiffré WireGuard initié depuis le serveur local.",
 			Advantages: []string{"Fonctionne derrière CGNAT, double NAT et ports filtrés", "IP publique fixe", "HTTPS toujours de bout en bout possible"},
-			Limits: []string{"Coût mensuel du VPS (quelques euros)", "Latence légèrement supérieure", "Un serveur supplémentaire à maintenir"},
-			Steps: []string{"Louez un VPS Linux", "Installez WireGuard sur le VPS et sur ce serveur (tunnel sortant, donc compatible CGNAT)", "Sur le VPS, redirigez les ports 80/443 vers l'IP WireGuard de ce serveur (iptables DNAT)", "Faites pointer le DNS vers l'IP du VPS", "La sonde MARWA peut être installée sur ce même VPS (marwa-server-manager probe-server)"}},
+			Limits:     []string{"Coût mensuel du VPS (quelques euros)", "Latence légèrement supérieure", "Un serveur supplémentaire à maintenir"},
+			Steps:      []string{"Louez un VPS Linux", "Installez WireGuard sur le VPS et sur ce serveur (tunnel sortant, donc compatible CGNAT)", "Sur le VPS, redirigez les ports 80/443 vers l'IP WireGuard de ce serveur (iptables DNAT)", "Faites pointer le DNS vers l'IP du VPS", "La sonde MARWA peut être installée sur ce même VPS (marwa-server-manager probe-server)"}},
 		{Name: "Tunnel inverse (reverse tunnel)", Description: "Un service de tunnel (ex. Cloudflare Tunnel) établit une connexion sortante depuis ce serveur et publie l'application sous un nom de domaine.",
 			Advantages: []string{"Aucune redirection de port ni IP publique nécessaire", "Fonctionne derrière CGNAT", "Protection DDoS selon le fournisseur"},
-			Limits: []string{"Dépendance à un fournisseur tiers qui termine le TLS", "Conditions d'utilisation et limites du fournisseur", "Ne convient qu'au HTTP(S)"},
-			Steps: []string{"Créez un compte chez le fournisseur de tunnel et ajoutez votre domaine", "Installez son connecteur Windows", "Publiez l'adresse locale de l'application (ex. http://127.0.0.1/pos-marwa/public)"}},
+			Limits:     []string{"Dépendance à un fournisseur tiers qui termine le TLS", "Conditions d'utilisation et limites du fournisseur", "Ne convient qu'au HTTP(S)"},
+			Steps:      []string{"Créez un compte chez le fournisseur de tunnel et ajoutez votre domaine", "Installez son connecteur Windows", "Publiez l'adresse locale de l'application (ex. http://127.0.0.1/pos-marwa/public)"}},
 		{Name: "VPN d'accès distant", Description: "Les utilisateurs se connectent d'abord à un VPN (WireGuard, OpenVPN, ou réseau maillé type Tailscale/ZeroTier) puis accèdent à l'application comme sur le réseau local.",
 			Advantages: []string{"Très sécurisé : l'application n'est pas exposée publiquement", "Fonctionne derrière CGNAT (réseaux maillés)"},
-			Limits: []string{"Chaque utilisateur doit installer un client VPN", "Pas d'accès public pour des clients externes"},
-			Steps: []string{"Installez le serveur/agent VPN sur ce serveur", "Installez le client sur chaque poste distant", "Utilisez l'adresse VPN du serveur pour accéder à l'application"}},
+			Limits:     []string{"Chaque utilisateur doit installer un client VPN", "Pas d'accès public pour des clients externes"},
+			Steps:      []string{"Installez le serveur/agent VPN sur ce serveur", "Installez le client sur chaque poste distant", "Utilisez l'adresse VPN du serveur pour accéder à l'application"}},
 	}
 }
 

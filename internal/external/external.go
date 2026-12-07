@@ -1,6 +1,7 @@
 // Package external verifies reachability FROM THE INTERNET using independent vantage points:
 //   - a self-hosted MARWA probe (same executable, "probe-server" mode, on a VPS), and/or
 //   - the public check-host.net service (several nodes in different countries).
+//
 // A test from the local network is never considered sufficient.
 package external
 

@@ -263,4 +263,3 @@ func OpenURL(url string) error {
 	u, _ := windows.UTF16PtrFromString(url)
 	return windows.ShellExecute(0, verb, u, nil, nil, windows.SW_SHOWNORMAL)
 }
-

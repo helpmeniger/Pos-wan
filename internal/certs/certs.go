@@ -14,22 +14,22 @@ import (
 
 // Info is the result of a certificate inspection.
 type Info struct {
-	Host        string    `json:"host"`
-	Address     string    `json:"address"`
-	Present     bool      `json:"present"`
-	Issuer      string    `json:"issuer"`
-	Subject     string    `json:"subject"`
-	DNSNames    []string  `json:"dns_names"`
-	NotBefore   time.Time `json:"not_before"`
-	NotAfter    time.Time `json:"not_after"`
-	DaysLeft    int       `json:"days_left"`
-	NameMatch   bool      `json:"name_match"`
-	Trusted     bool      `json:"trusted"`
-	TrustError  string    `json:"trust_error,omitempty"`
-	TLSVersion  string    `json:"tls_version"`
-	Status      string    `json:"status"` // valid, expiring, expired, mismatch, untrusted, missing
-	Error       string    `json:"error,omitempty"`
-	CheckedAt   time.Time `json:"checked_at"`
+	Host       string    `json:"host"`
+	Address    string    `json:"address"`
+	Present    bool      `json:"present"`
+	Issuer     string    `json:"issuer"`
+	Subject    string    `json:"subject"`
+	DNSNames   []string  `json:"dns_names"`
+	NotBefore  time.Time `json:"not_before"`
+	NotAfter   time.Time `json:"not_after"`
+	DaysLeft   int       `json:"days_left"`
+	NameMatch  bool      `json:"name_match"`
+	Trusted    bool      `json:"trusted"`
+	TrustError string    `json:"trust_error,omitempty"`
+	TLSVersion string    `json:"tls_version"`
+	Status     string    `json:"status"` // valid, expiring, expired, mismatch, untrusted, missing
+	Error      string    `json:"error,omitempty"`
+	CheckedAt  time.Time `json:"checked_at"`
 }
 
 // Inspect connects to addr (host:port) with SNI=host and analyses the certificate.

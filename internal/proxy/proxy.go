@@ -60,13 +60,13 @@ func NewRoute(id int64, name, host, localURL string, enabled, preserveHost, rewr
 
 // Config configures the proxy.
 type Config struct {
-	HTTPAddr  string // e.g. ":80" or ":8880"
-	HTTPSAddr string // e.g. ":443" or ":8443"
-	CacheDir  string // ACME cache (certificates/acme)
-	CustomDir string // manually imported certificates (certificates/custom/<host>/{fullchain,privkey}.pem)
-	Email     string
-	Staging   bool
-	HSTS      bool
+	HTTPAddr   string // e.g. ":80" or ":8880"
+	HTTPSAddr  string // e.g. ":443" or ":8443"
+	CacheDir   string // ACME cache (certificates/acme)
+	CustomDir  string // manually imported certificates (certificates/custom/<host>/{fullchain,privkey}.pem)
+	Email      string
+	Staging    bool
+	HSTS       bool
 	ProbeToken string
 }
 
@@ -77,17 +77,17 @@ type SecuritySink interface {
 
 // Status describes the running state.
 type Status struct {
-	Running    bool      `json:"running"`
-	HTTPAddr   string    `json:"http_addr"`
-	HTTPSAddr  string    `json:"https_addr"`
-	HTTPError  string    `json:"http_error,omitempty"`
-	HTTPSError string    `json:"https_error,omitempty"`
-	Routes     int       `json:"routes"`
-	Suspended  bool      `json:"suspended"`
-	StartedAt  time.Time `json:"started_at"`
-	Requests   int64     `json:"requests"`
-	Blocked    int64     `json:"blocked"`
-	Upstream5xx int64    `json:"upstream_5xx"`
+	Running     bool      `json:"running"`
+	HTTPAddr    string    `json:"http_addr"`
+	HTTPSAddr   string    `json:"https_addr"`
+	HTTPError   string    `json:"http_error,omitempty"`
+	HTTPSError  string    `json:"https_error,omitempty"`
+	Routes      int       `json:"routes"`
+	Suspended   bool      `json:"suspended"`
+	StartedAt   time.Time `json:"started_at"`
+	Requests    int64     `json:"requests"`
+	Blocked     int64     `json:"blocked"`
+	Upstream5xx int64     `json:"upstream_5xx"`
 }
 
 // Server is the reverse proxy.
@@ -218,10 +218,10 @@ func (s *Server) TLSConfig() *tls.Config {
 // ObtainCertificate asks Let's Encrypt for a certificate now (requires the host to be reachable from Internet).
 func (s *Server) ObtainCertificate(ctx context.Context, host string) (*tls.Certificate, error) {
 	hello := &tls.ClientHelloInfo{
-		ServerName:       host,
-		SignatureSchemes: []tls.SignatureScheme{tls.ECDSAWithP256AndSHA256},
-		SupportedCurves:  []tls.CurveID{tls.CurveP256},
-		CipherSuites:     []uint16{tls.TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256},
+		ServerName:        host,
+		SignatureSchemes:  []tls.SignatureScheme{tls.ECDSAWithP256AndSHA256},
+		SupportedCurves:   []tls.CurveID{tls.CurveP256},
+		CipherSuites:      []uint16{tls.TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256},
 		SupportedVersions: []uint16{tls.VersionTLS13, tls.VersionTLS12},
 	}
 	type res struct {

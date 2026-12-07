@@ -289,7 +289,10 @@ func analyzeProxyAndPorts(s *Snapshot, b *builder) {
 		b.add("PROXY_NOT_RUNNING", Critical, "Reverse proxy", "Reverse proxy arrêté", "Le reverse proxy intégré ne fonctionne pas : aucune application ne peut être servie.",
 			strings.TrimSpace(px.HTTPError+" "+px.HTTPSError), "Démarrer le reverse proxy.", "proxy.start")
 	}
-	for _, e := range []struct{ port int; err, label string }{{s.HTTPPort, px.HTTPError, "HTTP"}, {s.HTTPSPort, px.HTTPSError, "HTTPS"}} {
+	for _, e := range []struct {
+		port       int
+		err, label string
+	}{{s.HTTPPort, px.HTTPError, "HTTP"}, {s.HTTPSPort, px.HTTPSError, "HTTPS"}} {
 		if e.err == "" {
 			continue
 		}

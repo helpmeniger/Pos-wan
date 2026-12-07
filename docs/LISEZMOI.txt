@@ -1,0 +1,38 @@
+MARWA SERVER MANAGER - Guide de démarrage
+=========================================
+
+Systèmes pris en charge : Windows 10/11 64 bits, Windows Server 2016, 2019, 2022 et 2025.
+Droits administrateur requis pour configurer le réseau, le pare-feu et le service.
+
+1. INSTALLATION
+   - Version installée : lancez MARWA-Server-Manager-x.y.z-setup.exe. Le service Windows
+     « MARWA Server Manager » est installé et démarré automatiquement.
+   - Version portable : décompressez le dossier où vous voulez (par ex. C:\MARWA), puis
+     lancez « Installer le service.cmd ». Toutes les données restent dans ce dossier.
+
+2. OUVRIR LA CONSOLE
+   Raccourci « MARWA Server Manager » ou « Ouvrir la console.cmd ».
+   Adresse : http://127.0.0.1:8787 (accessible uniquement depuis ce serveur).
+   Au premier lancement, créez le compte administrateur.
+
+3. PUBLIER UNE APPLICATION (exemple POS MARWA)
+   a) Applications hébergées > « Détecter automatiquement » (ou « Ajouter POS MARWA »).
+   b) Indiquez l'adresse publique, par ex. pos.mondomaine.com, puis « Publier ».
+   c) Chez votre registraire, créez un enregistrement DNS A « pos » vers l'IP publique
+      affichée dans le tableau de bord (ou configurez un DNS dynamique : Domaines et DNS).
+   d) Tableau de bord > « ANALYSER ET CONFIGURER MON SERVEUR » : autorisez les corrections
+      proposées (pare-feu, routeur, certificat HTTPS...). Chaque correction est sauvegardée
+      au préalable, journalisée, réversible et vérifiée.
+   e) « TESTER L'ACCÈS DEPUIS INTERNET » : le résultat vient de points de contrôle situés
+      hors de votre réseau.
+
+4. EN CAS DE PROBLÈME
+   - Diagnostic intelligent : l'arbre indique la couche exacte qui bloque.
+   - Sécurité > « Suspendre immédiatement toutes les publications » en cas d'urgence.
+   - Journaux système : historique des opérations avec bouton « Annuler ».
+   - Mot de passe oublié (en administrateur) :
+       marwa-server-manager.exe reset-password --user admin --password NouveauMotDePasse1
+
+5. DÉSINSTALLATION
+   Panneau de configuration ou « Desinstaller le service.cmd ». Les données (base,
+   certificats, sauvegardes, journaux) sont conservées.

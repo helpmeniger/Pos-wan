@@ -211,7 +211,7 @@ func (s *Status) BlockingRules(port int) []Rule {
 func (s *Status) ExposingRules(port int) []Rule {
 	var out []Rule
 	for _, r := range s.Related {
-		if r.Enabled && strings.EqualFold(r.Action, "Allow") && covers(r, port) && (r.Remote == "" || strings.EqualFold(r.Remote, "Any")) {
+		if r.Enabled && strings.EqualFold(r.Action, "Allow") && strings.EqualFold(r.Direction, "Inbound") && covers(r, port) && (r.Remote == "" || strings.EqualFold(r.Remote, "Any")) {
 			out = append(out, r)
 		}
 	}

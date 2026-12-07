@@ -59,36 +59,36 @@ type ISPTest struct {
 
 // Snapshot gathers all facts of a diagnostic run.
 type Snapshot struct {
-	StartedAt     time.Time              `json:"started_at"`
-	Kind          string                 `json:"kind"`
-	ExePath       string                 `json:"exe_path"`
-	System        *sysinfo.Info          `json:"system"`
-	SystemErr     string                 `json:"system_error,omitempty"`
-	Network       *netinfo.Info          `json:"network"`
-	NetworkErr    string                 `json:"network_error,omitempty"`
-	Conn          *netinfo.Connectivity  `json:"connectivity"`
-	Public        *publicip.Result       `json:"public"`
-	Router        *nat.RouterInfo        `json:"router"`
-	NAT           nat.Analysis           `json:"nat"`
-	Listeners     []ports.Listener       `json:"listeners"`
-	ListenersErr  string                 `json:"listeners_error,omitempty"`
-	Firewall      *firewall.Status       `json:"firewall"`
-	FirewallErr   string                 `json:"firewall_error,omitempty"`
-	Proxy         proxy.Status           `json:"proxy"`
-	HTTPPort      int                    `json:"http_port"`
-	HTTPSPort     int                    `json:"https_port"`
-	Apps          []*AppFacts            `json:"apps"`
-	Mappings      []MappingFacts         `json:"mappings"`
-	IPChanges30d  int                    `json:"ip_changes_30d"`
-	IPHistoryDays int                    `json:"ip_history_days"`
-	Ext80         *external.Result       `json:"ext80,omitempty"`
-	Ext443        *external.Result       `json:"ext443,omitempty"`
-	ISP           *ISPTest               `json:"isp,omitempty"`
-	ExternalRan   bool                   `json:"external_ran"`
-	KillSwitch    bool                   `json:"kill_switch"`
-	Trees         map[string][]TreeNode  `json:"trees"`
-	Duration      time.Duration          `json:"duration"`
-	Errors        []string               `json:"errors,omitempty"`
+	StartedAt     time.Time             `json:"started_at"`
+	Kind          string                `json:"kind"`
+	ExePath       string                `json:"exe_path"`
+	System        *sysinfo.Info         `json:"system"`
+	SystemErr     string                `json:"system_error,omitempty"`
+	Network       *netinfo.Info         `json:"network"`
+	NetworkErr    string                `json:"network_error,omitempty"`
+	Conn          *netinfo.Connectivity `json:"connectivity"`
+	Public        *publicip.Result      `json:"public"`
+	Router        *nat.RouterInfo       `json:"router"`
+	NAT           nat.Analysis          `json:"nat"`
+	Listeners     []ports.Listener      `json:"listeners"`
+	ListenersErr  string                `json:"listeners_error,omitempty"`
+	Firewall      *firewall.Status      `json:"firewall"`
+	FirewallErr   string                `json:"firewall_error,omitempty"`
+	Proxy         proxy.Status          `json:"proxy"`
+	HTTPPort      int                   `json:"http_port"`
+	HTTPSPort     int                   `json:"https_port"`
+	Apps          []*AppFacts           `json:"apps"`
+	Mappings      []MappingFacts        `json:"mappings"`
+	IPChanges30d  int                   `json:"ip_changes_30d"`
+	IPHistoryDays int                   `json:"ip_history_days"`
+	Ext80         *external.Result      `json:"ext80,omitempty"`
+	Ext443        *external.Result      `json:"ext443,omitempty"`
+	ISP           *ISPTest              `json:"isp,omitempty"`
+	ExternalRan   bool                  `json:"external_ran"`
+	KillSwitch    bool                  `json:"kill_switch"`
+	Trees         map[string][]TreeNode `json:"trees"`
+	Duration      time.Duration         `json:"duration"`
+	Errors        []string              `json:"errors,omitempty"`
 }
 
 // Published returns applications enabled for publication.

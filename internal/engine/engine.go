@@ -49,7 +49,7 @@ var Defaults = map[string]string{
 	"monitor.enabled": "true", "monitor.interval": "60",
 	"monitor.auto_restart_services": "false", "monitor.auto_ddns": "true", "monitor.auto_renew_mappings": "true", "monitor.auto_cert": "true",
 	"monitor.cpu_threshold": "90", "monitor.ram_threshold": "90", "monitor.disk_threshold": "90",
-	"notify.desktop": "true",
+	"notify.desktop":      "true",
 	"security.killswitch": "false", "security.rate_rps": "25", "security.ban_minutes": "30",
 	"backup.retention_days": "30", "backup.daily": "true", "log.retention_days": "90",
 	"admin.port": "8787", "network.restore_point": "true",
@@ -163,7 +163,9 @@ func randHex(n int) string {
 }
 
 // Setting returns a setting (with default).
-func (e *Engine) Setting(k string) string { return e.Store.GetSetting(context.Background(), k, Defaults[k]) }
+func (e *Engine) Setting(k string) string {
+	return e.Store.GetSetting(context.Background(), k, Defaults[k])
+}
 
 // Bool returns a boolean setting.
 func (e *Engine) Bool(k string) bool { return e.Setting(k) == "true" }

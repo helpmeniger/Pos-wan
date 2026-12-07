@@ -16,15 +16,15 @@ import (
 
 // Result is the outcome of a database check.
 type Result struct {
-	Kind       string  `json:"kind"`
-	Host       string  `json:"host"`
-	Port       int     `json:"port"`
-	Reachable  bool    `json:"reachable"`
-	Version    string  `json:"version"`
-	Flavor     string  `json:"flavor"`
-	ErrorCode  int     `json:"error_code"`
-	Error      string  `json:"error"`
-	LatencyMs  float64 `json:"latency_ms"`
+	Kind      string  `json:"kind"`
+	Host      string  `json:"host"`
+	Port      int     `json:"port"`
+	Reachable bool    `json:"reachable"`
+	Version   string  `json:"version"`
+	Flavor    string  `json:"flavor"`
+	ErrorCode int     `json:"error_code"`
+	Error     string  `json:"error"`
+	LatencyMs float64 `json:"latency_ms"`
 }
 
 // CheckMySQL connects and parses the initial handshake packet.

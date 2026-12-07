@@ -209,18 +209,18 @@ func fallback() (*Info, error) {
 
 // Connectivity is the result of Internet connectivity tests.
 type Connectivity struct {
-	Online         bool          `json:"online"`
-	DNSWorks       bool          `json:"dns_works"`
-	HTTPWorks      bool          `json:"http_works"`
-	GatewayReach   bool          `json:"gateway_reachable"`
-	GatewayRTTms   float64       `json:"gateway_rtt_ms"`
-	LatencyMs      float64       `json:"latency_ms"`
-	JitterMs       float64       `json:"jitter_ms"`
-	LossPct        float64       `json:"loss_pct"`
-	DownloadMbps   float64       `json:"download_mbps"`
-	Errors         []string      `json:"errors"`
-	TestedAt       time.Time     `json:"tested_at"`
-	Duration       time.Duration `json:"duration"`
+	Online       bool          `json:"online"`
+	DNSWorks     bool          `json:"dns_works"`
+	HTTPWorks    bool          `json:"http_works"`
+	GatewayReach bool          `json:"gateway_reachable"`
+	GatewayRTTms float64       `json:"gateway_rtt_ms"`
+	LatencyMs    float64       `json:"latency_ms"`
+	JitterMs     float64       `json:"jitter_ms"`
+	LossPct      float64       `json:"loss_pct"`
+	DownloadMbps float64       `json:"download_mbps"`
+	Errors       []string      `json:"errors"`
+	TestedAt     time.Time     `json:"tested_at"`
+	Duration     time.Duration `json:"duration"`
 }
 
 // Tester runs connectivity tests (replaceable in tests).

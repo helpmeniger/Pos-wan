@@ -32,15 +32,15 @@ type MapSpec struct {
 
 // FixOutcome is the verified result of an automatic repair.
 type FixOutcome struct {
-	FindingID   int64             `json:"finding_id"`
-	FixID       string            `json:"fix_id"`
-	Action      string            `json:"action"`
-	OperationID int64             `json:"operation_id"`
-	Executed    bool              `json:"executed"`
-	Verified    bool              `json:"verified"`
-	Status      string            `json:"status"` // fixed, failed, not_fixed
-	Message     string            `json:"message"`
-	Remaining   []*store.Finding  `json:"remaining,omitempty"`
+	FindingID   int64            `json:"finding_id"`
+	FixID       string           `json:"fix_id"`
+	Action      string           `json:"action"`
+	OperationID int64            `json:"operation_id"`
+	Executed    bool             `json:"executed"`
+	Verified    bool             `json:"verified"`
+	Status      string           `json:"status"` // fixed, failed, not_fixed
+	Message     string           `json:"message"`
+	Remaining   []*store.Finding `json:"remaining,omitempty"`
 }
 
 // FixDescription returns what a fix will do (shown before authorization).
