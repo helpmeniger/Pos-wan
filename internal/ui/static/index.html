@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MARWA SERVER MANAGER</title>
+<link rel="stylesheet" href="app.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<div id="login" class="login hidden">
+  <form id="loginForm" class="login-card" autocomplete="on">
+    <div class="brand-big">MARWA <span>SERVER MANAGER</span></div>
+    <p id="loginIntro" class="muted">Connexion administrateur</p>
+    <label>Identifiant<input id="lUser" name="username" required autocomplete="username"></label>
+    <label>Mot de passe<input id="lPass" name="password" type="password" required autocomplete="current-password"></label>
+    <label id="lPass2Wrap" class="hidden">Confirmer le mot de passe<input id="lPass2" type="password" autocomplete="new-password"></label>
+    <p id="loginErr" class="error-text"></p>
+    <button class="btn primary wide" type="submit" id="loginBtn">Se connecter</button>
+  </form>
+</div>
+<div id="app" class="app hidden">
+  <aside class="sidebar">
+    <div class="brand">MARWA <span>SERVER MANAGER</span></div>
+    <nav id="nav"></nav>
+    <div class="version" id="version"></div>
+  </aside>
+  <main>
+    <header class="topbar">
+      <h1 id="title"></h1>
+      <div class="top-actions">
+        <span id="ks" class="pill red hidden">PUBLICATIONS SUSPENDUES</span>
+        <button class="btn ghost" id="bell" title="Notifications">🔔 <span id="unread" class="badge hidden"></span></button>
+        <span id="who" class="muted"></span>
+        <button class="btn ghost" id="logout">Déconnexion</button>
+      </div>
+    </header>
+    <section id="view" class="view"></section>
+  </main>
+</div>
+<div id="modal" class="modal hidden"><div class="modal-card"><h2 id="mTitle"></h2><div id="mBody"></div><div class="modal-actions" id="mActions"></div></div></div>
+<div id="busy" class="busy hidden"><div class="busy-card"><div class="spinner"></div><p id="busyText">Opération en cours…</p></div></div>
+<div id="toasts" class="toasts"></div>
+<script src="app.js"></script>
+</body>
+</html>
