@@ -1,4 +1,4 @@
-# Marwa Zakat al-Mal (module `zakat` 1.0.0, POS Marwa 3.17)
+# Marwa Zakat al-Mal (module `zakat` 1.1.0, POS Marwa 3.17)
 
 Calcule la **zakat du commerce** (zakat al-tijâra) à partir des données de POS Marwa, à tout moment,
 et garde la trace de chaque année arrêtée et des versements. Menu **Trésorerie & banques → Zakat al-Mal**
@@ -22,6 +22,25 @@ Avis majoritaire des écoles juridiques, dont l'école **malikite** suivie au Ni
 - Le **chiffre d'affaires** et les entrées / sorties de l'année (ventes, retours, achats, dépenses, recettes) sont
   affichés avec le capital du début et ce qui reste : ils expliquent l'évolution du capital, la zakat ne porte
   pas sur eux.
+
+## Trésorerie : lue dans POS Marwa, en lecture seule
+Le module n'ouvre, ne clôture et ne modifie aucune caisse. Il lit ce que POS Marwa a enregistré, dans les deux modes :
+- **avec ouverture / clôture** (réglage « Exiger une caisse ouverte pour vendre ») : sessions de caisse et leurs mouvements ;
+- **sans ouverture** : ventes, règlements et dépenses enregistrés sans session (`cash_movements`).
+
+L'argent est rangé dans trois réservoirs ; un transfert de l'un à l'autre ne crée aucune richesse :
+
+| Réservoir | Calcul |
+|---|---|
+| Caisses ouvertes | fond + espèces de la session (comme à la clôture) |
+| Espèces hors des caisses, pas encore déposées | clôtures − fonds de caisse remis à l'ouverture + opérations en espèces sans session + sorties de caisse − apports en caisse − versements et dépôts en espèces + retraits en espèces |
+| Comptes (Banques et coffres) | soldes ; un virement entre comptes s'annule de lui-même |
+
+- Encaissements carte, virement, chèque, mobile money : jamais ajoutés au hasard. S'il existe un compte du même genre,
+  son solde est utilisé (à tenir à jour) ; sinon la donnée est affichée comme « non récupérée ».
+- Si de l'argent est sorti sans être enregistré, un **constat** facultatif des espèces réellement détenues hors des
+  caisses sert de nouveau point de départ (simple déclaration : aucune caisse n'est touchée).
+- Les éléments saisis à la main ne doivent concerner que des soldes absents de POS Marwa.
 
 ## Utilisation
 1. **Réglages** : début du hawl, nisab (or / argent), prix du gramme du jour, valeur des marchandises.

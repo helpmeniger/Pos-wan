@@ -1,7 +1,7 @@
 {
     "code": "zakat",
     "name": "Marwa Zakat al-Mal",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "requires": "3.17.0",
     "author": "POS Marwa",
     "description": "Calcul automatique de la zakat du commerce (zakat al-tijâra) à partir des données de POS Marwa : argent en caisse et sur les comptes, marchandises en stock à leur valeur marchande, créances recouvrables, moins les dettes exigibles ; nisab (85 g d'or ou 595 g d'argent), année lunaire (hawl) avec dates de l'hégire, taux de 2,5 %. Entrées et sorties de l'année, capital du début et ce qui reste, intérêts (riba) à écarter, calculs arrêtés et versements par catégorie de bénéficiaires (les huit catégories du Coran, sourate 9, verset 60).",

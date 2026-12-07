@@ -10,3 +10,4 @@ $router->post('/zakat/arreter', [Z::class, 'close'], 'zakat.manage');
 $router->get('/zakat/calculs/{id}', [Z::class, 'show'], 'zakat.view');
 $router->post('/zakat/calculs/{id}/versements', [Z::class, 'pay'], 'zakat.manage');
 $router->post('/zakat/versements/{id}/annuler', [Z::class, 'cancelPayment'], 'zakat.manage');
+$router->post('/zakat/constat', [Z::class, 'constat'], 'zakat.manage');

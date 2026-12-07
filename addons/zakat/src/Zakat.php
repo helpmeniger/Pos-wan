@@ -214,29 +214,13 @@ final class Zakat
         $start = $s['debut_hawl'] !== '' ? $s['debut_hawl'] : null;
         $from = $start ?? date('Y-m-d', strtotime('-354 days'));
 
-        // 1. Liquidités
-        $liq = [];
-        $open = DB::all("SELECT s.id, r.name FROM cash_sessions s JOIN cash_registers r ON r.id = s.register_id WHERE s.status = 'open'");
-        $cashOpen = 0.0;
-        foreach ($open as $o) {
-            $cashOpen += CashService::expectedCash((int) $o['id']);
-        }
-        $liq[] = ['Espèces dans les caisses ouvertes (' . count($open) . ')', round($cashOpen, 2), 'Fond de caisse + mouvements en espèces des sessions en cours'];
-        if ($bank) {
-            $pending = 0.0;
-            foreach (\Addons\Banques\BankService::sessions(true, 1000) as $c) {
-                $pending += (float) $c['remaining'];
-            }
-            $liq[] = ['Clôtures de caisse pas encore versées', round($pending, 2), 'Argent compté à la clôture, pas encore déposé en banque, au coffre…'];
-            foreach (DB::all('SELECT name, kind, balance FROM bank_accounts WHERE active = 1 ORDER BY name') as $a) {
-                $liq[] = [$a['name'], round((float) $a['balance'], 2), 'Banques et coffres (' . $a['kind'] . ')'];
-            }
-        }
+        // 1. Liquidités : lues dans la trésorerie de POS Marwa (caisses, mouvements, banques), quel que soit le mode de caisse
+        $tr = self::treasury($from);
+        $liq = $tr['lines'];
         foreach ($manual('liquidite') as $m) {
             $liq[] = [$m['label'], (float) $m['amount'], 'Saisi à la main' . ($m['note'] ? ' — ' . $m['note'] : '')];
         }
-        // Intérêts (riba) reçus pendant le hawl : écartés de la richesse et à donner en totalité
-        $riba = $bank ? round((float) DB::value("SELECT COALESCE(SUM(amount), 0) FROM bank_transactions WHERE type = 'interets' AND cancelled_at IS NULL AND op_date >= ?", [$from]), 2) : 0.0;
+        $riba = $tr['riba'];
 
         // 2. Marchandises : valeur marchande du stock, sans les lots périmés ou rappelés (invendables)
         $price = self::priceExpr($s['valeur_stock']);
@@ -323,8 +307,152 @@ final class Zakat
             'actifs' => $actifs, 'base' => $base, 'gram' => $gram, 'nisab' => $nisab, 'reached' => $reached, 'rate' => $rate, 'zakat' => $zakat,
             'price_old' => $s['prix_date'] !== '' && $s['prix_date'] < date('Y-m-d', strtotime('-30 days')),
             'flux' => self::flows($from, $today), 'capital' => self::capital(),
-            'banques' => $bank,
+            'banques' => $bank, 'tresorerie' => $tr,
         ];
+    }
+
+    /**
+     * Trésorerie du commerce, lue sans rien modifier dans les données de POS Marwa.
+     *
+     * Deux modes de caisse existent (réglage « Exiger une caisse ouverte pour vendre », require_cash_session) :
+     *  - avec ouverture / clôture : chaque mouvement d'argent est rattaché à une session de caisse (cash_sessions) ;
+     *  - sans ouverture : les ventes, règlements et dépenses sont enregistrés dans cash_movements sans session.
+     * Trois « réservoirs » d'argent, reliés par des transferts internes qui ne créent aucune richesse :
+     *  A. les caisses ouvertes : fond + mouvements en espèces de la session (CashService::expectedCash) ;
+     *  B. les espèces gardées hors des caisses et pas encore déposées : argent des clôtures (moins le fond de caisse remis
+ *     à chaque ouverture), des ventes sans session,
+     *     des sorties de caisse ; diminué des versements, dépôts en espèces et apports en caisse, augmenté des retraits
+     *     en espèces sur les comptes ;
+     *  C. les comptes du module Banques et coffres (banque, coffre, propriétaire, mobile money) : leurs soldes ; un
+     *     virement entre deux comptes s'y annule de lui-même.
+     * Chaque franc n'est ainsi compté qu'à un seul endroit. Un constat facultatif (espèces réellement comptées hors des
+     * caisses à une date) remplace l'historique antérieur de B, quand de l'argent est sorti sans être enregistré.
+     */
+    public static function treasury(string $from): array
+    {
+        $bank = Addons::isActive('banques');
+        $constat = self::constat();
+        $since = $constat['at'] ?? '1000-01-01 00:00:00';
+        $lines = $missing = $warnings = [];
+
+        // A. Caisses ouvertes
+        $open = DB::all("SELECT s.id, s.opened_at, r.name FROM cash_sessions s JOIN cash_registers r ON r.id = s.register_id WHERE s.status = 'open' ORDER BY r.name");
+        foreach ($open as $o) {
+            $lines[] = ['Caisse « ' . $o['name'] . ' » (ouverte le ' . date('d/m/Y', strtotime((string) $o['opened_at'])) . ')', round(CashService::expectedCash((int) $o['id']), 2),
+                'Fond de caisse + espèces de la session en cours'];
+        }
+
+        // B. Espèces hors des caisses, pas encore déposées : tous les transferts internes sont pris en compte
+        $closed = DB::one("SELECT COUNT(*) AS n, COALESCE(SUM(COALESCE(counted_amount, expected_amount, 0)), 0) AS total, SUM(counted_amount IS NULL) AS uncounted
+            FROM cash_sessions WHERE status = 'closed' AND closed_at > ?", [$since]);
+        // Fond de caisse : pris dans les espèces hors caisse à chaque ouverture, il y revient avec la clôture
+        $floats = DB::one('SELECT COUNT(*) AS n, COALESCE(SUM(opening_amount), 0) AS total FROM cash_sessions WHERE opened_at > ?', [$since]);
+        $noSession = DB::one("SELECT COUNT(*) AS n, COALESCE(SUM(amount), 0) AS total, SUM(type = 'sale') AS sales FROM cash_movements WHERE cash_session_id IS NULL AND method = 'cash' AND created_at > ?", [$since]);
+        // Sorties d'espèces d'une caisse (cash_out, ex. « dépôt banque ») et apports (cash_in) : l'argent change seulement de place
+        $drawer = round(-(float) DB::value("SELECT COALESCE(SUM(amount), 0) FROM cash_movements WHERE cash_session_id IS NOT NULL AND method = 'cash' AND type IN ('cash_in', 'cash_out') AND created_at > ?", [$since]), 2);
+        $bk = ['versement' => 0.0, 'depot' => 0.0, 'retrait' => 0.0, 'n' => 0];
+        if ($bank) {
+            $r = DB::one("SELECT COALESCE(SUM(CASE WHEN type = 'versement' THEN amount END), 0) AS versement,
+                    COALESCE(SUM(CASE WHEN type = 'depot' AND method = 'especes' THEN amount END), 0) AS depot,
+                    COALESCE(SUM(CASE WHEN type = 'retrait' AND method = 'especes' THEN amount END), 0) AS retrait, COUNT(*) AS n
+                FROM bank_transactions WHERE cancelled_at IS NULL AND type IN ('versement', 'depot', 'retrait') AND created_at > ?", [$since]);
+            $bk = ['versement' => (float) $r['versement'], 'depot' => (float) $r['depot'], 'retrait' => (float) $r['retrait'], 'n' => (int) $r['n']];
+        }
+        $detail = [];
+        if ($constat) {
+            $detail[] = ['Constat d\'espèces du ' . date('d/m/Y à H:i', strtotime($constat['at'])), $constat['amount']];
+        }
+        $detail[] = ['Espèces des clôtures de caisse (' . (int) $closed['n'] . ')', round((float) $closed['total'], 2)];
+        if ((float) $floats['total'] > 0.004) {
+            $detail[] = ['Fonds de caisse remis dans les caisses à l\'ouverture (' . (int) $floats['n'] . ')', -round((float) $floats['total'], 2)];
+        }
+        $detail[] = ['Encaissements et paiements en espèces sans session de caisse (' . (int) $noSession['n'] . ')', round((float) $noSession['total'], 2)];
+        if (abs($drawer) > 0.004) {
+            $detail[] = ['Sorties d\'espèces des caisses (+) et apports en caisse (−)', $drawer];
+        }
+        if ($bank) {
+            $detail[] = ['Versements de clôtures sur les comptes', -round($bk['versement'], 2)];
+            $detail[] = ['Dépôts en espèces sur les comptes', -round($bk['depot'], 2)];
+            $detail[] = ['Retraits en espèces des comptes', round($bk['retrait'], 2)];
+        }
+        $hors = round(array_sum(array_column($detail, 1)), 2);
+        if ($hors < -0.004) {
+            $warnings[] = 'Les espèces hors caisse donnent ' . money($hors) . ' : plus d\'argent y a été pris (fonds de caisse, dépenses payées en espèces hors caisse, dépôts sur les comptes) que ce qui y est arrivé. C\'est le cas quand de l\'argent extérieur au commerce a servi (premier fond de caisse, apport du propriétaire). Elles sont comptées à 0 : l\'argent restant est celui des caisses et des comptes, compté plus haut.';
+            $hors = 0.0;
+        }
+        if (abs($hors) > 0.004 || (int) $closed['n'] > 0 || (int) $noSession['n'] > 0 || $constat) {
+            $lines[] = ['Espèces gardées hors des caisses, pas encore déposées', $hors, $constat ? 'Constat d\'espèces + opérations enregistrées depuis' : 'Calculé à partir des clôtures, ventes sans session et versements'];
+        }
+        if ((int) $closed['uncounted'] > 0) {
+            $warnings[] = (int) $closed['uncounted'] . ' clôture(s) automatique(s) sans comptage : leur montant théorique est utilisé.';
+        }
+        if (!$constat && $hors > 0) {
+            $oldest = DB::value("SELECT MIN(d) FROM (SELECT MIN(closed_at) AS d FROM cash_sessions WHERE status = 'closed' UNION ALL SELECT MIN(created_at) FROM cash_movements WHERE cash_session_id IS NULL AND method = 'cash') x");
+            $lastBank = $bank ? DB::value("SELECT MAX(created_at) FROM bank_transactions WHERE cancelled_at IS NULL AND type IN ('versement', 'depot')") : null;
+            if (!$lastBank || $lastBank < date('Y-m-d H:i:s', strtotime('-60 days'))) {
+                $warnings[] = 'Aucun versement ni dépôt enregistré ' . ($lastBank ? 'depuis le ' . date('d/m/Y', strtotime((string) $lastBank)) : 'dans « Banques et coffres »')
+                    . ' : les espèces hors caisse (' . money($hors) . ', depuis le ' . ($oldest ? date('d/m/Y', strtotime((string) $oldest)) : '—') . ') sont théoriques. Si une partie est sortie du commerce sans être enregistrée, faites un constat des espèces réellement détenues.';
+            }
+        }
+
+        // C. Comptes bancaires, coffres, mobile money
+        $accounts = $bank ? DB::all('SELECT name, kind, balance FROM bank_accounts WHERE active = 1 ORDER BY name') : [];
+        $kinds = $bank ? \Addons\Banques\BankService::KINDS : [];
+        foreach ($accounts as $a) {
+            $lines[] = [$a['name'], round((float) $a['balance'], 2), 'Banques et coffres — ' . ($bank ? ($kinds[$a['kind']] ?? $a['kind']) : $a['kind'])];
+        }
+        if (!$bank) {
+            $missing[] = ['Comptes bancaires, coffres, mobile money', 'Le module « Banques et coffres » n\'est pas actif : leurs soldes ne sont pas connus de POS Marwa. Déclarez-les comme liquidités.'];
+        }
+
+        // Encaissements non espèces : l'argent arrive sur un compte dont POS Marwa ne connaît le solde que s'il est suivi
+        $nonCash = DB::all("SELECT method, COALESCE(SUM(amount), 0) AS total FROM cash_movements WHERE method <> 'cash' AND created_at >= ? GROUP BY method HAVING ABS(total) > 0.004", [$from . ' 00:00:00']);
+        $hasKind = fn(array $k) => (bool) array_filter($accounts, fn($a) => in_array($a['kind'], $k, true));
+        foreach ($nonCash as $n) {
+            $kind = $n['method'] === 'mobile_money' ? ['mobile'] : ['banque'];
+            $label = payment_methods()[$n['method']] ?? ['card' => 'Carte bancaire', 'mobile_money' => 'Mobile money', 'transfer' => 'Virement', 'cheque' => 'Chèque'][$n['method']] ?? $n['method'];
+            if ($hasKind($kind)) {
+                $warnings[] = $label . ' : ' . money($n['total']) . ' reçus depuis le début du hawl, versés sur vos comptes ' . ($kind === ['mobile'] ? 'mobile money' : 'bancaires') . ' : vérifiez que leur solde dans « Banques et coffres » est à jour (il n\'est pas ajouté une seconde fois).';
+            } else {
+                $missing[] = [$label . ' (' . money($n['total']) . ' reçus depuis le début du hawl)', 'Aucun compte ' . ($kind === ['mobile'] ? 'mobile money' : 'bancaire') . ' suivi : le solde où arrive cet argent n\'est pas connu. Déclarez-le comme liquidités (le solde réel, pas le total reçu).'];
+            }
+        }
+
+        // Intérêts (riba) reçus pendant le hawl : écartés de la richesse et à donner en totalité
+        $riba = $bank ? round((float) DB::value("SELECT COALESCE(SUM(amount), 0) FROM bank_transactions WHERE type = 'interets' AND cancelled_at IS NULL AND op_date >= ?", [$from]), 2) : 0.0;
+
+        $require = setting('require_cash_session', '1') === '1';
+        return [
+            'lines' => $lines, 'riba' => $riba, 'detail' => $detail, 'hors' => $hors, 'constat' => $constat, 'missing' => $missing, 'warnings' => $warnings,
+            'mode' => $require ? 'sessions' : 'direct', 'open' => count($open), 'closed' => (int) $closed['n'], 'no_session' => (int) $noSession['n'],
+            // Ventes sans session alors que la caisse doit être ouverte (ou l'inverse) : le réglage a changé un jour
+            'mixed' => $require ? (int) $noSession['sales'] > 0 : (int) $closed['n'] > 0 || count($open) > 0,
+        ];
+    }
+
+    /** Constat d'espèces hors des caisses (montant compté et date), ou null. */
+    public static function constat(): ?array
+    {
+        $at = (string) setting('zakat_constat_date', '');
+        return $at === '' ? null : ['at' => $at, 'amount' => (float) setting('zakat_constat_montant', '0')];
+    }
+
+    /**
+     * Constat des espèces réellement détenues hors des caisses (coffre de la boutique, argent remis au propriétaire non
+     * enregistré…). Seulement une déclaration pour la zakat : aucune caisse n'est ouverte, clôturée ni modifiée.
+     */
+    public static function saveConstat(array $in): void
+    {
+        if (!empty($in['effacer'])) {
+            setting_set('zakat_constat_date', '');
+            setting_set('zakat_constat_montant', '');
+            Audit::log('zakat.constat_efface', 'setting', null, []);
+            return;
+        }
+        $amount = self::amount($in['amount'] ?? '');
+        setting_set('zakat_constat_montant', (string) $amount);
+        setting_set('zakat_constat_date', date('Y-m-d H:i:s'));
+        Audit::log('zakat.constat', 'setting', null, ['montant' => $amount]);
     }
 
     /** Entrées et sorties d'argent et de marchandises pendant le hawl (information ; la zakat ne porte pas sur ces flux). */
@@ -374,7 +502,7 @@ final class Zakat
                 'annee' => $s['annee'], 'nisab_base' => $s['nisab_base'], 'gram_price' => $c['gram'], 'nisab' => $c['nisab'],
                 'liquidites' => $c['liquidites'], 'marchandises' => $c['marchandises'], 'creances' => $c['creances'], 'dettes' => $c['dettes'],
                 'riba' => $c['riba'], 'base' => $c['base'], 'rate' => $c['rate'], 'zakat_due' => $c['zakat'], 'chiffre_affaires' => $c['flux']['ca'],
-                'details' => json_encode(array_intersect_key($c, array_flip(['hijri', 'hawl_start_hijri', 'hawl_end_hijri', 'liq', 'mar', 'cre', 'dts', 'doubtful', 'immobilisations', 'immobilisations_total', 'actifs', 'reached', 'etat', 'flux', 'capital', 'settings'])), JSON_UNESCAPED_UNICODE),
+                'details' => json_encode(array_intersect_key($c, array_flip(['hijri', 'hawl_start_hijri', 'hawl_end_hijri', 'liq', 'mar', 'cre', 'dts', 'doubtful', 'immobilisations', 'immobilisations_total', 'tresorerie', 'actifs', 'reached', 'etat', 'flux', 'capital', 'settings'])), JSON_UNESCAPED_UNICODE),
                 'note' => mb_substr(trim($note), 0, 255) ?: null, 'user_id' => Auth::id(),
             ]);
             // Année suivante : elle commence à la fin de ce hawl (même date de l'hégire chaque année) ; une zakat arrêtée

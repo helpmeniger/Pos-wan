@@ -7700,6 +7700,73 @@ test('Marwa Zakat al-Mal : assiette, nisab, hawl lunaire, riba, créances douteu
     DB::run('DELETE FROM stock_levels WHERE product_id = ?', [$pid]);
 });
 
+test('Zakat : trésorerie lue dans POS Marwa (avec et sans ouverture de caisse), transferts internes jamais comptés deux fois', function () use ($B) {
+    $Z = Addons\Zakat\Zakat::class;
+    $BS = Addons\Banques\BankService::class;
+    actingAs('admin');
+    $from = date('Y-m-d', strtotime('-300 days'));
+    $total = fn() => round(array_sum(array_column($Z::treasury($from)['lines'], 1)), 2);
+    $hors = fn() => $Z::treasury($from)['hors'];
+    // Point de départ connu : constat de 100 000 F d'espèces hors caisse
+    $Z::saveConstat(['amount' => '100 000']);
+    sleep(1);
+    eq(100000.0, $hors(), 'constat : point de départ des espèces hors caisse');
+    $t0 = $total();
+    $rows = fn() => [(int) DB::value('SELECT COUNT(*) FROM cash_sessions'), (int) DB::value('SELECT COUNT(*) FROM cash_movements'), (string) DB::value('SELECT COALESCE(SUM(amount),0) FROM cash_movements')];
+    $before = $rows();
+    $Z::compute();
+    eq($before, $rows(), 'lecture seule : le calcul ne crée ni ne modifie aucune caisse ni aucun mouvement');
+
+    // Mode avec ouverture / clôture
+    $reg = DB::insert('cash_registers', ['store_id' => 1, 'warehouse_id' => 1, 'name' => 'Caisse zakat']);
+    $sid = App\Services\CashService::open($reg, 10000);
+    eq([$t0, 90000.0], [$total(), $hors()], 'ouverture : le fond de caisse passe des espèces hors caisse à la caisse, rien de nouveau');
+    App\Services\CashService::movement($sid, 'sale', 'cash', 5000, 'sale', null, 'Vente test');
+    eq(round($t0 + 5000, 2), $total(), 'vente en espèces : +5 000');
+    App\Services\CashService::manual($sid, 'out', 3000, 'Dépôt banque');
+    $acc = $BS::saveAccount(['name' => 'Banque zakat trésorerie', 'kind' => 'banque']);
+    $BS::operation('depot', ['account_id' => $acc, 'amount' => 3000, 'method' => 'especes']);
+    eq(round($t0 + 5000, 2), $total(), 'sortie de caisse puis dépôt en banque : l\'argent change de place, une seule fois');
+    App\Services\CashService::close($sid, 12000, null);
+    eq(round($t0 + 5000, 2), $total(), 'clôture : la caisse passe dans les espèces hors caisse');
+    $BS::depositSession($sid, ['account_id' => $acc, 'amount' => 12000]);
+    $acc2 = $BS::saveAccount(['name' => 'Coffre zakat trésorerie', 'kind' => 'coffre']);
+    $BS::transfer(['from_account_id' => $acc, 'to_account_id' => $acc2, 'amount' => 5000]);
+    eq(round($t0 + 5000, 2), $total(), 'versement de la clôture et virement entre comptes : aucun double compte');
+    eq(90000.0, $hors(), 'espèces hors caisse revenues au constat moins le fond de caisse versé avec la clôture');
+
+    // Mode sans ouverture de caisse : opérations enregistrées sans session
+    $old = setting('require_cash_session', '1');
+    setting_set('require_cash_session', '0');
+    try {
+        $tr = $Z::treasury($from);
+        eq('direct', $tr['mode'], 'mode « ventes sans ouverture de caisse » détecté');
+        App\Services\CashService::movement(null, 'sale', 'cash', 7000, 'sale', null, 'Vente sans session');
+        App\Services\CashService::movement(null, 'expense', 'cash', -2000, 'expense', null, 'Dépense sans session');
+        eq(round($t0 + 10000, 2), $total(), 'ventes et dépenses sans session lues automatiquement (+7 000 − 2 000)');
+        $BS::operation('depot', ['account_id' => $acc, 'amount' => 4000, 'method' => 'especes']);
+        eq(round($t0 + 10000, 2), $total(), 'dépôt en banque de l\'argent des ventes : pas compté deux fois');
+        App\Services\CashService::movement(null, 'sale', 'mobile_money', 4500, 'sale', null, 'Vente mobile money');
+        eq(round($t0 + 10000, 2), $total(), 'encaissement mobile money : jamais ajouté au hasard au solde d\'un compte');
+        $tr = $Z::treasury($from);
+        ok((bool) array_filter(array_merge(array_column($tr['missing'], 0), $tr['warnings']), fn($x) => str_contains($x, 'Mobile money')), 'mobile money : signalé (compte à vérifier ou donnée non récupérée)');
+    } finally {
+        setting_set('require_cash_session', $old);
+    }
+    $Z::saveConstat(['effacer' => 1]);
+    eq(null, $Z::constat(), 'constat retiré');
+    throws(fn() => $Z::saveConstat(['amount' => '']), 'Montant');
+
+    $a = new Http();
+    $a->login($B, 'admin', 'Essai-Niamey-2026');
+    $pg = $a->req('GET', "$B/zakat")['body'];
+    ok(str_contains($pg, 'Trésorerie lue dans POS Marwa') && str_contains($pg, 'Lecture seule'), 'page : trésorerie et mode de caisse affichés');
+    $r = $a->req('POST', "$B/zakat/constat", http_build_query(['_csrf' => $a->token("$B/zakat"), 'amount' => '25000']));
+    setting('__reset');
+    ok($r['code'] === 302 && ($Z::constat()['amount'] ?? null) === 25000.0, 'constat depuis la page');
+    $Z::saveConstat(['effacer' => 1]);
+});
+
 test('Installateur désactivé après installation', function () use ($B) {
     eq(404, (new Http())->req('GET', "$B/install")['code']);
 });

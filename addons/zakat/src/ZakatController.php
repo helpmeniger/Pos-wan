@@ -35,6 +35,13 @@ final class ZakatController extends Controller
         redirect('/zakat#elements');
     }
 
+    public function constat(): void
+    {
+        $this->attempt(fn() => Zakat::saveConstat($_POST), '/zakat#tresorerie');
+        flash('success', !empty($_POST['effacer']) ? t('Constat retiré : les espèces hors caisse sont de nouveau calculées depuis le début.') : t('Constat des espèces enregistré.'));
+        redirect('/zakat#tresorerie');
+    }
+
     public function close(): void
     {
         $id = $this->attempt(fn() => Zakat::close(Request::str('note')), '/zakat');

@@ -2,6 +2,17 @@
 
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) — versions [SemVer](https://semver.org/lang/fr/).
 
+## [Module Marwa Zakat al-Mal 1.1.0] — 2026-12-07
+
+- Trésorerie lue automatiquement dans POS Marwa, **en lecture seule**, dans les deux modes de caisse : avec ouverture /
+  clôture, et ventes sans ouverture de caisse (opérations sans session, qui n'étaient pas comptées en 1.0.0).
+- Aucun double compte : fond de caisse, sorties et apports de caisse, versements de clôture, dépôts et retraits en
+  espèces, virements entre comptes sont traités comme des transferts internes. Le fond de caisse n'est plus compté
+  à chaque clôture (défaut de la 1.0.0).
+- Encaissements carte / virement / chèque / mobile money : utilisés via le solde du compte correspondant s'il existe,
+  sinon affichés comme donnée non récupérée. Mode de caisse et données manquantes affichés clairement.
+- Constat facultatif des espèces réellement détenues hors des caisses, quand de l'argent est sorti sans être enregistré.
+
 ## [Module Marwa Zakat al-Mal 1.0.0 · POS Marwa 3.17.5] — 2026-12-06
 
 - Nouveau module **Marwa Zakat al-Mal** (Trésorerie & banques → Zakat al-Mal, propriétaire) : zakat du commerce

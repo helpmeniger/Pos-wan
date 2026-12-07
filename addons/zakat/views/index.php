@@ -51,7 +51,7 @@ $editLine = $edit ? (array_values(array_filter($lines, fn($l) => (int) $l['id'] 
 
 <?php if ($c['price_old']): ?><div class="alert alert-warning py-2"><i class="bi bi-exclamation-triangle"></i> <?= e(t('Le prix du gramme date du')) ?> <?= $d($s['prix_date']) ?> : <?= e(t('mettez-le à jour (bijoutier, banque) : le nisab en dépend.')) ?></div><?php endif; ?>
 <?php if ($c['riba'] > 0): ?><div class="alert alert-danger py-2"><i class="bi bi-slash-circle"></i> <?= e(t('Intérêts bancaires (riba) reçus depuis le début du hawl')) ?> : <b><?= money($c['riba']) ?></b>. <?= e(t('Ils ne sont pas une richesse licite : ils sont retirés de l\'assiette et doivent être donnés en totalité (œuvres d\'utilité publique), sans compter cela comme zakat ni comme aumône.')) ?></div><?php endif; ?>
-<?php if (!$c['banques']): ?><div class="alert alert-light border py-2 small"><i class="bi bi-bank"></i> <?= e(t('Le module « Banques et coffres » n\'est pas actif : l\'argent versé en banque ou gardé au coffre n\'est pas connu de POS Marwa. Ajoutez-le ci-dessous comme liquidités.')) ?></div><?php endif; ?>
+
 
 <div class="row g-3">
   <div class="col-xl-8">
@@ -79,8 +79,34 @@ $editLine = $edit ? (array_values(array_filter($lines, fn($l) => (int) $l['id'] 
     </details>
     <?php endif; ?>
 
+    <?php $tr = $c['tresorerie']; ?>
+    <div class="card mb-3" id="tresorerie"><div class="card-header fw-semibold d-flex flex-wrap gap-2 align-items-center"><span><i class="bi bi-safe2"></i> <?= e(t('Trésorerie lue dans POS Marwa')) ?></span>
+      <span class="badge text-bg-light border ms-auto"><?= $tr['mode'] === 'sessions' ? e(t('Caisses avec ouverture et clôture')) : e(t('Ventes sans ouverture de caisse')) ?><?= $tr['mixed'] ? ' + ' . e(t('anciennes opérations de l\'autre mode')) : '' ?></span></div>
+      <div class="card-body small">
+        <p class="mb-2 text-secondary"><?= e(t('Lecture seule : le module ne crée, n\'ouvre ni ne clôture aucune caisse. Il additionne ce que POS Marwa a enregistré')) ?> — <?= (int) $tr['open'] ?> <?= e(t('caisse(s) ouverte(s)')) ?>, <?= (int) $tr['closed'] ?> <?= e(t('clôture(s)')) ?>, <?= (int) $tr['no_session'] ?> <?= e(t('opération(s) en espèces sans session')) ?>. <?= e(t('Un virement entre vos comptes, un versement ou une sortie de caisse déplace l\'argent sans le compter deux fois.')) ?></p>
+        <table class="table table-sm mb-2"><thead><tr><th colspan="2"><?= e(t('Espèces gardées hors des caisses, pas encore déposées')) ?></th></tr></thead><tbody>
+          <?php foreach ($tr['detail'] as [$l, $v]): ?><tr><td><?= e(t($l)) ?></td><td class="text-end text-nowrap <?= $v < 0 ? 'text-danger' : '' ?>"><?= ($v > 0 ? '+' : '') . money($v) ?></td></tr><?php endforeach; ?>
+          <tr class="fw-semibold"><td><?= e(t('Total compté')) ?></td><td class="text-end text-nowrap"><?= money($tr['hors']) ?></td></tr>
+        </tbody></table>
+        <?php foreach ($tr['warnings'] as $w): ?><div class="alert alert-warning py-1 px-2 mb-1"><i class="bi bi-exclamation-triangle"></i> <?= e(t($w)) ?></div><?php endforeach; ?>
+        <?php if ($tr['missing']): ?>
+        <div class="fw-semibold mt-2"><i class="bi bi-question-circle text-danger"></i> <?= e(t('Données que POS Marwa ne peut pas fournir')) ?></div>
+        <ul class="mb-1"><?php foreach ($tr['missing'] as [$what, $why]): ?><li><b><?= e(t($what)) ?></b> : <?= e(t($why)) ?></li><?php endforeach; ?></ul>
+        <div class="text-secondary"><?= e(t('Elles ne sont pas comptées. Déclarez seulement les soldes réels absents de POS Marwa dans « Ce que POS Marwa ne connaît pas ».')) ?></div>
+        <?php endif; ?>
+        <?php if ($manage): ?>
+        <form method="post" action="<?= e(url('/zakat/constat')) ?>" class="row g-2 align-items-end mt-2 border-top pt-2"><?= csrf_field() ?>
+          <div class="col-12 text-secondary"><?= e(t('Facultatif — si de l\'argent est sorti du commerce sans être enregistré : comptez les espèces réellement détenues hors des caisses (coffre de la boutique, argent gardé par le propriétaire non suivi dans Banques et coffres). Le calcul repartira de ce montant ; les caisses ne sont pas touchées.')) ?></div>
+          <?php if ($tr['constat']): ?><div class="col-12"><?= e(t('Constat actuel')) ?> : <b><?= money($tr['constat']['amount']) ?></b> <?= e(t('le')) ?> <?= date('d/m/Y H:i', strtotime($tr['constat']['at'])) ?></div><?php endif; ?>
+          <div class="col-sm-6"><input name="amount" class="form-control form-control-sm text-end" inputmode="decimal" placeholder="<?= e(t('Espèces comptées hors caisse')) ?>"></div>
+          <div class="col-sm-3"><button class="btn btn-sm btn-outline-primary w-100"><i class="bi bi-check2"></i> <?= e(t('Enregistrer le constat')) ?></button></div>
+          <?php if ($tr['constat']): ?><div class="col-sm-3"><button name="effacer" value="1" class="btn btn-sm btn-outline-secondary w-100" formnovalidate><?= e(t('Retirer le constat')) ?></button></div><?php endif; ?>
+        </form>
+        <?php endif; ?>
+      </div></div>
+
     <div class="card mb-3" id="elements"><div class="card-header fw-semibold"><i class="bi bi-pencil-square"></i> <?= e(t('Ce que POS Marwa ne connaît pas')) ?></div>
-      <div class="card-body small text-secondary pb-0"><?= e(t('Ajoutez ici les biens et dettes du commerce qui ne sont pas suivis dans POS Marwa. Ils sont repris dans chaque calcul tant qu\'ils sont actifs : mettez leur montant à jour avant d\'arrêter la zakat.')) ?></div>
+      <div class="card-body small text-secondary pb-0"><?= e(t('Ajoutez ici seulement les biens et dettes du commerce absents de POS Marwa (jamais une caisse ni un compte déjà suivi : il serait compté deux fois). Ils sont repris dans chaque calcul tant qu\'ils sont actifs : mettez leur montant à jour avant d\'arrêter la zakat.')) ?></div>
       <div class="table-responsive"><table class="table table-sm align-middle mb-0 small"><thead><tr><th><?= e(t('Genre')) ?></th><th><?= e(t('Libellé')) ?></th><th class="text-end"><?= e(t('Montant')) ?></th><th></th></tr></thead><tbody>
       <?php foreach ($lines as $l): ?><tr class="<?= (int) $l['active'] ? '' : 'opacity-50' ?>"><td><?= e(t(explode(' (', Z::GENRES[$l['kind']])[0])) ?></td><td><?= e($l['label']) ?><?= $l['note'] ? '<div class="text-secondary">' . e($l['note']) . '</div>' : '' ?><?= (int) $l['active'] ? '' : ' · ' . e(t('inactif')) ?></td><td class="text-end"><?= money($l['amount']) ?></td>
         <td class="text-end"><?php if ($manage): ?><a class="btn btn-sm btn-outline-secondary" href="<?= e(url('/zakat', ['edit' => $l['id']])) ?>#elements"><i class="bi bi-pencil"></i></a><?php endif; ?></td></tr><?php endforeach; ?>
