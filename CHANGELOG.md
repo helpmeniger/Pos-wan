@@ -2,6 +2,19 @@
 
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) — versions [SemVer](https://semver.org/lang/fr/).
 
+## [Module Boutique en ligne 1.2.0 · POS Marwa 3.17.6] — 2026-12-12
+
+- **Commandes en ligne en temps réel**, y compris sur hébergement mutualisé (o2switch) : la page « Commandes en ligne »
+  se met à jour seule (tuiles, compteurs du jour, liste) dès qu'un client passe commande ou qu'un collègue valide,
+  encaisse, livre ou annule ; la nouvelle commande est surlignée. Ailleurs dans l'application : bulle, son et nombre
+  de commandes dans le titre de l'onglet.
+- Vérification toutes les 5 s sur la page des commandes, 15 s ailleurs, 60 s onglet caché, immédiate au retour sur
+  l'onglet ; essais espacés en cas de coupure réseau, état affiché (« À jour à … » / « Connexion perdue »).
+  Petites requêtes ordinaires, sans connexion maintenue ouverte ni service à lancer : rien à configurer chez l'hébergeur.
+- Les vérifications automatiques ne prolongent plus la session : une page laissée ouverte se déconnecte toujours
+  après le délai d'inactivité (auparavant, l'alerte toutes les 45 s gardait la session ouverte indéfiniment).
+- Réponses jamais mises en cache ; le verrou de session est libéré aussitôt (les autres pages ne sont pas ralenties).
+
 ## [Module Marwa Zakat al-Mal 1.1.0] — 2026-12-07
 
 - Trésorerie lue automatiquement dans POS Marwa, **en lecture seule**, dans les deux modes de caisse : avec ouverture /

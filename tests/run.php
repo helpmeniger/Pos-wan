@@ -4833,6 +4833,26 @@ test('Boutique en ligne : catalogue public, commande, reçu, réservation, encai
     ok(str_contains($list, $j['number']), 'commande visible dans l\'application');
     $feed = json_decode($c->req('GET', "$B/boutique-admin/feed", null, ['Accept: application/json'])['body'], true);
     ok($feed['ok'] && $feed['new'] >= 1, 'alerte nouvelle commande');
+    // Suivi en direct (hébergement mutualisé : interrogation légère, sans connexion maintenue)
+    ok(isset($feed['stamp'], $feed['todo'], $feed['counts']['new']) && $feed['stamp'] === (int) DB::value('SELECT MAX(id) FROM shop_order_log'), 'flux : marqueur de changement et compteurs');
+    $page = $c->req('GET', "$B/boutique-admin");
+    ok(str_contains($page['body'], 'id="shop-live"') && str_contains($page['body'], 'data-stamp="' . $feed['stamp'] . '"') && str_contains($page['body'], 'data-order="' . $oid . '"'), 'page : zone actualisée en direct');
+    $part = $c->req('GET', "$B/boutique-admin?f=todo&partial=1", null, ['Accept: text/html', 'X-PM-Poll: 1']);
+    ok($part['code'] === 200 && str_contains($part['body'], $j['number']) && !str_contains($part['body'], '<html') && !str_contains($part['body'], 'partial=1'), 'fragment : liste seule, sans mise en page, liens de pages propres');
+    ok(stripos($part['headers'], 'no-store') !== false && preg_match('/X-Shop-Stamp: ' . $feed['stamp'] . '/i', $part['headers']) === 1, 'fragment : jamais mis en cache, marqueur transmis');
+    preg_match('/POSWANSESSID\s+(\S+)/', (string) file_get_contents($c->jar), $ck);
+    $sessFile = STORAGE_PATH . '/sessions/sess_' . ($ck[1] ?? '');
+    if (is_file($sessFile)) {
+        $sess = (string) file_get_contents($sessFile);
+        $old = time() - 600;
+        file_put_contents($sessFile, preg_replace('/last_seen\|i:\d+;/', 'last_seen|i:' . $old . ';', $sess));
+        $c->req('GET', "$B/boutique-admin/feed", null, ['Accept: application/json', 'X-PM-Poll: 1']);
+        ok(str_contains((string) file_get_contents($sessFile), 'last_seen|i:' . $old . ';'), 'vérification automatique : ne prolonge pas la session');
+        $c->req('GET', "$B/boutique-admin/feed", null, ['Accept: application/json']);
+        ok(!str_contains((string) file_get_contents($sessFile), 'last_seen|i:' . $old . ';'), 'action de l\'utilisateur : session prolongée');
+    } else {
+        ok(false, 'fichier de session introuvable pour le test d\'expiration');
+    }
     $show = $c->req('GET', "$B/boutique-admin/$oid")['body'];
     ok(str_contains($show, 'tout est disponible'), 'vérification du stock');
     $t = $c->token("$B/boutique-admin/$oid");
@@ -4840,6 +4860,7 @@ test('Boutique en ligne : catalogue public, commande, reçu, réservation, encai
     eq('new', DB::value('SELECT status FROM shop_orders WHERE id = ?', [$oid]), 'livraison impossible avant encaissement');
     $c->req('POST', "$B/boutique-admin/$oid/valider", http_build_query(['_csrf' => $t]));
     eq('confirmed', DB::value('SELECT status FROM shop_orders WHERE id = ?', [$oid]), 'commande validée');
+    ok(json_decode($c->req('GET', "$B/boutique-admin/feed", null, ['Accept: application/json', 'X-PM-Poll: 1'])['body'], true)['stamp'] > $feed['stamp'], 'changement de statut : marqueur modifié, liste actualisée');
     if (!S\CashService::openSessionForRegister(1)) {
         actingAs('caissier');
         S\CashService::open(1, 0);

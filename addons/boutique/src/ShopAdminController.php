@@ -34,8 +34,17 @@ final class ShopAdminController extends Controller
         $today = date('Y-m-d');
         $stats = ['today' => (int) DB::value('SELECT COUNT(*) FROM shop_orders WHERE DATE(created_at) = ?', [$today]),
             'sales_today' => (float) DB::value("SELECT COALESCE(SUM(total),0) FROM shop_orders WHERE status IN ('paid','delivered') AND DATE(paid_at) = ?", [$today])];
-        view('boutique::admin_index', ['title' => 'Commandes en ligne', 'p' => $p, 'f' => $f, 'q' => $q, 'counts' => ShopService::counts(), 'stats' => $stats,
-            'statuses' => ShopService::STATUSES, 'shopUrl' => $this->shopUrl()]);
+        $data = ['title' => 'Commandes en ligne', 'p' => $p, 'f' => $f, 'q' => $q, 'counts' => ShopService::counts(), 'stats' => $stats,
+            'statuses' => ShopService::STATUSES, 'shopUrl' => $this->shopUrl(), 'stamp' => ShopService::stamp()];
+        if (Request::query('partial') === '1') {
+            // Actualisation en direct : seulement les tuiles et la liste, sans mise en page ni cache
+            unset($_GET['partial']);
+            \App\Core\Session::release();
+            header('Cache-Control: no-store, private');
+            header('X-Shop-Stamp: ' . $data['stamp']);
+            view('boutique::_orders_live', $data, null);
+        }
+        view('boutique::admin_index', $data);
     }
 
     private function shopUrl(): string
@@ -83,12 +92,19 @@ final class ShopAdminController extends Controller
         redirect('/boutique-admin/' . $id);
     }
 
-    /** Alerte « nouvelle commande » (badge et son dans l'application). */
+    /**
+     * Suivi en direct des commandes (alerte « nouvelle commande », actualisation de la liste).
+     * Requête très légère, appelée toutes les quelques secondes : compatible hébergement mutualisé (o2switch),
+     * sans connexion maintenue ouverte. « stamp » change à chaque nouvelle commande ou changement de statut.
+     */
     public function feed(): void
     {
-        header('Cache-Control: no-store');
+        \App\Core\Session::release(); // ne bloque pas les autres pages du même utilisateur
+        header('Cache-Control: no-store, private');
+        header('X-LiteSpeed-Cache-Control: no-cache');
         $c = ShopService::counts();
-        json_response(['ok' => true, 'new' => $c['new'], 'last' => (int) DB::value("SELECT COALESCE(MAX(id),0) FROM shop_orders WHERE status = 'new'")]);
+        json_response(['ok' => true, 'new' => $c['new'], 'todo' => $c['new'] + $c['confirmed'] + $c['paid'], 'counts' => $c,
+            'last' => (int) DB::value("SELECT COALESCE(MAX(id),0) FROM shop_orders WHERE status = 'new'"), 'stamp' => ShopService::stamp()]);
     }
 
     // ------------------------------------------------------------------ réglages

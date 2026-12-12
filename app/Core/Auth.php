@@ -46,8 +46,9 @@ final class Auth
             Session::destroy();
             return null;
         }
-        // Le « ping » de surveillance ne compte pas comme une activité (sinon la session n'expirerait jamais)
-        if (PHP_SAPI === 'cli' || Request::path() !== '/session/ping') {
+        // Le « ping » de surveillance et les vérifications automatiques en arrière-plan (en-tête X-PM-Poll :
+        // commandes en ligne…) ne comptent pas comme une activité, sinon la session n'expirerait jamais
+        if (PHP_SAPI === 'cli' || (Request::path() !== '/session/ping' && ($_SERVER['HTTP_X_PM_POLL'] ?? '') !== '1')) {
             Session::set('last_seen', $now);
         }
         return self::$user = $u;

@@ -23,6 +23,13 @@ Adresse de la boutique : `https://votre-site/…/boutique` (QR code dans les ré
 Annulation possible tant que la commande n'est pas encaissée (les réservations sont libérées).
 Après encaissement : annulation ou retour sur la vente (menu Ventes).
 
+## Suivi des commandes en temps réel (1.2.0)
+
+La page **Commandes en ligne** se met à jour toute seule : toutes les 5 secondes quand elle est affichée, 15 secondes
+depuis les autres pages (bulle + son), 60 secondes quand l'onglet est caché. Fonctionne tel quel sur un hébergement
+mutualisé comme o2switch : ce sont de petites requêtes ordinaires (pas de WebSocket, pas de service à lancer), qui
+ne prolongent pas la session et ne sont jamais mises en cache. Rien à régler dans cPanel.
+
 ## Sécurité
 Pas de compte client ni de paiement en ligne : le paiement se fait au retrait ou à la livraison.
 Anti-robot (champ piège), 6 commandes par heure au plus par connexion, médicaments sur

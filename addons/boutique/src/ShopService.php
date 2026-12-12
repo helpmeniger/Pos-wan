@@ -448,6 +448,12 @@ final class ShopService
         });
     }
 
+    /** Marqueur de changement : dernière entrée de l'historique (chaque commande et chaque changement de statut en ajoute une). */
+    public static function stamp(): int
+    {
+        return (int) DB::value('SELECT COALESCE(MAX(id), 0) FROM shop_order_log');
+    }
+
     /** Compteurs pour le tableau des commandes et l'alerte « nouvelle commande ». */
     public static function counts(): array
     {
