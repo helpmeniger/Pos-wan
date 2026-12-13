@@ -3432,5 +3432,459 @@ window.T = {
   ],
   "duration": 26.6,
   "audio": "audio/2015.m4a"
+ },
+ "1009": {
+  "texts": [
+   "Ajoutez un filigrane et changez la couleur de la page dans Word.",
+   "Ouvrez votre document Word.",
+   "Allez dans l'onglet Conception ou Mise en page selon la version.",
+   "Cliquez sur Filigrane, situé à droite de la barre d'outils.",
+   "Sélectionnez un modèle de filigrane préconfiguré, comme Confidentiel ou Brouillon.",
+   "Pour un filigrane personnalisé, choisissez Filigrane personnalisé, puis Texte.",
+   "Ajoutez votre propre texte, ajustez la police, la taille et la couleur.",
+   "Image.",
+   "Insérez une image comme filigrane.",
+   "Cliquez sur OK pour appliquer.",
+   "Changez la couleur de la page.",
+   "Toujours dans l'onglet Conception.",
+   "Cliquez sur Couleur de page, situé à gauche de l'option de filigrane.",
+   "Sélectionnez une couleur prédéfinie dans la liste.",
+   "Pour des options avancées, cliquez sur Autre couleur pour choisir une couleur spécifique.",
+   "Cliquez sur OK."
+  ],
+  "sentences": [
+   [
+    0.0,
+    3.47
+   ],
+   [
+    3.97,
+    5.62
+   ],
+   [
+    6.14,
+    9.99
+   ],
+   [
+    10.9,
+    14.36
+   ],
+   [
+    15.31,
+    20.17
+   ],
+   [
+    21.21,
+    25.85
+   ],
+   [
+    26.39,
+    31.79
+   ],
+   [
+    31.79,
+    32.53
+   ],
+   [
+    32.91,
+    34.84
+   ],
+   [
+    35.35,
+    36.98
+   ],
+   [
+    37.52,
+    39.12
+   ],
+   [
+    39.62,
+    41.45
+   ],
+   [
+    42.54,
+    46.46
+   ],
+   [
+    47.38,
+    50.14
+   ],
+   [
+    50.68,
+    55.52
+   ],
+   [
+    55.89,
+    57.43
+   ]
+  ],
+  "duration": 59.7,
+  "audio": "audio/1009.m4a"
+ },
+ "1012": {
+  "texts": [
+   "Imprimer un document Word et le vérifier avant impression.",
+   "Ouvrir le document.",
+   "Assurez-vous que le document Word est bien enregistré et que toutes les modifications nécessaires ont été effectuées.",
+   "Vérifier la mise en page.",
+   "Disposition.",
+   "Cliquez sur l'onglet Disposition pour vérifier les marges, l'orientation, portrait ou paysage, et la taille du papier.",
+   "Aperçu.",
+   "Allez dans Fichier, Aperçu avant impression ou utilisez l'option Imprimer pour voir à quoi le document ressemblera une fois imprimé.",
+   "Orthographe et grammaire.",
+   "Utilisez l'outil de correction automatique de Word.",
+   "Cliquez sur Révision, Grammaire et orthographe pour détecter et corriger les erreurs.",
+   "Ajuster les paramètres d'impression.",
+   "Allez dans Fichier, Imprimer ou appuyez sur Ctrl plus P.",
+   "Dans la fenêtre d'impression, vérifiez les paramètres suivants.",
+   "Imprimante.",
+   "Assurez-vous que la bonne imprimante est sélectionnée.",
+   "Pages.",
+   "Spécifiez les pages à imprimer, par exemple, tout ou une sélection.",
+   "Copie.",
+   "Indiquez le nombre de copies.",
+   "Disposition.",
+   "Choisissez entre l'impression recto ou recto verso, si disponible.",
+   "Prévisualisation.",
+   "Regardez le rendu dans l'aperçu à droite de la fenêtre d'impression pour vous assurer que tout est correctement aligné et lisible.",
+   "Testez avec une page.",
+   "Imprimez d'abord une seule page pour vérifier la qualité d'impression, alignement, marge, etc.",
+   "Impression finale.",
+   "Si tout est correct, imprimez tout le document en cliquant sur le bouton Imprimer.",
+   "Astuce supplémentaire.",
+   "Avant d'imprimer un document important, relisez attentivement chaque page ou demandez à une autre personne de le vérifier pour éviter les erreurs."
+  ],
+  "sentences": [
+   [
+    0.0,
+    3.33
+   ],
+   [
+    3.85,
+    4.97
+   ],
+   [
+    5.49,
+    10.99
+   ],
+   [
+    11.52,
+    13.01
+   ],
+   [
+    13.48,
+    14.36
+   ],
+   [
+    14.74,
+    20.99
+   ],
+   [
+    21.52,
+    22.08
+   ],
+   [
+    22.53,
+    28.73
+   ],
+   [
+    29.25,
+    30.61
+   ],
+   [
+    31.21,
+    33.68
+   ],
+   [
+    34.11,
+    38.26
+   ],
+   [
+    38.85,
+    40.86
+   ],
+   [
+    41.39,
+    44.82
+   ],
+   [
+    45.34,
+    48.82
+   ],
+   [
+    49.33,
+    50.03
+   ],
+   [
+    50.55,
+    52.91
+   ],
+   [
+    53.43,
+    53.83
+   ],
+   [
+    53.83,
+    57.97
+   ],
+   [
+    58.81,
+    59.22
+   ],
+   [
+    59.53,
+    61.02
+   ],
+   [
+    61.53,
+    62.45
+   ],
+   [
+    62.79,
+    66.75
+   ],
+   [
+    67.24,
+    68.47
+   ],
+   [
+    69.0,
+    75.29
+   ],
+   [
+    75.79,
+    77.19
+   ],
+   [
+    77.19,
+    83.62
+   ],
+   [
+    84.02,
+    85.13
+   ],
+   [
+    85.66,
+    89.79
+   ],
+   [
+    90.33,
+    91.7
+   ],
+   [
+    92.31,
+    99.8
+   ]
+  ],
+  "duration": 100.4,
+  "audio": "audio/1012.m4a"
+ },
+ "1014": {
+  "texts": [
+   "Utilisez la poignée de recopie dans Excel.",
+   "La poignée de recopie est un petit carré en bas à droite de la cellule sélectionnée.",
+   "Elle permet de copier ou remplir rapidement des données.",
+   "Exemple.",
+   "Si vous entrez lundi dans une cellule, faites glisser la poignée vers le bas ou sur le côté pour remplir automatiquement les jours suivants, mardi, mercredi.",
+   "Créez une liste simple.",
+   "Dans la cellule A1, entrez 1.",
+   "Dans la cellule A2, entrez 2.",
+   "Sélectionnez les deux cellules, A1 et A2.",
+   "Cliquez sur la poignée de recopie, le petit carré en bas à droite de la sélection.",
+   "Faites glisser vers le bas jusqu'à 10.",
+   "Résultat.",
+   "Une série de chiffres de 1 à 10 est remplie automatiquement.",
+   "Multipliez une valeur.",
+   "Dans la cellule C1, entrez 2.",
+   "Dans C2, entrez égal C1 multiplié par 2.",
+   "Faites glisser la poignée de recopie vers le bas.",
+   "Résultat.",
+   "Les cellules suivantes afficheront les doubles 4, 8, 16, 32.",
+   "Mise en forme des données.",
+   "Cela inclut le changement de la police, de la couleur, du style ou du format des cellules pour les rendre plus lisibles.",
+   "Exemple.",
+   "Sélectionnez une plage de cellules, puis appliquez GRAS, CTRL plus B, Italique, ou changez la couleur de fond dans l'onglet Accueil.",
+   "Bordures.",
+   "Les bordures sont des lignes ajoutées autour des cellules pour structurer les données.",
+   "Exemple.",
+   "Sélectionnez une table et appliquez une bordure extérieure épaisse ou des bordures internes depuis l'onglet Accueil Bordures.",
+   "Alignez le contenu.",
+   "Vous pouvez aligner le texte en haut, au centre, en bas ou horizontalement.",
+   "Exemple.",
+   "Si une cellule contient du texte, utilisez les options d'alignement dans l'onglet Accueil pour centrer le texte à l'horizontale ou à la verticale.",
+   "Fusionnez des cellules.",
+   "Cette fonction permet de combiner plusieurs cellules en une seule.",
+   "Exemple.",
+   "Dans un tableau, vous pouvez fusionner les cellules A1 à C1 pour créer un titre centré en sélectionnant les cellules et en cliquant sur Fusionner et centrer dans l'onglet Accueil.",
+   "Mise en forme des nombres et des dates.",
+   "Cela consiste à afficher les nombres ou dates dans un format spécifique, devise, pourcentage, etc.",
+   "Exemple.",
+   "Tapez un nombre, par exemple 19 000, puis sélectionnez Devise pour l'afficher comme 19 000 francs CFA.",
+   "Pour une date, par exemple 4 décembre 2024, changez le format en mercredi 4 décembre 2024 via l'option Format des cellules."
+  ],
+  "sentences": [
+   [
+    0.0,
+    2.85
+   ],
+   [
+    3.41,
+    7.61
+   ],
+   [
+    8.2,
+    11.05
+   ],
+   [
+    11.63,
+    12.33
+   ],
+   [
+    12.88,
+    20.84
+   ],
+   [
+    21.41,
+    23.1
+   ],
+   [
+    23.66,
+    25.81
+   ],
+   [
+    25.81,
+    27.99
+   ],
+   [
+    28.55,
+    31.12
+   ],
+   [
+    31.66,
+    36.24
+   ],
+   [
+    37.18,
+    39.27
+   ],
+   [
+    39.83,
+    40.52
+   ],
+   [
+    41.03,
+    44.26
+   ],
+   [
+    44.64,
+    46.0
+   ],
+   [
+    46.66,
+    48.68
+   ],
+   [
+    49.25,
+    52.62
+   ],
+   [
+    53.17,
+    55.52
+   ],
+   [
+    56.06,
+    56.96
+   ],
+   [
+    56.96,
+    61.81
+   ],
+   [
+    62.45,
+    63.69
+   ],
+   [
+    64.26,
+    70.35
+   ],
+   [
+    70.81,
+    71.52
+   ],
+   [
+    71.9,
+    79.33
+   ],
+   [
+    79.76,
+    80.52
+   ],
+   [
+    81.15,
+    84.98
+   ],
+   [
+    85.58,
+    86.29
+   ],
+   [
+    86.85,
+    92.77
+   ],
+   [
+    93.15,
+    94.33
+   ],
+   [
+    94.82,
+    99.13
+   ],
+   [
+    99.47,
+    99.87
+   ],
+   [
+    99.87,
+    107.75
+   ],
+   [
+    108.29,
+    109.54
+   ],
+   [
+    110.09,
+    113.27
+   ],
+   [
+    113.85,
+    114.55
+   ],
+   [
+    115.05,
+    123.95
+   ],
+   [
+    124.54,
+    126.37
+   ],
+   [
+    126.71,
+    133.12
+   ],
+   [
+    134.07,
+    134.78
+   ],
+   [
+    135.33,
+    141.55
+   ],
+   [
+    141.85,
+    151.25
+   ]
+  ],
+  "duration": 153.3,
+  "audio": "audio/1014.m4a"
  }
 };
