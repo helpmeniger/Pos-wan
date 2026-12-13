@@ -41,8 +41,9 @@ public class AnimLessonActivity extends AppCompatActivity {
     /** Leçons sans code-barres (PowerPoint) reliées à une leçon animée. */
     private static final java.util.Map<String, String> BY_LESSON = new java.util.HashMap<>();
     static {
-        BY_LESSON.put("powerpoint-x002", "P001");
-        BY_LESSON.put("powerpoint-x001", "P002");
+        BY_LESSON.put("powerpoint-x001", "P004");
+        BY_LESSON.put("powerpoint-x002", "P002");
+        BY_LESSON.put("powerpoint-x003", "P001");
         BY_LESSON.put("powerpoint-x006", "P003");
     }
 

@@ -3886,5 +3886,829 @@ window.T = {
   ],
   "duration": 153.3,
   "audio": "audio/1014.m4a"
+ },
+ "1015": {
+  "texts": [
+   "Insérez des formules et des fonctions dans Excel pour effectuer des calculs simples ou complexes.",
+   "Construire une formule.",
+   "Cliquez sur la cellule où vous souhaitez afficher le résultat du calcul.",
+   "Tapez le signe égal.",
+   "Cela indique à Excel que vous allez entrer une formule.",
+   "Ajoutez votre calcul.",
+   "Utilisez les opérateurs mathématiques standards.",
+   "Addition.",
+   "Soustraction.",
+   "Multiplication.",
+   "Division.",
+   "Addition simple.",
+   "Entrez des valeurs dans les cellules A1 et A2, exemple 10 et 20.",
+   "Cliquez sur une cellule vide, par exemple B1, et entrez.",
+   "Égal A1 plus A2.",
+   "Résultat égal 30.",
+   "Calcul de pourcentage.",
+   "Supposons que vous avez un prix en C1, exemple 200, et une remise en pourcentage en C2, exemple 15%.",
+   "Pour calculer le montant de la remise.",
+   "Égal C1 multiplié par C2.",
+   "Résultat 30.",
+   "Montant de la remise.",
+   "Pour calculer le prix après remise.",
+   "Égal C1 moins C1 multiplié par C2.",
+   "Résultat 170.",
+   "Somme.",
+   "Additionnez plusieurs valeurs.",
+   "Utilisation.",
+   "Additionnez les chiffres dans une plage de cellules.",
+   "Syntaxe.",
+   "Égal Somme, valeur 1, valeur 2.",
+   "Exemple.",
+   "Si vous avez des chiffres en A1 à A5, 10, 20, 30, 40, 50.",
+   "Utilisez Égal Somme, A1, A5.",
+   "Résultat 150.",
+   "MIN.",
+   "Trouvez la plus petite valeur.",
+   "Utilisation.",
+   "Identifiez la valeur minimale dans une plage de données.",
+   "Syntaxe.",
+   "Égal MIN, valeur 1, valeur 2.",
+   "Exemple.",
+   "Si les notes des élèves sont en B1 à B5.",
+   "15, 18, 12, 20, 16.",
+   "Utilisez Égal MIN, B1, B5.",
+   "Résultat 12.",
+   "Max.",
+   "Trouvez la plus grande valeur.",
+   "Utilisation.",
+   "Identifiez la valeur maximale dans une plage de données.",
+   "Syntaxe.",
+   "Égal Max, valeur 1, valeur 2.",
+   "Exemple.",
+   "Si les ventes mensuelles sont en C1 à C6.",
+   "Utilisez Égal Max, C1, C6.",
+   "Résultat 1000.",
+   "SI.",
+   "Testez une condition et retournez un résultat.",
+   "Effectuez un test logique et retournez une valeur en fonction du résultat.",
+   "Vrai-Faux.",
+   "Syntaxe.",
+   "Égal SI.",
+   "Test logique, valeur si vrai, valeur si faux.",
+   "Exemple.",
+   "Si vous voulez vérifier si une note en D1 est supérieure ou égale à 10.",
+   "Utilisez égal SI, D1 supérieur ou égal à 10.",
+   "Réussi, Échoué.",
+   "Si D1 égale 15.",
+   "Résultat.",
+   "Réussi.",
+   "Si D1 égale 8.",
+   "Résultat.",
+   "Échoué.",
+   "Conseil pour les calculs manuels.",
+   "Utilisez des références de cellules.",
+   "Cela rend les calculs dynamiques.",
+   "Si une valeur change dans une cellule, le résultat de la formule est automatiquement mis à jour.",
+   "Utilisez des parenthèses.",
+   "Pour prioriser certaines opérations, par exemple.",
+   "Égal, parenthèse, A1 plus A2, parenthèse, multiplié par A3, garantit qu'Excel additionne A1 et A2 avant de multiplier par A3.",
+   "Affichez les formules.",
+   "Si vous voulez voir la formule dans la cellule, appuyez sur CTRL plus, accent grave.",
+   "Cela permet de vérifier vos calculs."
+  ],
+  "sentences": [
+   [
+    0.0,
+    4.86
+   ],
+   [
+    5.43,
+    6.72
+   ],
+   [
+    7.27,
+    10.8
+   ],
+   [
+    11.23,
+    12.55
+   ],
+   [
+    12.95,
+    15.61
+   ],
+   [
+    16.17,
+    17.57
+   ],
+   [
+    17.57,
+    20.84
+   ],
+   [
+    21.37,
+    22.13
+   ],
+   [
+    22.69,
+    23.53
+   ],
+   [
+    24.11,
+    25.22
+   ],
+   [
+    25.76,
+    26.44
+   ],
+   [
+    26.99,
+    28.08
+   ],
+   [
+    28.6,
+    32.68
+   ],
+   [
+    33.57,
+    37.26
+   ],
+   [
+    37.84,
+    39.17
+   ],
+   [
+    39.73,
+    41.19
+   ],
+   [
+    41.74,
+    43.2
+   ],
+   [
+    43.64,
+    50.9
+   ],
+   [
+    51.75,
+    54.05
+   ],
+   [
+    54.39,
+    56.43
+   ],
+   [
+    56.99,
+    57.67
+   ],
+   [
+    58.04,
+    60.04
+   ],
+   [
+    60.76,
+    62.77
+   ],
+   [
+    63.32,
+    66.54
+   ],
+   [
+    67.07,
+    67.76
+   ],
+   [
+    68.11,
+    69.3
+   ],
+   [
+    69.83,
+    72.21
+   ],
+   [
+    72.87,
+    73.79
+   ],
+   [
+    74.22,
+    80.58
+   ],
+   [
+    81.47,
+    82.18
+   ],
+   [
+    82.72,
+    84.72
+   ],
+   [
+    85.08,
+    86.68
+   ],
+   [
+    87.02,
+    91.93
+   ],
+   [
+    92.52,
+    93.22
+   ],
+   [
+    93.53,
+    94.43
+   ],
+   [
+    95.01,
+    95.48
+   ],
+   [
+    95.94,
+    97.37
+   ],
+   [
+    98.03,
+    98.92
+   ],
+   [
+    99.35,
+    105.95
+   ],
+   [
+    106.85,
+    107.56
+   ],
+   [
+    108.1,
+    110.0
+   ],
+   [
+    110.0,
+    110.5
+   ],
+   [
+    111.04,
+    114.17
+   ],
+   [
+    114.68,
+    116.06
+   ],
+   [
+    116.36,
+    117.73
+   ],
+   [
+    118.14,
+    119.04
+   ],
+   [
+    119.35,
+    119.87
+   ],
+   [
+    120.4,
+    122.71
+   ],
+   [
+    123.37,
+    124.26
+   ],
+   [
+    124.7,
+    127.51
+   ],
+   [
+    128.08,
+    128.98
+   ],
+   [
+    128.98,
+    131.37
+   ],
+   [
+    132.25,
+    132.96
+   ],
+   [
+    133.51,
+    137.41
+   ],
+   [
+    137.41,
+    139.94
+   ],
+   [
+    140.5,
+    141.85
+   ],
+   [
+    142.42,
+    142.93
+   ],
+   [
+    143.28,
+    145.57
+   ],
+   [
+    146.12,
+    150.55
+   ],
+   [
+    151.62,
+    152.27
+   ],
+   [
+    152.27,
+    152.77
+   ],
+   [
+    152.77,
+    153.26
+   ],
+   [
+    153.56,
+    156.27
+   ],
+   [
+    156.85,
+    157.56
+   ],
+   [
+    158.11,
+    161.79
+   ],
+   [
+    162.26,
+    166.84
+   ],
+   [
+    167.31,
+    168.96
+   ],
+   [
+    168.96,
+    170.46
+   ],
+   [
+    170.46,
+    171.46
+   ],
+   [
+    171.46,
+    172.37
+   ],
+   [
+    172.77,
+    174.17
+   ],
+   [
+    174.58,
+    175.73
+   ],
+   [
+    175.73,
+    176.59
+   ],
+   [
+    177.16,
+    179.04
+   ],
+   [
+    179.47,
+    181.08
+   ],
+   [
+    181.73,
+    183.66
+   ],
+   [
+    184.04,
+    186.72
+   ],
+   [
+    187.37,
+    188.82
+   ],
+   [
+    189.27,
+    192.09
+   ],
+   [
+    192.62,
+    199.14
+   ],
+   [
+    199.68,
+    200.76
+   ],
+   [
+    201.07,
+    205.67
+   ],
+   [
+    206.64,
+    208.81
+   ]
+  ],
+  "duration": 209.8,
+  "audio": "audio/1015.m4a"
+ },
+ "1017": {
+  "texts": [
+   "Créez un graphique dans Excel.",
+   "Ouvrez une feuille Excel.",
+   "Entrez vos données dans un tableau.",
+   "Par exemple, mois, vente.",
+   "Sélectionnez les données.",
+   "Allez dans l'onglet insertion.",
+   "Dans la section graphique, choisissez le type de graphique souhaité.",
+   "Par exemple, graphique en colonne ou graphique linéaire.",
+   "Cliquez sur le type de graphique désiré.",
+   "Une fois le graphique inséré, vous pouvez ajouter un titre en cliquant sur titre du graphique.",
+   "Modifiez les couleurs et le style dans l'onglet création.",
+   "Activez les étiquettes de données en cliquant sur le graphique, puis sur plus, ajoutez des éléments de graphique.",
+   "Exemple pratique.",
+   "Graphique en colonne.",
+   "Avec les données ci-dessus, si vous choisissez un graphique en colonne, chaque mois sera affiché sur l'axe X, horizontal.",
+   "Les ventes, montants, seront représentées par des colonnes sur l'axe Y, vertical.",
+   "Vous obtiendrez un graphique montrant l'évolution des ventes par mois.",
+   "Facile à analyser."
+  ],
+  "sentences": [
+   [
+    0.0,
+    2.04
+   ],
+   [
+    2.62,
+    3.97
+   ],
+   [
+    4.56,
+    6.18
+   ],
+   [
+    6.74,
+    9.19
+   ],
+   [
+    9.73,
+    11.0
+   ],
+   [
+    11.56,
+    13.18
+   ],
+   [
+    13.51,
+    17.45
+   ],
+   [
+    18.04,
+    21.18
+   ],
+   [
+    21.79,
+    23.92
+   ],
+   [
+    24.51,
+    30.04
+   ],
+   [
+    30.82,
+    33.66
+   ],
+   [
+    34.23,
+    40.1
+   ],
+   [
+    40.86,
+    41.99
+   ],
+   [
+    42.38,
+    43.51
+   ],
+   [
+    44.07,
+    51.45
+   ],
+   [
+    52.46,
+    57.52
+   ],
+   [
+    58.48,
+    63.82
+   ],
+   [
+    65.99,
+    66.11
+   ]
+  ],
+  "duration": 68.0,
+  "audio": "audio/1017.m4a"
+ },
+ "P004": {
+  "texts": [
+   "L'interface de Microsoft PowerPoint est conçue pour créer des présentations visuelles et professionnelles.",
+   "Barre de titre.",
+   "Située en haut de l'écran.",
+   "Elle affiche le nom du fichier en cours et l'application.",
+   "PowerPoint.",
+   "Inclut des commandes comme enregistrer, annuler et répéter.",
+   "Icône en haut à gauche.",
+   "Ruban.",
+   "Le ruban est une barre multifonction contenant les outils principaux regroupés en onglets.",
+   "Onglets principaux.",
+   "Accueil, option de mise en forme, police, paragraphe, diapositive.",
+   "Insertion.",
+   "Permet d'ajouter des objets, images, graphiques, tableaux, formes, vidéos.",
+   "Création, style de thème et arrière-plan.",
+   "Transition.",
+   "Effet de transition entre les diapositives.",
+   "Animation.",
+   "Ajouter des animations à des objets.",
+   "Diaporama.",
+   "Contrôle et paramètres du diaporama.",
+   "Révision.",
+   "Outils d'orthographe, commentaires et comparaisons.",
+   "Affichage, mode d'affichage, normale, trieuse, lecture.",
+   "Volet des diapositives.",
+   "Situé à gauche de l'écran.",
+   "Il affiche une miniature de toutes les diapositives de votre présentation.",
+   "Permet de naviguer et d'organiser les diapositives, ajouter, supprimer ou déplacer.",
+   "Zone principale, espace de travail.",
+   "La grande zone centrale où vous pouvez modifier la diapositive active.",
+   "Vous pouvez y insérer du texte, des images, des vidéos et bien plus encore.",
+   "Volet des notes.",
+   "Situé en bas de l'écran.",
+   "Permet de rédiger des notes personnelles pour chaque diapositive, visible uniquement lors de la présentation, en mode présentateur.",
+   "Barre d'état.",
+   "Situé en bas de l'écran.",
+   "Elle affiche des informations sur la présentation.",
+   "Numéro de diapositive, exemple.",
+   "Diapositive 1 sur 10.",
+   "Mode d'affichage actif, normale, trieuse de diapositive, diaporama.",
+   "Bouton zoom.",
+   "Ajuster le niveau de zoom sur la diapositive.",
+   "Barre d'outils d'accès rapide.",
+   "Situé en haut à gauche.",
+   "Elle contient des commandes courantes comme enregistrer, annuler, répéter.",
+   "Personnalisable pour ajouter vos outils préférés.",
+   "Mode d'affichage.",
+   "Situé dans la barre d'état, en bas à droite.",
+   "Permet de changer la vue de la présentation.",
+   "Mode normale.",
+   "Pour modifier les diapositives.",
+   "Mode trieuse de diapositive.",
+   "Affiche une vue miniature de toutes les diapositives.",
+   "Mode lecture.",
+   "Affiche la présentation en plein écran.",
+   "Mode diaporama.",
+   "Lance la présentation.",
+   "Volet des thèmes et modèles.",
+   "Situé dans l'onglet Création.",
+   "Vous pouvez appliquer des thèmes préconçus pour harmoniser vos diapositives."
+  ],
+  "sentences": [
+   [
+    0.0,
+    5.6
+   ],
+   [
+    6.17,
+    7.01
+   ],
+   [
+    7.61,
+    9.17
+   ],
+   [
+    9.71,
+    12.24
+   ],
+   [
+    12.54,
+    13.28
+   ],
+   [
+    14.27,
+    16.13
+   ],
+   [
+    16.48,
+    19.04
+   ],
+   [
+    19.99,
+    20.47
+   ],
+   [
+    21.03,
+    25.44
+   ],
+   [
+    25.98,
+    27.63
+   ],
+   [
+    27.63,
+    32.48
+   ],
+   [
+    33.33,
+    34.0
+   ],
+   [
+    34.37,
+    39.17
+   ],
+   [
+    40.04,
+    42.55
+   ],
+   [
+    42.94,
+    43.79
+   ],
+   [
+    44.32,
+    47.07
+   ],
+   [
+    47.37,
+    48.15
+   ],
+   [
+    48.55,
+    51.79
+   ],
+   [
+    52.18,
+    53.08
+   ],
+   [
+    53.08,
+    55.83
+   ],
+   [
+    55.83,
+    56.63
+   ],
+   [
+    56.96,
+    58.68
+   ],
+   [
+    59.2,
+    63.47
+   ],
+   [
+    64.35,
+    65.97
+   ],
+   [
+    66.53,
+    67.98
+   ],
+   [
+    68.55,
+    72.45
+   ],
+   [
+    73.01,
+    78.44
+   ],
+   [
+    78.96,
+    81.3
+   ],
+   [
+    81.87,
+    85.49
+   ],
+   [
+    86.04,
+    90.42
+   ],
+   [
+    91.05,
+    91.94
+   ],
+   [
+    92.51,
+    93.66
+   ],
+   [
+    93.66,
+    101.31
+   ],
+   [
+    102.34,
+    103.03
+   ],
+   [
+    103.6,
+    105.05
+   ],
+   [
+    105.6,
+    108.18
+   ],
+   [
+    108.77,
+    111.29
+   ],
+   [
+    111.81,
+    113.43
+   ],
+   [
+    114.5,
+    119.31
+   ],
+   [
+    120.2,
+    121.01
+   ],
+   [
+    121.45,
+    124.02
+   ],
+   [
+    124.58,
+    126.15
+   ],
+   [
+    126.71,
+    128.18
+   ],
+   [
+    128.72,
+    133.11
+   ],
+   [
+    133.66,
+    136.42
+   ],
+   [
+    136.97,
+    138.09
+   ],
+   [
+    138.62,
+    141.04
+   ],
+   [
+    141.62,
+    144.43
+   ],
+   [
+    145.01,
+    145.9
+   ],
+   [
+    146.32,
+    147.99
+   ],
+   [
+    148.56,
+    150.31
+   ],
+   [
+    150.67,
+    153.33
+   ],
+   [
+    153.9,
+    154.76
+   ],
+   [
+    155.12,
+    157.2
+   ],
+   [
+    157.76,
+    158.92
+   ],
+   [
+    159.3,
+    160.7
+   ],
+   [
+    160.7,
+    162.5
+   ],
+   [
+    163.07,
+    164.79
+   ],
+   [
+    165.35,
+    171.28
+   ]
+  ],
+  "duration": 173.4,
+  "audio": "audio/P004.m4a"
  }
 };

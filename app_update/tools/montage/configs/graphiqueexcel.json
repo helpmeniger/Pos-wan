@@ -1,0 +1,24 @@
+{
+ "source": "graphiqueexcel.mp3",
+ "title": "Créez un graphique dans Excel.",
+ "sentences": [
+  "Créez un graphique dans Excel.",
+  "Ouvrez une feuille Excel.",
+  "Entrez vos données dans un tableau.",
+  "Par exemple, mois, vente.",
+  "Sélectionnez les données.",
+  "Allez dans l'onglet insertion.",
+  "Dans la section graphique, choisissez le type de graphique souhaité.",
+  "Par exemple, graphique en colonne ou graphique linéaire.",
+  "Cliquez sur le type de graphique désiré.",
+  "Une fois le graphique inséré, vous pouvez ajouter un titre en cliquant sur titre du graphique.",
+  "Modifiez les couleurs et le style dans l'onglet création.",
+  "Activez les étiquettes de données en cliquant sur le graphique, puis sur plus, ajoutez des éléments de graphique.",
+  "Exemple pratique.",
+  "Graphique en colonne.",
+  "Avec les données ci-dessus, si vous choisissez un graphique en colonne, chaque mois sera affiché sur l'axe X, horizontal.",
+  "Les ventes, montants, seront représentées par des colonnes sur l'axe Y, vertical.",
+  "Vous obtiendrez un graphique montrant l'évolution des ventes par mois.",
+  "Facile à analyser."
+ ]
+}
