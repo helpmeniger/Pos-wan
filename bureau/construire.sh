@@ -2,6 +2,7 @@
 # POS Marwa Bureau — construction de l'installateur Windows « POS-Marwa-Bureau-<version>-Setup.exe »
 #
 #   bureau/construire.sh <dossier des composants> <dossier de sortie>
+#   MODULES=tous bureau/construire.sh …   (édition complète : tous les modules)
 #
 # Le dossier des composants contient les fichiers officiels téléchargés (empreintes vérifiées par ce script) :
 #   php-8.3.37-nts-Win32-vs16-x64.zip    (windows.php.net)
@@ -25,8 +26,16 @@ NODEV=v24.22.3
 NODEZIP=node-$NODEV-win-x64.zip
 NODESHA=$(grep -h "  ${NODEZIP}\$" "$COMP"/node-$NODEV.sha 2>/dev/null | awk '{print $1}' | head -1 || true)
 
-# Modules de l'édition commerciale (les autres ne sont pas livrés)
-MODULES="banques comptabilite doublons fiscal livraisons marwa_ia pay"
+# Modules livrés. Par défaut : édition commerciale. MODULES=tous : tous les modules du dossier addons/
+# (édition complète, fichier « POS-Marwa-Bureau-<version>-Complet-Setup.exe »). Chaque module reste à activer
+# dans Configuration → Modules complémentaires (sauf ceux marqués « auto_install » dans leur manifest.json).
+SUFFIXE=""
+if [ "${MODULES:-}" = "tous" ]; then
+  MODULES=$(cd "$SRC/addons" && for d in */; do [ -f "$d/manifest.json" ] && printf '%s ' "${d%/}"; done)
+  SUFFIXE="-Complet"
+else
+  MODULES="${MODULES:-banques comptabilite doublons fiscal livraisons marwa_ia pay}"
+fi
 
 echo "== POS Marwa Bureau $VERSION"
 check() { echo "$2  $COMP/$1" | sha256sum -c --quiet || { echo "Empreinte incorrecte : $1" >&2; exit 1; }; }
@@ -155,7 +164,7 @@ echo "-- installateur"
 cp "$SRC/bureau/installateur.nsi" "$B/installateur.nsi"
 cp "$SRC/windows/pos-marwa.ico" "$B/pos-marwa.ico"
 printf '\xEF\xBB\xBF' > "$B/licence.txt"; cat "$R/app/LICENCE.md" >> "$B/licence.txt"   # page « Contrat de licence » (UTF-8 avec BOM)
-( cd "$B" && makensis -V2 -DVERSION="$VERSION" -DANNEE="$(date +%Y)" -DSORTIE="$OUT/POS-Marwa-Bureau-$VERSION-Setup.exe" installateur.nsi )
-ls -la "$OUT/POS-Marwa-Bureau-$VERSION-Setup.exe"
-( cd "$OUT" && sha256sum "POS-Marwa-Bureau-$VERSION-Setup.exe" )
+( cd "$B" && makensis -V2 -DVERSION="$VERSION" -DANNEE="$(date +%Y)" -DSORTIE="$OUT/POS-Marwa-Bureau-$VERSION$SUFFIXE-Setup.exe" installateur.nsi )
+ls -la "$OUT/POS-Marwa-Bureau-$VERSION$SUFFIXE-Setup.exe"
+( cd "$OUT" && sha256sum "POS-Marwa-Bureau-$VERSION$SUFFIXE-Setup.exe" )
 echo "   contenu installé : $(du -sh "$R" | cut -f1)"

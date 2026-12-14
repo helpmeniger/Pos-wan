@@ -60,6 +60,11 @@ curl -L -o vc_redist.x64.exe https://aka.ms/vs/17/release/vc_redist.x64.exe
 
 bureau/construire.sh <dossier des composants> <dossier de sortie>
 # → POS-Marwa-Bureau-<version>-Setup.exe
+
+# Édition complète : tous les modules du dossier addons/ (ONG, RH, école, hôtel, clinique, pressing, archives,
+# boutique en ligne, caméras, voix, assistance, zakat…), chacun à activer dans Configuration → Modules
+MODULES=tous bureau/construire.sh <dossier des composants> <dossier de sortie>
+# → POS-Marwa-Bureau-<version>-Complet-Setup.exe
 ```
 
 ## Essais
