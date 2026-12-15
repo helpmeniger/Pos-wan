@@ -19,6 +19,8 @@ $roots = array_values(array_filter($categories, fn ($c) => $c['parent_id'] === n
   <?php if (!$catalog): ?>
     <div class="shop-empty"><i class="bi bi-box-seam"></i><p>Aucun article en ligne pour le moment. Revenez bientôt !</p></div>
   <?php else: ?>
+  <input type="file" accept="image/*" data-photo-file hidden>
+  <div data-photo-panel hidden></div>
   <nav class="shop-cats" aria-label="Catégories">
     <button type="button" class="active" data-cat="">Tout <span><?= count($catalog) ?></span></button>
     <?php foreach ($roots as $c): ?><button type="button" data-cat="<?= (int) $c['id'] ?>" style="--c:<?= e($c['color'] ?: '#6c757d') ?>"><?php if ($c['icon']): ?><i class="bi <?= e($c['icon']) ?>"></i> <?php endif; ?><?= e($c['name']) ?></button><?php endforeach; ?>
@@ -48,6 +50,7 @@ $roots = array_values(array_filter($categories, fn ($c) => $c['parent_id'] === n
       <div class="shop-price fs-4 mb-2" data-m-price></div>
       <div class="mb-3" data-m-stock></div>
       <div class="shop-desc flex-grow-1" data-m-desc></div>
+      <a class="small mt-2" href="#" data-m-link><i class="bi bi-link-45deg"></i> Page de l'article (à partager)</a>
       <div class="d-flex gap-2 align-items-center mt-3">
         <div class="shop-qty"><button type="button" data-m-minus aria-label="Moins">−</button><input type="number" min="1" step="1" value="1" data-m-qty aria-label="Quantité"><button type="button" data-m-plus aria-label="Plus">+</button></div>
         <button type="button" class="btn btn-shop btn-lg flex-grow-1" data-m-add><i class="bi bi-bag-plus"></i> Ajouter au panier</button>
@@ -56,20 +59,7 @@ $roots = array_values(array_filter($categories, fn ($c) => $c['parent_id'] === n
   </div>
 </div></div></div>
 
-<!-- Panier -->
-<div class="offcanvas offcanvas-end shop-drawer" tabindex="-1" id="shopCart" aria-labelledby="shopCartTitle">
-  <div class="offcanvas-header"><h5 class="offcanvas-title fw-bold" id="shopCartTitle"><i class="bi bi-bag"></i> Mon panier</h5><button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Fermer"></button></div>
-  <div class="offcanvas-body d-flex flex-column">
-    <div class="flex-grow-1" data-cart-lines></div>
-    <div class="shop-cart-total border-top pt-3">
-      <div class="d-flex justify-content-between fs-5 fw-bold"><span>Total articles</span><span data-cart-total>0</span></div>
-      <div class="small text-secondary mb-2" data-cart-hint></div>
-      <a class="btn btn-shop btn-lg w-100" href="<?= e(url('/boutique/panier')) ?>" data-checkout><i class="bi bi-lock"></i> Commander</a>
-    </div>
-  </div>
-</div>
-<button type="button" class="shop-fab d-md-none" data-open-cart aria-label="Panier"><i class="bi bi-bag"></i><span class="shop-badge" data-cart-count hidden>0</span><span class="shop-fab-total" data-cart-total-fab></span></button>
-<div class="shop-toast" data-toast role="status" aria-live="polite"></div>
+<?php include __DIR__ . '/_cart.php'; ?>
 
 <?php include __DIR__ . '/_foot.php'; ?>
 <script type="application/json" id="shop-config"><?= json_encode($config, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) ?></script>

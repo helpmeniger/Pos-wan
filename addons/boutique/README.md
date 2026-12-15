@@ -30,6 +30,21 @@ depuis les autres pages (bulle + son), 60 secondes quand l'onglet est caché. Fo
 mutualisé comme o2switch : ce sont de petites requêtes ordinaires (pas de WebSocket, pas de service à lancer), qui
 ne prolongent pas la session et ne sont jamais mises en cache. Rien à régler dans cPanel.
 
+## Couleur, Google, recherche par photo, historique (1.3.0)
+
+- **Couleur** (Réglages) : boutons, bandeau d'accueil, liens et cases cochées de la boutique.
+- **Google** : une page par article (`/boutique/article/N`), plan du site `/boutique/sitemap.xml` à déclarer dans
+  Google Search Console, `robots.txt` (seule la boutique est ouverte), code de vérification Google dans les Réglages.
+  `robots.txt` n'est lu par Google qu'à la racine du domaine : installez POS Marwa à la racine (ou sur un
+  sous-domaine) pour qu'il serve. L'apparition dans Google prend de quelques jours à quelques semaines et dépend
+  de Google, pas du logiciel.
+- **Recherche par photo** : apprise à partir des photos des fiches (Réglages → « Recherche par photo » ; démarre
+  seule quand la page est ouverte et que des photos sont nouvelles). Nécessite le dossier `addons/vision` (livré avec
+  POS Marwa, module pas forcément activé). Calcul local dans le navigateur, photo du client jamais envoyée.
+  Ce sont des **propositions** classées par ressemblance : la qualité dépend des photos des fiches (article seul,
+  de face, fond uni) ; des articles presque identiques peuvent être confondus.
+- **Historique** : commandes passées sur l'appareil rattachées au compte (lien secret + même numéro de téléphone).
+
 ## Sécurité
 Pas de compte client ni de paiement en ligne : le paiement se fait au retrait ou à la livraison.
 Anti-robot (champ piège), 6 commandes par heure au plus par connexion, médicaments sur

@@ -4779,7 +4779,7 @@ test('Caisse : fond de caisse facultatif et clôture automatique à 23h59', func
 
 test('Boutique en ligne : catalogue public, commande, reçu, réservation, encaissement (stock), livraison, annulation', function () use ($B) {
     actingAs('admin');
-    eq(['0001_boutique', '0002_comptes'], App\Core\Addons::install('boutique', false), 'installation du module');
+    eq(['0001_boutique', '0002_comptes', '0003_photos_referencement'], App\Core\Addons::install('boutique', false), 'installation du module');
     App\Core\Addons::reset();
     ok(App\Core\Addons::isActive('boutique'));
     ok(isset(Auth::permissionsForRole((int) DB::value("SELECT id FROM roles WHERE code = 'cashier'"))['boutique.orders']), 'caissier : droit sur les commandes');
@@ -4841,7 +4841,7 @@ test('Boutique en ligne : catalogue public, commande, reçu, réservation, encai
     ok($part['code'] === 200 && str_contains($part['body'], $j['number']) && !str_contains($part['body'], '<html') && !str_contains($part['body'], 'partial=1'), 'fragment : liste seule, sans mise en page, liens de pages propres');
     ok(stripos($part['headers'], 'no-store') !== false && preg_match('/X-Shop-Stamp: ' . $feed['stamp'] . '/i', $part['headers']) === 1, 'fragment : jamais mis en cache, marqueur transmis');
     preg_match('/POSWANSESSID\s+(\S+)/', (string) file_get_contents($c->jar), $ck);
-    $sessFile = STORAGE_PATH . '/sessions/sess_' . ($ck[1] ?? '');
+    $sessFile = STORAGE_PATH . '/sessions/sess_' . rawurldecode($ck[1] ?? ''); // identifiant encodé dans le cookie (« , » → %2C)
     if (is_file($sessFile)) {
         $sess = (string) file_get_contents($sessFile);
         $old = time() - 600;
@@ -4917,6 +4917,146 @@ test('Boutique en ligne : catalogue public, commande, reçu, réservation, encai
     $sp = DB::one('SELECT * FROM shop_products WHERE product_id = ?', [$pid]);
     ok((int) $sp['hidden'] === 1 && (int) $sp['featured'] === 1 && $sp['web_description'] === 'Pièce unique', 'article masqué / à la une / texte en ligne');
     DB::run('UPDATE shop_products SET hidden = 0 WHERE product_id = ?', [$pid]);
+});
+
+test('Boutique en ligne 1.3 : couleur, page article et référencement Google, description, recherche par photo, historique du client', function () use ($B) {
+    actingAs('admin');
+    $SS = Addons\Boutique\ShopService::class;
+    $PH = Addons\Boutique\ShopPhoto::class;
+    $pid = (int) DB::value("SELECT id FROM products WHERE reference = 'WEB-001'");
+    $hid = (int) DB::value("SELECT id FROM products WHERE reference = 'WEB-002'");
+    $wh = (int) DB::value('SELECT warehouse_id FROM cash_registers WHERE id = 1');
+    S\StockService::receive($pid, $wh, 10, 4000, 'adjustment', null, null, 'réassort boutique');
+    $v = new Http();
+
+    // Couleur : posée sur <body class="shop"> (la feuille de style ne l'écrase plus)
+    setting_set('shop_color', '#e83e8c');
+    $home = $v->req('GET', "$B/boutique")['body'];
+    ok(str_contains($home, '<body class="shop" style="--shop:#e83e8c;--shop-rgb:232,62,140">'), 'couleur choisie appliquée à la page');
+    ok(!str_contains($home, ':root{--shop'), 'plus de couleur écrasée par la feuille de style');
+
+    // Référencement : page d'accueil indexable, données structurées du magasin, lien vers chaque article
+    ok(str_contains($home, '<meta name="robots" content="index, follow') && str_contains($home, 'rel="canonical"') && str_contains($home, '"@type":"Store"'), 'accueil : indexable, adresse canonique, fiche magasin');
+    ok(str_contains($home, 'boutique\/article\/' . $pid . '"'), 'catalogue : lien vers la page de l\'article');
+    $art = $v->req('GET', "$B/boutique/article/$pid");
+    eq(200, $art['code'], 'page de l\'article');
+    ok(str_contains($art['body'], '<h1 class="h3 fw-bold" itemprop="name">Sac en pagne</h1>') && str_contains($art['body'], '"@type":"Product"') && str_contains($art['body'], '"priceCurrency":"XOF"')
+        && str_contains($art['body'], '"availability":"https://schema.org/InStock"') && str_contains($art['body'], 'data-buy="' . $pid . '"'), 'page article : titre, données Produit (prix, devise, stock), bouton panier');
+    eq(404, $v->req('GET', "$B/boutique/article/$hid")['code'], 'article masqué : pas de page');
+    eq(404, $v->req('GET', "$B/boutique/article/999999")['code'], 'article inconnu : 404');
+    ok(str_contains($v->req('GET', "$B/boutique/panier")['body'], 'content="noindex, nofollow"') && str_contains($v->req('GET', "$B/boutique/compte")['body'], 'content="noindex, nofollow"'), 'panier et compte : jamais indexés');
+    $sm = $v->req('GET', "$B/boutique/sitemap.xml");
+    ok($sm['code'] === 200 && str_contains($sm['headers'], 'application/xml') && str_contains($sm['body'], '/boutique/article/' . $pid . '</loc>') && !str_contains($sm['body'], '/boutique/article/' . $hid . '<'), 'plan du site : articles en ligne seulement');
+    $rb = $v->req('GET', "$B/robots.txt")['body'];
+    ok(str_contains($rb, 'Allow: /boutique') && str_contains($rb, 'Disallow: /boutique/compte') && preg_match('/^Disallow: \/$/m', $rb) === 1 && str_contains($rb, 'Sitemap: http'), 'robots.txt : boutique ouverte, gestion et comptes fermés');
+    setting_set('shop_google_verify', 'abc_DEF-123');
+    ok(str_contains($v->req('GET', "$B/boutique")['body'], '<meta name="google-site-verification" content="abc_DEF-123">'), 'code de vérification Google');
+    setting_set('shop_seo_index', '0');
+    ok(str_contains($v->req('GET', "$B/boutique")['body'], 'content="noindex, nofollow"') && preg_match('/^Disallow: \/$/m', $v->req('GET', "$B/robots.txt")['body']) === 1
+        && !str_contains($v->req('GET', "$B/robots.txt")['body'], 'Allow') && $v->req('GET', "$B/boutique/sitemap.xml")['code'] === 404, 'référencement coupé : noindex, robots fermé, pas de plan');
+    setting_set('shop_seo_index', '1');
+
+    // Description de l'article depuis les réglages (enregistrée sans recharger la page)
+    $g = new Http();
+    $g->login($B, 'admin', 'Essai-Niamey-2026');
+    $set = $g->req('GET', "$B/boutique-admin/reglages")['body'];
+    ok(str_contains($set, 'data-shop-product') && str_contains($set, 'Description dans la boutique') && str_contains($set, 'data-photo-learn'), 'réglages : description par article, apprentissage des photos');
+    $tg = $g->token("$B/boutique-admin/reglages");
+    $r = $g->req('POST', "$B/boutique-admin/articles/$pid", http_build_query(['_csrf' => $tg, 'online' => '1', 'web_description' => "Sac en pagne wax.\nDoublure coton, 40 × 30 cm."]), ['Accept: application/json', 'X-Requested-With: XMLHttpRequest']);
+    ok($r['code'] === 200 && json_decode($r['body'], true)['ok'] === true, 'description enregistrée (réponse JSON)');
+    ok(str_contains($v->req('GET', "$B/boutique/article/$pid")['body'], 'Sac en pagne wax.<br />'), 'description sur la page de l\'article');
+    $form = $g->req('POST', "$B/boutique-admin/reglages", http_build_query(['_csrf' => $tg, 'enabled' => '1', 'title' => '', 'color' => '#e83e8c', 'register_id' => '1', 'delivery' => '1', 'delivery_fee' => '0',
+        'min_order' => '0', 'stock_display' => 'badge', 'out_of_stock' => 'show', 'seo_index' => '1', 'photo_search' => '1', 'google_verify' => '<meta name="google-site-verification" content="Xy_12-3" />']));
+    setting('__reset');
+    ok(setting('shop_google_verify') === 'Xy_12-3' && setting('shop_color') === '#e83e8c', 'réglages : balise Google collée réduite au code, couleur gardée');
+
+    // Recherche par photo : apprentissage à partir de la photo de la fiche (empreintes calculées par le navigateur)
+    ok($PH::engineAvailable(), 'moteur de reconnaissance présent (addons/vision)');
+    DB::update('products', ['image' => 'products/sac-pagne.jpg'], 'id = ?', [$pid]);
+    DB::update('products', ['image' => 'products/masque.jpg'], 'id = ?', [$hid]);
+    $pend = json_decode($g->req('GET', "$B/boutique-admin/photos/a-apprendre", null, ['Accept: application/json'])['body'], true);
+    $ids = array_column($pend['items'], 'id');
+    ok(in_array($pid, $ids, true) && !in_array($hid, $ids, true), 'à apprendre : articles en ligne avec photo (jamais un article masqué)');
+    $vec = fn (int $seed) => base64_encode(implode('', array_map(fn ($i) => chr(($i * $seed) % 256), range(0, 511))));
+    $send = fn (array $items) => $g->req('POST', "$B/boutique-admin/photos", json_encode(['items' => $items]), ['Content-Type: application/json', 'Accept: application/json', 'X-CSRF-Token: ' . $tg]);
+    eq(422, $send([['id' => $pid, 'sig' => 'products/sac-pagne.jpg', 'vecs' => ['photo' => base64_encode('trop court')]]])['code'], 'empreinte invalide refusée');
+    $r = json_decode($send([['id' => $pid, 'sig' => 'products/sac-pagne.jpg', 'vecs' => ['photo' => $vec(3), 'miroir' => $vec(5), 'zoom' => $vec(7)]],
+        ['id' => $hid, 'sig' => 'products/masque.jpg', 'vecs' => ['photo' => $vec(9)]], ['id' => $pid + 1000, 'sig' => 'x', 'vecs' => ['photo' => $vec(9)]]])['body'], true);
+    ok($r['ok'] && $r['learned'] === 1, 'empreintes enregistrées pour l\'article en ligne seulement');
+    eq(3, (int) DB::value('SELECT COUNT(*) FROM shop_photo_refs WHERE product_id = ?', [$pid]), '3 vues de la photo (entière, miroir, rapprochée)');
+    eq(0, (int) DB::value('SELECT COUNT(*) FROM shop_photo_refs WHERE product_id = ?', [$hid]), 'article masqué : rien appris');
+    ok(!in_array($pid, array_column($PH::pending(), 'id'), true), 'photo apprise : plus à apprendre');
+    $send([['id' => $pid, 'sig' => 'products/ancienne.jpg', 'vecs' => ['photo' => $vec(11)]]]);
+    eq(3, (int) DB::value('SELECT COUNT(*) FROM shop_photo_refs WHERE product_id = ?', [$pid]), 'photo changée entre-temps : envoi ignoré');
+    DB::update('products', ['image' => 'products/sac-pagne-2.jpg'], 'id = ?', [$pid]);
+    ok(in_array($pid, array_column($PH::pending(), 'id'), true), 'nouvelle photo de la fiche : à réapprendre');
+    DB::update('products', ['image' => 'products/sac-pagne.jpg'], 'id = ?', [$pid]);
+    // Index public : article en ligne seulement ; moteur servi par la boutique ; fichiers hors liste refusés
+    $idx = $v->req('GET', "$B/boutique/photo/index", null, ['Accept: application/json']);
+    $ij = json_decode($idx['body'], true);
+    $mine = array_values(array_filter($ij['refs'], fn ($r) => $r[0] === $pid));
+    ok($ij['ok'] && count($mine) === 3 && strlen(base64_decode($mine[0][1])) === 512 && !in_array($hid, array_column($ij['refs'], 0), true), 'index public : empreintes de l\'article en ligne, jamais d\'un article masqué');
+    $online = array_column($SS::catalog(), 'id');
+    ok(array_diff(array_unique(array_column($ij['refs'], 0)), $online) === [], 'index public : uniquement des articles en ligne (photos de la caisse comprises)');
+    preg_match('/ETag: "([a-f0-9]+)"/i', $idx['headers'], $et);
+    eq(304, $v->req('GET', "$B/boutique/photo/index", null, ['Accept: application/json', 'If-None-Match: "' . ($et[1] ?? '') . '"'])['code'], 'index inchangé : pas de nouveau téléchargement');
+    $tf = $v->req('GET', "$B/boutique/photo/moteur/tf.min.js");
+    ok($tf['code'] === 200 && str_contains($tf['headers'], 'max-age=2592000') && strlen($tf['body']) === filesize(BASE_PATH . '/addons/vision/public/tf.min.js'), 'moteur servi et mis en cache par le navigateur');
+    eq(200, $v->req('GET', "$B/boutique/photo/moteur/modele/modele.txt")['code'], 'modèle servi');
+    ok($v->req('GET', "$B/boutique/photo/moteur/vision.js")['code'] === 404 && $v->req('GET', "$B/boutique/photo/moteur/..%2F..%2Fmanifest.json")['code'] === 404, 'aucun autre fichier lisible');
+    ok(str_contains($v->req('GET', "$B/boutique")['body'], '"photo":{"index"'), 'bouton photo proposé aux clients');
+    setting_set('shop_photo_search', '0');
+    ok(str_contains($v->req('GET', "$B/boutique")['body'], '"photo":null') && $v->req('GET', "$B/boutique/photo/index", null, ['Accept: application/json'])['code'] === 404, 'recherche par photo désactivable');
+    setting_set('shop_photo_search', '1');
+    ok(in_array((new Http())->req('GET', "$B/boutique-admin/photos/a-apprendre", null, ['Accept: application/json'])['code'], [401, 302], true), 'apprentissage : visiteur refusé');
+    $c = new Http();
+    $c->login($B, 'caissier', 'Mot-de-passe-2026');
+    eq(403, $c->req('GET', "$B/boutique-admin/photos/a-apprendre", null, ['Accept: application/json'])['code'], 'caissier : pas d\'apprentissage');
+
+    // Historique du client : commandes passées sans compte sur cet appareil, rattachées avec la preuve (lien secret + même téléphone)
+    $page = $v->req('GET', "$B/boutique")['body'];
+    preg_match('/"csrf":"([a-f0-9]+)"/', $page, $m);
+    $csrf = $m[1];
+    $order = fn (string $phone) => json_decode($v->req('POST', "$B/boutique/commande", json_encode(['_csrf' => $csrf, 'name' => 'Mariama', 'phone' => $phone, 'items' => [['id' => $pid, 'qty' => 1]]]),
+        ['Content-Type: application/json', 'Accept: application/json', 'X-CSRF-Token: ' . $csrf])['body'], true);
+    $o1 = $order('+227 93 44 55 66');
+    $o2 = $order('+227 99 99 99 99');
+    $tok = function (array $o) { preg_match('#/boutique/commande/(\d+)\?t=([a-f0-9]{32})#', $o['url'], $mm); return ['id' => (int) $mm[1], 't' => $mm[2]]; };
+    [$a1, $a2] = [$tok($o1), $tok($o2)];
+    $fake = ['id' => $a1['id'], 't' => str_repeat('a', 32)];
+    $acc = $v->req('GET', "$B/boutique/compte")['body'];
+    ok(str_contains($acc, 'data-device-orders') && str_contains($acc, 'addons/boutique/shop.js'), 'compte : commandes de l\'appareil jointes à la connexion');
+    preg_match('/name="_csrf" value="([^"]+)"/', $acc, $mc);
+    $v->req('POST', "$B/boutique/compte/inscription", http_build_query(['_csrf' => $mc[1], 'name' => 'Mariama Issa', 'phone' => '93 44 55 66', 'password' => 'Marche-2026-ok',
+        'orders' => json_encode([$fake, $a2, $a1])]));
+    $accId = (int) DB::value("SELECT id FROM shop_accounts WHERE phone_key = '93445566'");
+    ok($accId > 0, 'compte créé');
+    eq($accId, (int) DB::value('SELECT account_id FROM shop_orders WHERE id = ?', [$a1['id']]), 'commande passée avant le compte : rattachée (lien secret + même numéro)');
+    ok(DB::value('SELECT account_id FROM shop_orders WHERE id = ?', [$a2['id']]) === null, 'commande d\'un autre numéro : jamais rattachée');
+    ok(str_contains($v->req('GET', "$B/boutique/compte")['body'], $o1['number']), 'historique du client : commande retrouvée');
+    // Déjà connecté : rattachement par la page du compte (et jamais une commande d'un autre compte)
+    $o3 = $order('+227 93 44 55 66');
+    $a3 = $tok($o3);
+    eq($accId, (int) DB::value('SELECT account_id FROM shop_orders WHERE id = ?', [$a3['id']]), 'client connecté : commande rattachée d\'office');
+    DB::update('shop_orders', ['account_id' => null], 'id = ?', [$a3['id']]);
+    $acc = $v->req('GET', "$B/boutique/compte")['body'];
+    preg_match('/data-csrf="([^"]+)"/', $acc, $mk);
+    $cl = json_decode($v->req('POST', "$B/boutique/compte/rattacher", json_encode(['orders' => [$a3, $a2]]), ['Content-Type: application/json', 'Accept: application/json', 'X-CSRF-Token: ' . ($mk[1] ?? '')])['body'], true);
+    ok($cl['ok'] && $cl['claimed'] === 1, 'rattachement depuis la page du compte');
+    $other = new Http();
+    $code = $other->req('POST', "$B/boutique/compte/rattacher", json_encode(['orders' => [$a2]]), ['Content-Type: application/json', 'Accept: application/json', 'X-CSRF-Token: ' . $csrf])['code'];
+    ok(in_array($code, [401, 419], true) && DB::value('SELECT account_id FROM shop_orders WHERE id = ?', [$a2['id']]) === null, 'sans compte : refusé (' . $code . ')');
+    // Le compte supprimé, les commandes restent dans les registres (sans lien)
+    ok((int) DB::value('SELECT COUNT(*) FROM shop_orders WHERE account_id = ?', [$accId]) === 2, 'historique conservé : 2 commandes du client');
+    foreach ([$o1, $o2, $o3] as $o) {
+        // annulées, et sorties du compteur anti-abus par adresse (sinon le test suivant serait bloqué)
+        DB::run("UPDATE shop_orders SET status = 'cancelled', ip = '192.0.2.99' WHERE number = ?", [$o['number']]);
+    }
+    DB::update('products', ['image' => null], 'id IN (' . $pid . ',' . $hid . ')');
+    DB::run('UPDATE shop_orders SET account_id = NULL WHERE account_id = ?', [$accId]);
+    DB::run('DELETE FROM shop_accounts WHERE id = ?', [$accId]);
+    setting_set('shop_color', '#0d6efd');
+    setting_set('shop_google_verify', '');
 });
 
 test('Module Doublons : détection (accents, casse, espaces), comparaison, fusion du stock, des lots et des ventes', function () {

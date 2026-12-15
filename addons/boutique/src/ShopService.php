@@ -121,7 +121,7 @@ final class ShopService
     }
 
     /** Catalogue public complet (une seule requête, mis en forme pour la page). */
-    public static function catalog(): array
+    public static function catalog(?int $only = null): array
     {
         $wh = self::warehouseId();
         $rows = DB::all('SELECT p.id, p.name, p.description, p.image, p.sale_price, p.promo_price, p.promo_start, p.promo_end, p.track_stock, p.sold_by_weight, p.unit_id,
@@ -130,7 +130,7 @@ final class ShopService
                 EXISTS (SELECT 1 FROM product_recipes r WHERE r.product_id = p.id) AS has_recipe,
                 (SELECT allow_decimal FROM units u WHERE u.id = p.unit_id) AS allow_decimal,
                 (SELECT short_name FROM units u WHERE u.id = p.unit_id) AS unit
-            ' . self::baseSql() . ' ORDER BY COALESCE(sp.featured, 0) DESC, p.name LIMIT 2000', [$wh]);
+            ' . self::baseSql() . ($only !== null ? ' AND p.id = ' . $only : '') . ' ORDER BY COALESCE(sp.featured, 0) DESC, p.name LIMIT 2000', [$wh]);
         $reserved = self::reserved();
         $hideOut = self::setting('out_of_stock', 'show') === 'hide';
         $out = [];
@@ -148,6 +148,7 @@ final class ShopService
                 'cat' => $p['category_id'] ? (int) $p['category_id'] : null, 'root' => $p['cat_root'] ? (int) $p['cat_root'] : null,
                 'featured' => (int) $p['featured'] === 1, 'avail' => $avail,
                 'decimal' => (int) $p['sold_by_weight'] === 1 || (int) $p['allow_decimal'] === 1, 'unit' => (string) ($p['unit'] ?? ''),
+                'url' => url('/boutique/article/' . (int) $p['id']),
             ];
         }
         return $out;
@@ -446,6 +447,30 @@ final class ShopService
             self::log($id, 'cancelled', $reason);
             Audit::log('shop.cancel', 'shop_order', $id, ['reason' => $reason]);
         });
+    }
+
+    /** Un article publié (null s'il n'est pas en ligne : masqué, sur ordonnance, épuisé et masqué…). */
+    public static function product(int $id): ?array
+    {
+        return self::catalog($id)[0] ?? null;
+    }
+
+    /** Adresse complète (https://domaine/…) d'une page de la boutique : partage, Google, plan du site. */
+    public static function absoluteUrl(string $path = '/boutique', array $query = []): string
+    {
+        $base = rtrim((string) \App\Core\Env::get('APP_BASE_URL', ''), '/');
+        if (preg_match('#^https?://[^/]+#i', $base, $m)) {
+            return $m[0] . url($path, $query);
+        }
+        $https = (($_SERVER['HTTPS'] ?? '') === 'on') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+        $host = preg_replace('/[^A-Za-z0-9.:\-\[\]]/', '', (string) ($_SERVER['HTTP_HOST'] ?? 'localhost'));
+        return ($https ? 'https' : 'http') . '://' . $host . url($path, $query);
+    }
+
+    /** Boutique visible par Google et les autres moteurs de recherche (réglage, activé par défaut). */
+    public static function indexable(): bool
+    {
+        return self::enabled() && self::setting('seo_index', '1') === '1';
     }
 
     /** Marqueur de changement : dernière entrée de l'historique (chaque commande et chaque changement de statut en ajoute une). */

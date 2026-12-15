@@ -6,7 +6,7 @@ $open = true;
 include __DIR__ . '/_head.php';
 $a = $account;
 ?>
-<main class="container py-4 pb-5">
+<main class="container py-4 pb-5" data-shop-base="<?= e(base_path_prefix()) ?>">
   <a href="<?= e(url('/boutique')) ?>" class="shop-back"><i class="bi bi-arrow-left"></i> Retour à la boutique</a>
   <?php if ($msg): ?><div class="alert alert-<?= e($msg[0]) ?> mt-3" role="alert"><?= e($msg[1]) ?></div><?php endif; ?>
   <?php if (!$a): ?>
@@ -14,7 +14,7 @@ $a = $account;
   <div class="row g-4">
     <div class="col-lg-5"><div class="shop-card p-3 p-md-4">
       <h2 class="h5 fw-bold mb-3"><i class="bi bi-box-arrow-in-right"></i> J'ai déjà un compte</h2>
-      <form method="post" action="<?= e(url('/boutique/compte/connexion')) ?>"><?= csrf_field() ?>
+      <form method="post" action="<?= e(url('/boutique/compte/connexion')) ?>"><?= csrf_field() ?><input type="hidden" name="orders" value="" data-device-orders>
         <label class="form-label" for="lPhone">Téléphone</label><input class="form-control form-control-lg mb-3" id="lPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="50">
         <label class="form-label" for="lPwd">Mot de passe</label><input class="form-control form-control-lg mb-3" id="lPwd" name="password" type="password" autocomplete="current-password" required>
         <button class="btn btn-shop btn-lg w-100">Me connecter</button>
@@ -23,8 +23,8 @@ $a = $account;
     </div></div>
     <div class="col-lg-7"><div class="shop-card p-3 p-md-4">
       <h2 class="h5 fw-bold mb-1"><i class="bi bi-person-plus"></i> Créer mon compte</h2>
-      <p class="text-secondary small">Vos coordonnées sont enregistrées pour vos prochaines commandes, et vous retrouvez l'historique de vos achats et vos reçus.</p>
-      <form method="post" action="<?= e(url('/boutique/compte/inscription')) ?>" class="row g-3"><?= csrf_field() ?>
+      <p class="text-secondary small">Vos coordonnées sont enregistrées pour vos prochaines commandes, et vous retrouvez l'historique de vos achats et vos reçus, y compris les commandes déjà passées sur cet appareil avec ce numéro.</p>
+      <form method="post" action="<?= e(url('/boutique/compte/inscription')) ?>" class="row g-3"><?= csrf_field() ?><input type="hidden" name="orders" value="" data-device-orders>
         <div class="col-md-6"><label class="form-label" for="rName">Nom et prénom</label><input class="form-control" id="rName" name="name" autocomplete="name" required maxlength="150"></div>
         <div class="col-md-6"><label class="form-label" for="rPhone">Téléphone</label><input class="form-control" id="rPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="50" placeholder="+227 …"></div>
         <div class="col-md-6"><label class="form-label" for="rMail">E-mail <span class="text-secondary small">(facultatif)</span></label><input class="form-control" id="rMail" name="email" type="email" autocomplete="email" maxlength="150"></div>
@@ -36,7 +36,13 @@ $a = $account;
       </form>
     </div></div>
   </div>
+  <div class="shop-card p-3 p-md-4 mt-4" data-device-orders-list hidden>
+    <h2 class="h5 fw-bold mb-1"><i class="bi bi-phone"></i> Mes commandes passées sur cet appareil</h2>
+    <p class="small text-secondary">Connectez-vous ou créez votre compte avec le même numéro de téléphone : ces commandes seront ajoutées à votre historique.</p>
+    <div data-list></div>
+  </div>
   <?php else: ?>
+  <div hidden data-claim-url="<?= e(url('/boutique/compte/rattacher')) ?>" data-csrf="<?= e(csrf_token()) ?>" data-known="<?= e(implode(',', array_map(fn ($o) => (int) $o['id'], $orders))) ?>"></div>
   <div class="d-flex flex-wrap align-items-center gap-2 mt-2 mb-3">
     <h1 class="h3 fw-bold mb-0">Bonjour <?= e(explode(' ', $a['name'])[0]) ?></h1>
     <form method="post" action="<?= e(url('/boutique/compte/deconnexion')) ?>" class="ms-auto"><?= csrf_field() ?><button class="btn btn-outline-secondary btn-sm"><i class="bi bi-box-arrow-right"></i> Me déconnecter</button></form>
@@ -87,5 +93,6 @@ $a = $account;
 </main>
 <?php include __DIR__ . '/_foot.php'; ?>
 <script src="<?= e(asset('vendor/bootstrap/bootstrap.bundle.min.js')) ?>"></script>
+<script src="<?= e(asset('addons/boutique/shop.js')) ?>"></script>
 </body>
 </html>

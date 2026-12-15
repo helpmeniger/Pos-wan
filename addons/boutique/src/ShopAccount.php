@@ -146,6 +146,50 @@ final class ShopAccount
         self::logout();
     }
 
+    /**
+     * Rattache au compte les commandes passées sur cet appareil avant la connexion (ou sans compte).
+     * Preuve exigée pour chaque commande : son lien secret (gardé par le navigateur qui l'a passée) ET le même
+     * numéro de téléphone que le compte. Une commande déjà rattachée à un autre compte n'est jamais déplacée.
+     * @param mixed $list [{id, t}] ou JSON de ce tableau
+     */
+    public static function claim(int $accountId, mixed $list): int
+    {
+        if (is_string($list)) {
+            $list = json_decode($list, true);
+        }
+        if (!is_array($list) || !$list) {
+            return 0;
+        }
+        $key = (string) DB::value('SELECT phone_key FROM shop_accounts WHERE id = ?', [$accountId]);
+        if ($key === '') {
+            return 0;
+        }
+        $n = 0;
+        foreach (array_slice($list, 0, 100) as $it) {
+            $id = (int) ($it['id'] ?? 0);
+            $t = (string) ($it['t'] ?? '');
+            if ($id <= 0 || !preg_match('/^[a-f0-9]{32}$/', $t)) {
+                continue;
+            }
+            $o = DB::one('SELECT id, token, phone, account_id FROM shop_orders WHERE id = ?', [$id]);
+            if (!$o || $o['account_id'] !== null || !hash_equals((string) $o['token'], $t) || !self::samePhone(self::phoneKey((string) $o['phone']), $key)) {
+                continue;
+            }
+            $n += DB::run('UPDATE shop_orders SET account_id = ? WHERE id = ? AND account_id IS NULL', [$accountId, $id])->rowCount();
+        }
+        return $n;
+    }
+
+    /** Même numéro, avec ou sans indicatif (22793445566 = 93445566), 8 chiffres au moins (comme à la connexion). */
+    private static function samePhone(string $a, string $b): bool
+    {
+        if ($a === $b) {
+            return strlen($a) >= 8;
+        }
+        [$short, $long] = strlen($a) < strlen($b) ? [$a, $b] : [$b, $a];
+        return strlen($short) >= 8 && str_ends_with($long, $short);
+    }
+
     /** Historique du client : commandes, état, reçu, ticket de la vente une fois encaissée. */
     public static function orders(int $id): array
     {

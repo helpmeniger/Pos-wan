@@ -110,7 +110,8 @@ final class ShopAdminController extends Controller
     // ------------------------------------------------------------------ réglages
 
     private const KEYS = ['enabled' => 'bool', 'title' => 'text', 'tagline' => 'text', 'color' => 'color', 'register_id' => 'register', 'delivery' => 'bool',
-        'delivery_fee' => 'number', 'min_order' => 'number', 'stock_display' => ['badge', 'qty', 'none'], 'require_open' => 'bool', 'out_of_stock' => ['show', 'hide'], 'whatsapp' => 'text'];
+        'delivery_fee' => 'number', 'min_order' => 'number', 'stock_display' => ['badge', 'qty', 'none'], 'require_open' => 'bool', 'out_of_stock' => ['show', 'hide'], 'whatsapp' => 'text',
+        'seo_index' => 'bool', 'google_verify' => 'token', 'photo_search' => 'bool'];
 
     /** Clients inscrits sur la boutique en ligne. */
     public function accounts(): void
@@ -138,7 +139,8 @@ final class ShopAdminController extends Controller
         $online = (int) DB::value("SELECT COUNT(*) FROM products p LEFT JOIN shop_products sp ON sp.product_id = p.id WHERE p.status = 'active' AND p.sellable = 1 AND COALESCE(sp.hidden,0) = 0");
         view('boutique::admin_settings', ['title' => 'Boutique en ligne : réglages', 'p' => $p, 'q' => $q, 'online' => $online, 'shopUrl' => $this->shopUrl(),
             'registers' => DB::all('SELECT r.id, r.name, s.name AS store, w.name AS warehouse FROM cash_registers r JOIN stores s ON s.id = r.store_id JOIN warehouses w ON w.id = r.warehouse_id WHERE r.active = 1 ORDER BY r.id'),
-            'current' => ShopService::register(), 'scripts' => ['vendor/qrcode/qrcode.js', 'js/qr.js']]);
+            'current' => ShopService::register(), 'photo' => ShopPhoto::stats(), 'sitemap' => ShopService::absoluteUrl('/boutique/sitemap.xml'),
+            'scripts' => ['vendor/qrcode/qrcode.js', 'js/qr.js', 'addons/boutique/shop-photo.js', 'addons/boutique/shop-admin.js']]);
     }
 
     public function settingsSave(): void
@@ -151,6 +153,10 @@ final class ShopAdminController extends Controller
                 $v = (string) max(0, round((float) str_replace([' ', ','], ['', '.'], $v), 2));
             } elseif ($type === 'color') {
                 $v = preg_match('/^#[0-9a-f]{6}$/i', $v) ? strtolower($v) : '#0d6efd';
+            } elseif ($type === 'token') {
+                // Code de vérification Google Search Console : seul le code (ou la balise <meta> complète collée) est gardé
+                $v = preg_match('/content="([^"]+)"/', $v, $m) ? $m[1] : $v;
+                $v = mb_substr(preg_replace('/[^A-Za-z0-9_\-]/', '', $v), 0, 100);
             } elseif ($type === 'register') {
                 $v = DB::value('SELECT id FROM cash_registers WHERE id = ? AND active = 1', [(int) $v]) ? (string) (int) $v : '';
             } elseif (is_array($type)) {
@@ -165,6 +171,33 @@ final class ShopAdminController extends Controller
         redirect('/boutique-admin/reglages');
     }
 
+    // ------------------------------------------------------------------ recherche par photo : apprentissage
+
+    /** Articles en ligne dont la photo reste à apprendre (le navigateur du gérant calcule les empreintes). */
+    public function photoPending(): void
+    {
+        header('Cache-Control: no-store');
+        json_response(['ok' => true, 'items' => ShopPhoto::pending(), 'engine' => url('/boutique/photo/moteur/')]);
+    }
+
+    public function photoLearn(): void
+    {
+        try {
+            $n = ShopPhoto::learn((array) (Request::json()['items'] ?? []));
+        } catch (\App\Core\BusinessException $e) {
+            json_response(['ok' => false, 'error' => $e->getMessage()], 422);
+        }
+        json_response(['ok' => true, 'learned' => $n, 'stats' => ShopPhoto::stats()]);
+    }
+
+    public function photoForget(): void
+    {
+        ShopPhoto::forget();
+        Audit::log('shop.photo_forget');
+        flash('success', 'Empreintes effacées : les photos des articles vont être réapprises.');
+        redirect('/boutique-admin/reglages', ['apprendre' => 1]);
+    }
+
     /** Article : visible en ligne, à la une, texte en ligne. */
     public function product(int $id): void
     {
@@ -177,7 +210,7 @@ final class ShopAdminController extends Controller
             [$id, $row['hidden'], $row['featured'], $row['web_description']]);
         Audit::log('shop.product', 'product', $id, $row);
         if (Request::wantsJson()) {
-            json_response(['ok' => true]);
+            json_response(['ok' => true, 'description' => $row['web_description']]);
         }
         flash('success', 'Article mis à jour.');
         redirect('/boutique-admin/reglages', array_filter(['q' => Request::str('q'), 'page' => Request::str('page')]));

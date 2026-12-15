@@ -8,9 +8,42 @@
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
   const json = (id) => { const el = document.getElementById(id); try { return el ? JSON.parse(el.textContent) : null; } catch (e) { return null; } };
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
   // Impression du reçu (aucun script en ligne : CSP)
   $$('[data-print]').forEach((b) => b.addEventListener('click', () => window.print()));
+
+  // ------------------------------------------------------------ commandes passées sur cet appareil (1.3)
+  // Le lien secret de chaque commande est gardé dans ce navigateur : il prouve que la commande a été passée ici et
+  // permet de la rattacher au compte du client (avec le même numéro de téléphone), même passée sans être connecté.
+  const baseMeta = (document.querySelector('[data-shop-base]') || {}).dataset;
+  const OKEY = 'pm-shop-orders:' + ((baseMeta && baseMeta.shopBase) || (json('shop-config') || {}).base || '/');
+  const myOrders = () => { try { const l = JSON.parse(localStorage.getItem(OKEY) || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } };
+  const rememberOrder = (o) => { try { const l = myOrders().filter((x) => x.id !== o.id); l.unshift(o); localStorage.setItem(OKEY, JSON.stringify(l.slice(0, 50))); } catch (e) { /* navigation privée */ } };
+  // Formulaires de connexion / d'inscription : commandes de l'appareil jointes (rattachées par le serveur)
+  $$('input[name="orders"][data-device-orders]').forEach((i) => { i.value = JSON.stringify(myOrders().map((o) => ({ id: o.id, t: o.t }))); });
+  // Client connecté : rattachement des commandes de l'appareil absentes de son historique
+  const claimBox = document.querySelector('[data-claim-url]');
+  if (claimBox) {
+    const known = new Set((claimBox.dataset.known || '').split(',').filter(Boolean).map(Number));
+    const todo = myOrders().filter((o) => !known.has(o.id));
+    const once = 'pm-shop-claimed:' + todo.map((o) => o.id).join(',');
+    if (todo.length && !sessionStorage.getItem(once)) {
+      try { sessionStorage.setItem(once, '1'); } catch (e) { /* rien */ }
+      fetch(claimBox.dataset.claimUrl, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-Token': claimBox.dataset.csrf },
+        body: JSON.stringify({ _csrf: claimBox.dataset.csrf, orders: todo.map((o) => ({ id: o.id, t: o.t })) }) })
+        .then((r) => r.json()).then((d) => { if (d.ok && d.claimed > 0) location.reload(); }).catch(() => { /* réessayé à la prochaine visite */ });
+    }
+  }
+  // Visiteur sans compte : ses commandes passées sur cet appareil (liens vers les reçus)
+  const devBox = document.querySelector('[data-device-orders-list]');
+  if (devBox) {
+    const l = myOrders();
+    if (l.length) {
+      devBox.hidden = false;
+      devBox.querySelector('[data-list]').innerHTML = l.map((o) => `<a class="d-flex justify-content-between gap-2 py-2 border-bottom text-decoration-none" href="${esc(o.url)}"><span><b>${esc(o.n)}</b> <span class="text-secondary small">${esc(o.d || '')}</span></span><span class="text-nowrap">${esc(o.total || '')} <i class="bi bi-chevron-right"></i></span></a>`).join('');
+    }
+  }
 
   const cfg = json('shop-config');
   if (!cfg) return;
@@ -18,7 +51,6 @@
   const num = (n, d) => (Number(n) || 0).toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d }).replace(/ | /g, ' ');
   const money = (n) => (cur.position === 'before' ? cur.symbol + ' ' + num(n, cur.decimals) : num(n, cur.decimals) + ' ' + cur.symbol);
   const qtyTxt = (q) => num(q, Math.abs(q - Math.round(q)) > 0.0001 ? 3 : 0).replace(/,?0+$/, '');
-  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const KEY = 'pm-shop-cart:' + (cfg.base || '/');
 
   // ------------------------------------------------------------ panier
@@ -143,13 +175,13 @@
     const parentOf = {}; cats.forEach((c) => { parentOf[c.id] = c.parent; });
     const inCat = (p, cat) => !cat || p.cat === cat || p.root === cat || parentOf[p.cat] === cat;
     const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-    let state = { cat: 0, q: '', sort: '' };
+    let state = { cat: 0, q: '', sort: '', photo: null };
     const card = (p, i) => `<article class="shop-item" data-id="${p.id}" style="animation-delay:${Math.min(i, 20) * 25}ms" tabindex="0" aria-label="${esc(p.name)}">
         <div class="shop-img">${imgHtml(p)}${p.old ? `<span class="shop-tag">-${Math.round((1 - p.price / p.old) * 100)} %</span>` : ''}${p.avail !== null && p.avail <= 0 ? '<span class="shop-tag out">Épuisé</span>' : ''}</div>
-        <div class="shop-body"><div class="shop-title">${esc(p.name)}</div><div class="shop-price">${priceHtml(p)}</div>${stockHtml(p)}<div data-foot class="mt-auto pt-1"></div></div></article>`;
+        <div class="shop-body"><div class="shop-title"><a href="${esc(p.url)}" data-item-link>${esc(p.name)}</a></div><div class="shop-price">${priceHtml(p)}</div>${stockHtml(p)}<div data-foot class="mt-auto pt-1"></div></div></article>`;
     function render() {
-      let list = catalog.filter((p) => inCat(p, state.cat) && (!state.q || norm(p.name + ' ' + p.desc).includes(state.q)));
-      if (state.sort) {
+      let list = state.photo ? state.photo.map((m) => byId[m.id]) : catalog.filter((p) => inCat(p, state.cat) && (!state.q || norm(p.name + ' ' + p.desc).includes(state.q)));
+      if (state.sort && !state.photo) {
         const k = state.sort.replace('-', ''); const dir = state.sort.startsWith('-') ? -1 : 1;
         list = list.slice().sort((a, b) => (k === 'name' ? a.name.localeCompare(b.name, 'fr') : a.price - b.price) * dir);
       }
@@ -157,22 +189,23 @@
       $('[data-no-result]').classList.toggle('d-none', list.length > 0);
       const feat = $('[data-featured-section]');
       if (feat) {
-        const show = !state.cat && !state.q;
+        const show = !state.cat && !state.q && !state.photo;
         feat.classList.toggle('d-none', !show);
         if (show) $('[data-grid="featured"]').innerHTML = catalog.filter((p) => p.featured).slice(0, 10).map(card).join('');
       }
       const title = $('[data-list-title]');
-      if (title) title.textContent = state.q ? `Résultats (${list.length})` : (state.cat ? ($(`[data-cat="${state.cat}"]`) || {}).textContent || 'Articles' : 'Tous les articles');
+      if (title) title.textContent = state.photo ? 'Ressemblance avec votre photo' : state.q ? `Résultats (${list.length})` : (state.cat ? ($(`[data-cat="${state.cat}"]`) || {}).textContent || 'Articles' : 'Tous les articles');
       refresh();
     }
     $$('[data-cat]').forEach((b) => b.addEventListener('click', () => {
       $$('[data-cat]').forEach((x) => x.classList.toggle('active', x === b));
+      if (state.photo) { state.photo = null; const pn = $('[data-photo-panel]'); if (pn) { pn.hidden = true; pn.innerHTML = ''; } }
       state.cat = Number(b.dataset.cat) || 0; render();
     }));
     let qt = null;
     $$('[data-search]').forEach((inp) => inp.addEventListener('input', () => {
       $$('[data-search]').forEach((o) => { if (o !== inp) o.value = inp.value; });
-      clearTimeout(qt); qt = setTimeout(() => { state.q = norm(inp.value.trim()); render(); }, 150);
+      clearTimeout(qt); qt = setTimeout(() => { state.q = norm(inp.value.trim()); if (state.q && state.photo) { state.photo = null; const pn = $('[data-photo-panel]'); if (pn) { pn.hidden = true; pn.innerHTML = ''; } } render(); }, 150);
     }));
     const sortSel = $('[data-sort]'); if (sortSel) sortSel.addEventListener('change', () => { state.sort = sortSel.value; render(); });
 
@@ -187,14 +220,22 @@
       $('[data-m-price]').innerHTML = priceHtml(p);
       $('[data-m-stock]').innerHTML = stockHtml(p);
       $('[data-m-desc]').textContent = p.desc || '';
+      const ml = $('[data-m-link]'); if (ml) ml.href = p.url;
       const q = $('[data-m-qty]'); q.value = 1; q.step = p.decimal ? '0.1' : '1';
       $('[data-m-add]').disabled = !cfg.open || (p.avail !== null && p.avail <= 0);
       bootstrap.Modal.getOrCreateInstance(modalEl).show();
     }
     document.addEventListener('click', (e) => {
       const c = e.target.closest('.shop-item');
-      if (c && !e.target.closest('[data-foot]')) openItem(c.dataset.id);
+      if (!c || e.target.closest('[data-foot]')) return;
+      const link = e.target.closest('a[data-item-link]');
+      if (link && (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1)) return; // ouvrir la page de l'article dans un nouvel onglet
+      if (link) e.preventDefault();
+      openItem(c.dataset.id);
     });
+    // Lien partagé « …/boutique#article-12 » : fiche ouverte directement
+    const h = /^#article-(\d+)$/.exec(location.hash);
+    if (h && byId[h[1]]) setTimeout(() => openItem(h[1]), 50);
     document.addEventListener('keydown', (e) => { const c = e.target.closest && e.target.closest('.shop-item'); if (c && e.key === 'Enter') openItem(c.dataset.id); });
     if (modalEl) {
       const q = $('[data-m-qty]');
@@ -202,7 +243,61 @@
       $('[data-m-plus]').addEventListener('click', () => { q.value = (parseFloat(q.value) || 0) + 1; });
       $('[data-m-add]').addEventListener('click', () => { if (current) { add(current, parseFloat(q.value) || 1); bootstrap.Modal.getInstance(modalEl).hide(); } });
     }
+    // ---------------------------------------------------------- recherche par photo (1.3)
+    // La photo est analysée DANS ce navigateur (moteur téléchargé une fois) : elle n'est jamais envoyée.
+    const photoBtns = $$('[data-photo-search]'); const photoFile = $('[data-photo-file]'); const panel = $('[data-photo-panel]');
+    let photoIdx = null;
+    function showPanel(html) { panel.hidden = false; panel.innerHTML = html; }
+    function clearPhoto() { state.photo = null; panel.hidden = true; panel.innerHTML = ''; render(); }
+    async function searchPhoto(file) {
+      showPanel('<div class="spinner-border spinner-border-sm"></div><div class="flex-grow-1" data-ph-msg>Analyse de votre photo…</div>');
+      const msg = (t) => { const m = panel.querySelector('[data-ph-msg]'); if (m) m.textContent = t; };
+      try {
+        if (!window.PMShopPhoto) await new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = cfg.photo.script; sc.onload = res; sc.onerror = () => rej(new Error('Recherche par photo indisponible.')); document.head.appendChild(sc); });
+        const img = await PMShopPhoto.fromFile(file);
+        await PMShopPhoto.load(cfg.photo.engine, msg);
+        msg('Recherche des articles qui ressemblent à votre photo…');
+        if (!photoIdx) {
+          const r = await fetch(cfg.photo.index, { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
+          const d = await r.json();
+          if (!d.ok || !d.refs.length) throw new Error('La boutique n\'a pas encore de photos d\'articles à comparer.');
+          photoIdx = PMShopPhoto.buildIndex(d.refs.filter((x) => byId[x[0]]));
+        }
+        const q = await PMShopPhoto.embed(img);
+        const res = PMShopPhoto.match(photoIdx, q.f, 12).filter((m) => byId[m.id]);
+        if (!res.length) throw new Error('Aucun article à comparer.');
+        state.photo = res; state.q = ''; state.cat = 0;
+        $$('[data-search]').forEach((i) => { i.value = ''; });
+        $$('[data-cat]').forEach((x) => x.classList.toggle('active', !x.dataset.cat));
+        const th = document.createElement('canvas'); th.width = 144; th.height = 144;
+        const w = img.naturalWidth || img.width, hh = img.naturalHeight || img.height, sd = Math.min(w, hh);
+        th.getContext('2d').drawImage(img, (w - sd) / 2, (hh - sd) / 2, sd, sd, 0, 0, 144, 144);
+        showPanel('<div class="flex-grow-1"><div class="fw-bold">Articles qui ressemblent à votre photo</div><div class="small text-secondary">Du plus ressemblant au moins ressemblant. Votre photo reste sur votre appareil.</div></div><button type="button" class="btn btn-sm btn-outline-secondary" data-ph-again><i class="bi bi-camera"></i> Autre photo</button><button type="button" class="btn btn-sm btn-light" data-ph-clear aria-label="Effacer"><i class="bi bi-x-lg"></i></button>');
+        panel.prepend(th);
+        render();
+        gridAll.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } catch (x) {
+        state.photo = null;
+        showPanel(`<i class="bi bi-exclamation-circle text-danger fs-4"></i><div class="flex-grow-1 small">${esc(x.message || 'Photo non analysée.')}</div><button type="button" class="btn btn-sm btn-light" data-ph-clear aria-label="Fermer"><i class="bi bi-x-lg"></i></button>`);
+        render();
+      }
+    }
+    if (cfg.photo && photoFile && panel) {
+      photoBtns.forEach((b) => { b.hidden = false; b.addEventListener('click', () => photoFile.click()); });
+      photoFile.addEventListener('change', () => { const f = photoFile.files && photoFile.files[0]; photoFile.value = ''; if (f) searchPhoto(f); });
+      panel.addEventListener('click', (e) => { if (e.target.closest('[data-ph-clear]')) clearPhoto(); else if (e.target.closest('[data-ph-again]')) photoFile.click(); });
+    }
     render();
+  }
+
+  // ------------------------------------------------------------ page d'un article (1.3)
+  const buy = $('[data-buy]');
+  if (buy) {
+    const q = $('[data-p-qty]'); const p = byId[buy.dataset.buy];
+    const minus = $('[data-p-minus]'); const plus = $('[data-p-plus]');
+    if (minus) minus.addEventListener('click', () => { q.value = Math.max(p && p.decimal ? 0.1 : 1, (parseFloat(q.value) || 1) - 1); });
+    if (plus) plus.addEventListener('click', () => { q.value = (parseFloat(q.value) || 0) + 1; });
+    buy.addEventListener('click', () => { if (p) add(p, parseFloat(String(q.value).replace(',', '.')) || 1); });
   }
 
   // ------------------------------------------------------------ commande
@@ -255,6 +350,8 @@
         const d = await r.json().catch(() => ({ ok: false, error: r.status === 419 ? 'Page expirée : rechargez la page puis validez de nouveau.' : 'Réponse invalide du serveur.' }));
         if (!d.ok) throw new Error(d.error || 'Commande impossible.');
         try { localStorage.setItem('pm-shop-me', JSON.stringify({ name: body.name, phone: body.phone, email: body.email, address: body.address })); } catch (x) { /* rien */ }
+        const m = /\/boutique\/commande\/(\d+)\?t=([a-f0-9]{32})/.exec(d.url || '');
+        if (m) rememberOrder({ id: Number(m[1]), t: m[2], n: d.number, url: d.url, total: money(d.total), d: new Date().toLocaleDateString('fr-FR') });
         cart = {}; save();
         location.href = d.url;
       } catch (x) {

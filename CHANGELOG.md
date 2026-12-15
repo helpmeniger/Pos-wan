@@ -2,6 +2,26 @@
 
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) — versions [SemVer](https://semver.org/lang/fr/).
 
+## [Module Boutique en ligne 1.3.0 · POS Marwa 3.17.7] — 2026-12-15
+
+- **Couleur de la boutique** : la couleur choisie dans les Réglages s'applique enfin (la feuille de style imposait le
+  bleu par défaut sur la page). Elle colore aussi les liens, cases cochées et champs actifs.
+- **Trouvable sur Google** : chaque article a sa page (`/boutique/article/N`) avec titre, photo, prix, disponibilité
+  et données structurées « Produit » ; page d'accueil décrite comme « Magasin » (nom, adresse, téléphone, logo) ;
+  plan du site `/boutique/sitemap.xml` ; `robots.txt` qui n'ouvre que la boutique (jamais la caisse, la gestion,
+  les paniers, comptes ou reçus des clients) ; code de vérification Google Search Console ; réglage pour couper
+  le référencement.
+- **Recherche par photo** : le client photographie un article (ou choisit une photo) et voit les articles qui lui
+  ressemblent le plus. POS Marwa apprend à partir des photos des fiches articles (3 vues par photo) dans le
+  navigateur du gérant (Réglages de la boutique, apprentissage automatique des photos nouvelles ou changées), et
+  utilise aussi les photos apprises à la caisse par le module Reconnaissance. Même moteur (MobileNet v2) ; la photo
+  du client est analysée sur son appareil et n'est jamais envoyée.
+- **Historique du client** : les commandes passées sur un appareil sans être connecté sont ajoutées à l'historique
+  quand le client se connecte ou crée son compte avec le même numéro (preuve : le lien secret de la commande, gardé
+  par le navigateur). Liste des commandes de l'appareil pour un visiteur sans compte.
+- **Description de l'article** dans les Réglages : vrai champ (3 lignes, 2 000 caractères), enregistré sans recharger
+  la page ; affichée sur la fiche, sur la page de l'article et dans Google. Lien « Voir en ligne ».
+
 ## [Module Boutique en ligne 1.2.0 · POS Marwa 3.17.6] — 2026-12-12
 
 - **Commandes en ligne en temps réel**, y compris sur hébergement mutualisé (o2switch) : la page « Commandes en ligne »
