@@ -186,14 +186,146 @@ window.T = {
  },
  "2002": {
   "texts": [
-   "Masquer automatiquement et afficher la barre des tâches sur votre ordinateur Windows.",
+   "Masquez automatiquement et affichez la barre des tâches sur votre ordinateur Windows.",
    "Faites un clic droit sur un espace vide de la barre des tâches.",
-   "Sélectionnez « Paramètres de la barre des tâches » ou « Paramètres ».",
-   "Sous « Comportement de la barre des tâches », trouvez l'option « Masquer automatiquement la barre des tâches en mode bureau » et activez-la.",
+   "Sélectionnez Paramètres de la barre des tâches, ou Paramètres.",
+   "Sous Comportement de la barre des tâches, trouvez l'option Masquer automatiquement la barre des tâches en mode bureau et activez-la.",
    "Vous pouvez aussi activer cette option pour le mode tablette si vous utilisez un appareil tactile.",
-   "Configurer la zone de notification sur votre ordinateur Windows.",
-   "Cliquez sur le bouton « Démarrer », puis sur l'icône « Paramètres »."
-  ]
+   "Configurez la zone de notification sur votre ordinateur Windows.",
+   "Cliquez sur le bouton Démarrer, puis sur l'icône Paramètres.",
+   "Dans le menu des paramètres, choisissez Système.",
+   "Dans le menu de gauche, cliquez sur Notifications et Actions.",
+   "Vous pouvez activer ou désactiver les notifications pour chaque application, ou ajuster les paramètres comme la durée d'affichage des notifications.",
+   "Cliquez sur Sélectionner les icônes à afficher dans la barre des tâches pour choisir quelles icônes apparaissent dans la zone de notification.",
+   "Lancez un programme sur un ordinateur Windows.",
+   "Cliquez sur le menu Démarrer.",
+   "Tapez le nom du programme dans la barre de recherche.",
+   "Sélectionnez le programme dans les résultats qui apparaissent.",
+   "Cliquez sur le programme pour l'ouvrir.",
+   "Changez le thème de votre ordinateur Windows en mode sombre ou clair.",
+   "Ouvrez les paramètres.",
+   "Cliquez sur le bouton Démarrer, puis sur Paramètres.",
+   "Dans le menu des paramètres, sélectionnez Personnalisation.",
+   "Dans le menu de gauche, cliquez sur Couleur.",
+   "Sous Choisir votre couleur, sélectionnez Sombre ou Clair selon votre préférence.",
+   "Changez l'heure et la date de votre ordinateur Windows.",
+   "Cliquez sur le bouton Démarrer, puis sélectionnez Paramètres.",
+   "Dans la fenêtre des paramètres, allez dans Heures et Langues, puis sélectionnez Date et Heure.",
+   "Ajustez la date et l'heure selon vos préférences, puis cliquez sur OK pour confirmer.",
+   "Une fois les modifications effectuées, fermez la fenêtre des paramètres."
+  ],
+  "sentences": [
+   [
+    0.0,
+    4.62
+   ],
+   [
+    5.15,
+    8.18
+   ],
+   [
+    8.66,
+    12.18
+   ],
+   [
+    12.57,
+    19.18
+   ],
+   [
+    19.52,
+    24.43
+   ],
+   [
+    24.99,
+    28.69
+   ],
+   [
+    29.18,
+    32.42
+   ],
+   [
+    33.2,
+    36.41
+   ],
+   [
+    37.34,
+    41.0
+   ],
+   [
+    42.0,
+    49.62
+   ],
+   [
+    50.13,
+    56.42
+   ],
+   [
+    57.0,
+    59.76
+   ],
+   [
+    60.26,
+    61.89
+   ],
+   [
+    62.31,
+    64.95
+   ],
+   [
+    65.45,
+    68.42
+   ],
+   [
+    68.94,
+    70.86
+   ],
+   [
+    73.87,
+    77.46
+   ],
+   [
+    78.46,
+    81.57
+   ],
+   [
+    81.92,
+    84.94
+   ],
+   [
+    85.36,
+    88.82
+   ],
+   [
+    89.21,
+    92.25
+   ],
+   [
+    92.68,
+    95.54
+   ],
+   [
+    96.08,
+    99.03
+   ],
+   [
+    99.99,
+    103.44
+   ],
+   [
+    104.02,
+    108.78
+   ],
+   [
+    109.36,
+    113.85
+   ],
+   [
+    114.37,
+    120.61
+   ]
+  ],
+  "duration": 121.7,
+  "audio": "audio/2002.m4a"
  },
  "2025": {
   "texts": [
@@ -4710,5 +4842,371 @@ window.T = {
   ],
   "duration": 173.4,
   "audio": "audio/P004.m4a"
+ },
+ "W007": {
+  "texts": [
+   "Ajoutez des images et des formes dans Word.",
+   "Ouvrez votre document Word.",
+   "Allez dans l'onglet Insertion en haut de l'écran.",
+   "Cliquez sur Images dans le groupe Illustrations.",
+   "Sélectionnez Ce périphérique pour insérer une image à partir de votre ordinateur.",
+   "Vous pouvez aussi choisir Images en ligne pour insérer une image provenant d'Internet.",
+   "Après avoir sélectionné l'image, cliquez sur Insérer.",
+   "Ajoutez une forme dans Word.",
+   "Allez dans l'onglet Insertion.",
+   "Cliquez sur Formes dans le groupe Illustrations.",
+   "Choisissez la forme que vous souhaitez ajouter, rectangle, cercle, flèche, etc.",
+   "Cliquez dans le document et faites glisser pour dessiner la forme.",
+   "Modifiez l'habillage du texte autour d'une image ou d'une forme.",
+   "Sélectionnez l'image ou la forme que vous avez insérée.",
+   "Un onglet supplémentaire Outils images ou Outils de dessin s'affichera.",
+   "Cliquez sur Habillage du texte.",
+   "Vous avez plusieurs options.",
+   "Carré.",
+   "Le texte entoure l'image de manière carrée.",
+   "Rapproché.",
+   "Le texte s'adapte plus près de l'image.",
+   "Aucun habillage.",
+   "Le texte ne s'adapte pas autour de l'image.",
+   "En haut et en bas.",
+   "Le texte s'affiche seulement au-dessus et en dessous de l'image.",
+   "Aligné avec le texte.",
+   "L'image se déplace avec le texte comme s'il faisait partie du paragraphe.",
+   "Aligner l'image ou la forme.",
+   "Cliquez sur l'image ou la forme.",
+   "Allez dans l'onglet Format.",
+   "Utilisez les options Aligner à gauche, Centrer ou Aligner à droite pour positionner l'objet dans le document.",
+   "Supprimer une image ou une forme.",
+   "Sélectionnez l'image ou la forme.",
+   "Appuyez sur la touche Supprimer de votre clavier.",
+   "Autres options.",
+   "Rotation, Effets.",
+   "Sélectionnez l'image ou la forme.",
+   "Utilisez les options dans l'onglet Format pour appliquer des effets comme des ombres, des bordures, ou pour faire pivoter l'objet.",
+   "Pour pivoter, cliquez sur l'icône de rotation située au-dessus de l'image ou de la forme et faites-la tourner dans la direction désirée."
+  ],
+  "sentences": [
+   [
+    0.0,
+    2.5
+   ],
+   [
+    3.01,
+    4.66
+   ],
+   [
+    5.19,
+    7.78
+   ],
+   [
+    8.26,
+    10.73
+   ],
+   [
+    11.24,
+    15.67
+   ],
+   [
+    16.04,
+    20.37
+   ],
+   [
+    20.93,
+    24.24
+   ],
+   [
+    24.78,
+    26.42
+   ],
+   [
+    26.93,
+    28.55
+   ],
+   [
+    29.06,
+    31.46
+   ],
+   [
+    31.97,
+    37.6
+   ],
+   [
+    38.0,
+    41.23
+   ],
+   [
+    41.75,
+    44.93
+   ],
+   [
+    45.43,
+    48.36
+   ],
+   [
+    48.9,
+    52.53
+   ],
+   [
+    53.03,
+    54.81
+   ],
+   [
+    55.36,
+    56.77
+   ],
+   [
+    57.29,
+    57.68
+   ],
+   [
+    58.03,
+    60.21
+   ],
+   [
+    60.73,
+    61.43
+   ],
+   [
+    61.77,
+    63.93
+   ],
+   [
+    64.44,
+    65.44
+   ],
+   [
+    65.79,
+    68.11
+   ],
+   [
+    68.64,
+    69.57
+   ],
+   [
+    69.93,
+    73.01
+   ],
+   [
+    73.51,
+    74.84
+   ],
+   [
+    75.18,
+    78.8
+   ],
+   [
+    79.41,
+    81.04
+   ],
+   [
+    81.53,
+    83.31
+   ],
+   [
+    83.85,
+    85.19
+   ],
+   [
+    85.7,
+    88.49
+   ],
+   [
+    88.94,
+    91.61
+   ],
+   [
+    92.11,
+    93.99
+   ],
+   [
+    94.48,
+    96.37
+   ],
+   [
+    96.9,
+    98.05
+   ],
+   [
+    98.05,
+    99.5
+   ],
+   [
+    100.04,
+    102.59
+   ],
+   [
+    103.08,
+    110.2
+   ],
+   [
+    110.6,
+    118.98
+   ]
+  ],
+  "duration": 120.9,
+  "audio": "audio/W007.m4a"
+ },
+ "W008": {
+  "texts": [
+   "Insérez des en-têtes et pieds de page dans Word.",
+   "Allez dans l'onglet Insertion.",
+   "Cliquez sur en-têtes ou pieds de page, puis choisissez un style dans la liste déroulante.",
+   "Modifiez le texte de l'en-tête ou du pied de page selon vos besoins.",
+   "Ouvrir avec le double-clic.",
+   "Double-cliquez directement dans la zone d'en-têtes, en haut de la page, ou de pieds de page, en bas de la page.",
+   "Une zone d'édition s'ouvre et l'onglet Conception, sous Outils d'en-têtes et de pieds de page, apparaît dans le ruban.",
+   "Modifiez un en-tête ou un pied de page.",
+   "Une fois l'en-tête ou le pied ouvert, cliquez dans la zone pour modifier le texte existant ou ajouter de nouveaux éléments.",
+   "Utilisez l'onglet Conception pour insérer des numéros de page, des dates, des images ou ajuster les marges.",
+   "Pour quitter l'édition, double-cliquez en dehors de la zone de l'en-tête ou du pied de page, dans le corps du document.",
+   "Supprimez un en-tête ou un pied de page.",
+   "Double-cliquez sur l'en-tête ou le pied de page pour l'activer.",
+   "Effacez le contenu en utilisant la touche Supprimer ou Retour arrière.",
+   "Si vous souhaitez supprimer complètement l'en-tête ou le pied avec leur zone, allez dans Insertion, en-tête ou pied de page, supprimer l'en-tête ou supprimer le pied de page.",
+   "Insérez une zone de texte.",
+   "Allez dans l'onglet Insertion.",
+   "Cliquez sur Zone de texte et sélectionnez un modèle ou dessinez votre propre zone.",
+   "Tapez ou collez le texte à l'intérieur de la zone.",
+   "Vous pouvez la déplacer ou la redimensionner comme vous le souhaitez.",
+   "Insérez une lettrine.",
+   "Sélectionnez la première lettre du paragraphe que vous voulez transformer en lettrine.",
+   "Allez dans l'onglet Insertion.",
+   "Cliquez sur Lettrine dans le groupe Texte et choisissez le style, dans le texte ou en marge.",
+   "Astuce, vous pouvez ajuster la taille et la position de la lettrine via Options de lettrine.",
+   "Insérez des équations.",
+   "Allez dans l'onglet Insertion.",
+   "Cliquez sur Équation dans le groupe Symboles.",
+   "Une zone s'ouvre pour écrire ou insérer une équation.",
+   "Sélectionnez une équation prédéfinie ou utilisez l'éditeur d'équations pour créer la vôtre.",
+   "Astuce, utilisez le symbole ^ pour les puissances ou FRAC pour les fractions dans l'éditeur."
+  ],
+  "sentences": [
+   [
+    0.0,
+    2.66
+   ],
+   [
+    3.01,
+    5.43
+   ],
+   [
+    6.07,
+    10.88
+   ],
+   [
+    11.4,
+    14.9
+   ],
+   [
+    15.4,
+    16.89
+   ],
+   [
+    17.62,
+    25.01
+   ],
+   [
+    25.01,
+    32.63
+   ],
+   [
+    33.11,
+    34.72
+   ],
+   [
+    35.21,
+    39.17
+   ],
+   [
+    39.68,
+    45.5
+   ],
+   [
+    45.94,
+    51.55
+   ],
+   [
+    52.47,
+    54.61
+   ],
+   [
+    55.09,
+    58.09
+   ],
+   [
+    58.63,
+    62.37
+   ],
+   [
+    62.94,
+    71.85
+   ],
+   [
+    72.59,
+    74.21
+   ],
+   [
+    74.77,
+    76.5
+   ],
+   [
+    77.65,
+    82.55
+   ],
+   [
+    82.55,
+    85.52
+   ],
+   [
+    86.04,
+    89.29
+   ],
+   [
+    89.82,
+    91.14
+   ],
+   [
+    91.61,
+    95.79
+   ],
+   [
+    96.32,
+    98.05
+   ],
+   [
+    99.22,
+    104.49
+   ],
+   [
+    105.14,
+    110.27
+   ],
+   [
+    111.19,
+    112.54
+   ],
+   [
+    113.07,
+    115.34
+   ],
+   [
+    115.96,
+    118.58
+   ],
+   [
+    119.68,
+    122.55
+   ],
+   [
+    123.05,
+    127.76
+   ],
+   [
+    128.2,
+    133.7
+   ]
+  ],
+  "duration": 134.3,
+  "audio": "audio/W008.m4a"
  }
 };

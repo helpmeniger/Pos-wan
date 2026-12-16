@@ -23,7 +23,8 @@ LESSONS = {"2019": "vid1", "2018": "vid2", "2001": "vid3", "2002": "vid4", "2025
            "1003": "puce", "1007": "pagegarde", "1018": "protectionetmotsexcel", "P001": "pointpresentation", "P002": "pointdiapositiv", "P003": "pointfinal",
            "1004": "bordure", "1008": "code2018", "1016": "croiseexcel", "2004": "emailvid", "2005": "caracterevid", "2015": "combinaisonvid",
            "1009": "filigranevid", "1012": "impression", "1014": "copieexcel",
-           "1015": "formuleexcel", "1017": "graphiqueexcel", "P004": "interfacepoint"}
+           "1015": "formuleexcel", "1017": "graphiqueexcel", "P004": "interfacepoint",
+           "W007": "formeimage", "W008": "entete"}
 
 
 def align_dp(sentences, segs):

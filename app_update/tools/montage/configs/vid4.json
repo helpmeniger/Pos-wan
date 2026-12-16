@@ -1,16 +1,33 @@
 {
- "source": "vid4.mp4",
+ "source": "vid4.mp3",
  "title": "La barre des tâches",
  "sentences": [
-  "Masquer automatiquement et afficher la barre des tâches sur votre ordinateur Windows.",
+  "Masquez automatiquement et affichez la barre des tâches sur votre ordinateur Windows.",
   "Faites un clic droit sur un espace vide de la barre des tâches.",
-  "Sélectionnez « Paramètres de la barre des tâches » ou « Paramètres ».",
-  "Sous « Comportement de la barre des tâches », trouvez l'option « Masquer automatiquement la barre des tâches en mode bureau » et activez-la.",
+  "Sélectionnez Paramètres de la barre des tâches, ou Paramètres.",
+  "Sous Comportement de la barre des tâches, trouvez l'option Masquer automatiquement la barre des tâches en mode bureau et activez-la.",
   "Vous pouvez aussi activer cette option pour le mode tablette si vous utilisez un appareil tactile.",
-  "Configurer la zone de notification sur votre ordinateur Windows.",
-  "Cliquez sur le bouton « Démarrer », puis sur l'icône « Paramètres »."
- ],
- "steps": [],
- "events": [],
- "retenir": []
+  "Configurez la zone de notification sur votre ordinateur Windows.",
+  "Cliquez sur le bouton Démarrer, puis sur l'icône Paramètres.",
+  "Dans le menu des paramètres, choisissez Système.",
+  "Dans le menu de gauche, cliquez sur Notifications et Actions.",
+  "Vous pouvez activer ou désactiver les notifications pour chaque application, ou ajuster les paramètres comme la durée d'affichage des notifications.",
+  "Cliquez sur Sélectionner les icônes à afficher dans la barre des tâches pour choisir quelles icônes apparaissent dans la zone de notification.",
+  "Lancez un programme sur un ordinateur Windows.",
+  "Cliquez sur le menu Démarrer.",
+  "Tapez le nom du programme dans la barre de recherche.",
+  "Sélectionnez le programme dans les résultats qui apparaissent.",
+  "Cliquez sur le programme pour l'ouvrir.",
+  "Changez le thème de votre ordinateur Windows en mode sombre ou clair.",
+  "Ouvrez les paramètres.",
+  "Cliquez sur le bouton Démarrer, puis sur Paramètres.",
+  "Dans le menu des paramètres, sélectionnez Personnalisation.",
+  "Dans le menu de gauche, cliquez sur Couleur.",
+  "Sous Choisir votre couleur, sélectionnez Sombre ou Clair selon votre préférence.",
+  "Changez l'heure et la date de votre ordinateur Windows.",
+  "Cliquez sur le bouton Démarrer, puis sélectionnez Paramètres.",
+  "Dans la fenêtre des paramètres, allez dans Heures et Langues, puis sélectionnez Date et Heure.",
+  "Ajustez la date et l'heure selon vos préférences, puis cliquez sur OK pour confirmer.",
+  "Une fois les modifications effectuées, fermez la fenêtre des paramètres."
+ ]
 }

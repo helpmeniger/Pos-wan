@@ -38,21 +38,24 @@ public class AnimLessonActivity extends AppCompatActivity {
         }
     }
 
-    /** Leçons sans code-barres (PowerPoint) reliées à une leçon animée. */
+    /** Leçons reliées à une leçon animée qui leur est propre (PowerPoint sans code-barres ; word-07 et word-08 partagent le code 1008). */
     private static final java.util.Map<String, String> BY_LESSON = new java.util.HashMap<>();
     static {
         BY_LESSON.put("powerpoint-x001", "P004");
         BY_LESSON.put("powerpoint-x002", "P002");
         BY_LESSON.put("powerpoint-x003", "P001");
         BY_LESSON.put("powerpoint-x006", "P003");
+        BY_LESSON.put("word-07", "W007");
+        BY_LESSON.put("word-08", "W008");
     }
 
-    /** Code de la leçon animée d'une leçon : ses codes-barres d'abord, puis la table ci-dessus ; null sinon. */
+    /** Code de la leçon animée d'une leçon : la table ci-dessus d'abord, puis ses codes-barres ; null sinon. */
     public static String codeFor(Context c, com.hightechniger.help_me.ui.Course.Lesson lesson) {
         if (lesson == null) return null;
-        for (String code : lesson.codes) if (exists(c, code)) return code;
         String m = BY_LESSON.get(lesson.id);
-        return m != null && exists(c, m) ? m : null;
+        if (m != null && exists(c, m)) return m;
+        for (String code : lesson.codes) if (exists(c, code)) return code;
+        return null;
     }
 
     public static void open(Context c, String code) {
