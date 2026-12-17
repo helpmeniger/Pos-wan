@@ -16,7 +16,7 @@
       const cur = D.cursor;
 
       // ---------------- icône réseau de la barre des tâches
-      const ti = D.taskbar.querySelector(".tray i");
+      const ti = D.taskbar.querySelectorAll(".tray i")[1];
       Object.assign(ti.style, { width: "30px", height: "26px", background: "none", opacity: 1, marginTop: "-3px" });
       const tConn = S(10, 0.85);
       E.track(t => { const h = t >= tConn ? WIFI("#1b2330", 30) : GLOBE("#1b2330", 26); if (ti._h !== h) { ti.innerHTML = h; ti._h = h; } });

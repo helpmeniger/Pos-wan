@@ -52,7 +52,7 @@
       const ex = E.makeWindow(D.layer, "Téléchargements", { files: ["lecteur-media-setup.exe", "CV.pdf", "Photo.jpg"] });
       Object.assign(ex.style, { left: "180px", top: "70px", width: "1100px", height: "640px" });
       const exe = ex.files.children[0];
-      exe.querySelector("b").style.background = "linear-gradient(135deg,#ff8a00,#e65100)";
+      // icône d’installateur : voir fileIcon (extension .exe)
       E.show(ex, S(6, 0.3), S(7, 0.6), 0.25);
       E.cls(exe, "sel", S(7, 0.1), S(7, 0.6));
       // assistant d'installation

@@ -94,7 +94,7 @@
         ${[["Réseau", 1], ["Volume", 1], ["Batterie", 1], ["OneDrive", 0], ["Bluetooth", 0]].map(([n, on], i) => `<div class="opt ic${i}" style="padding-left:22px">${n}<span class="toggle${on ? " on" : ""}"></span></div>`).join("")}</div>`, tIco, S(11, 0.15));
       const tOne = S(10, 0.85);
       E.cls(pI.querySelector(".ic3 .toggle"), "on", tOne, 999); E.cls(pI.querySelector(".ic3"), "hl", S(10, 0.7), S(10, 1));
-      const tray = tb.querySelector(".tray"); const one = $("i", "", tray); one.style.background = "#1c79d8"; E.show(one, tOne + 0.2, 999, 0.3);
+      const tray = tb.querySelector(".tray"); const one = $("i", "", tray); one.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M6.5 18a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.4 1.6A3.8 3.8 0 0 1 17.5 18z" fill="#0f6cbd"/></svg>'; tray.insertBefore(one, tray.children[1]); E.show(one, tOne + 0.2, 999, 0.3);
 
       // ================= 3. lancer un programme (phrases 11 à 15)
       const sm2 = mkStart(S(12, 0.45), S(15, 0.55));

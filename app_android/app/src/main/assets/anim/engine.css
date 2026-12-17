@@ -84,11 +84,12 @@ html, body { width: 100%; height: 100%; background: #0b0f17; overflow: hidden; f
 .taskbar .apps span.hl { box-shadow: 0 0 0 3px #d9822b; }
 .taskbar .clock { position: absolute; right: 18px; top: 10px; text-align: right; font-size: 15px; color: #1b2330; line-height: 21px; }
 .taskbar .tray { position: absolute; right: 120px; top: 18px; display: flex; gap: 14px; }
-.taskbar .tray i { width: 22px; height: 22px; border-radius: 5px; background: #8a94a6; opacity: .8; }
-.startbtn { background: #fff !important; position: relative; }
-.startbtn:before { content: ""; position: absolute; inset: 10px; background:
-  linear-gradient(#1c79d8,#1c79d8) 0 0/11px 11px no-repeat, linear-gradient(#1c79d8,#1c79d8) 13px 0/11px 11px no-repeat,
-  linear-gradient(#1c79d8,#1c79d8) 0 13px/11px 11px no-repeat, linear-gradient(#1c79d8,#1c79d8) 13px 13px/11px 11px no-repeat; }
+.taskbar .tray i { width: 22px; height: 22px; display: block; }
+.taskbar .apps span.tbi { padding: 6px; box-sizing: border-box; border-radius: 6px; }
+.taskbar .apps span.tbi svg { width: 100%; height: 100%; display: block; }
+.startbtn { position: relative; }
+.ico b.svgi { background: none; border-radius: 0; }
+.ico b.svgi svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 1px 2px rgba(0,0,0,.35)); }
 .panel { position: absolute; background: rgba(246,248,252,.97); border-radius: 12px; box-shadow: 0 20px 50px rgba(0,0,0,.3), 0 0 0 1px rgba(0,0,0,.06); }
 .menu { position: absolute; min-width: 330px; padding: 8px; background: rgba(250,251,253,.98); border-radius: 10px; box-shadow: 0 16px 40px rgba(0,0,0,.28), 0 0 0 1px rgba(0,0,0,.06); }
 .menu div { height: 44px; line-height: 44px; padding: 0 16px; font-size: 18px; color: #1b2330; border-radius: 6px; white-space: nowrap; }
@@ -105,6 +106,10 @@ html, body { width: 100%; height: 100%; background: #0b0f17; overflow: hidden; f
 .files { position: absolute; left: 230px; top: 16px; right: 16px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
 .files div { height: 118px; text-align: center; font-size: 14px; color: #333; }
 .files div b { display: block; width: 86px; height: 66px; margin: 6px auto 8px; border-radius: 6px 10px 8px 8px; background: linear-gradient(180deg,#ffd76a,#f4b83a); }
+.files div b.fi { background: none; border-radius: 0; width: 72px; height: 72px; margin: 2px auto 6px; }
+.files div b.fi svg { width: 100%; height: 100%; display: block; }
+.side .sdi { display: flex; align-items: center; gap: 10px; }
+.side .sdi svg { width: 20px; height: 20px; flex: none; }
 .toggle { width: 64px; height: 34px; border-radius: 17px; border: 2px solid #59606c; position: relative; background: #fff; transition: background .3s; }
 .toggle:after { content: ""; position: absolute; left: 6px; top: 6px; width: 18px; height: 18px; border-radius: 50%; background: #59606c; transition: left .3s, background .3s; }
 .toggle.on { background: #1c79d8; border-color: #1c79d8; }

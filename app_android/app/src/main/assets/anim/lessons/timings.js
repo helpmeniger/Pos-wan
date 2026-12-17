@@ -329,18 +329,171 @@ window.T = {
  },
  "2025": {
   "texts": [
-   "Créer un dossier sur le bureau de votre ordinateur Windows.",
+   "Créez un dossier sur le bureau de votre ordinateur Windows.",
    "Accédez au bureau.",
    "Clic droit sur une zone vide.",
    "Nouvelle option.",
    "Dans ce menu, survolez l'option Nouveau avec votre curseur.",
    "Un sous-menu apparaîtra.",
-   "Créer un dossier.",
+   "Créez un dossier.",
    "Dans le sous-menu, cliquez sur Dossier.",
    "Un nouveau dossier apparaîtra sur le bureau avec le nom Nouveau dossier en surbrillance, prêt à être renommé.",
-   "Renommer le dossier.",
-   "Tapez le nom que vous souhaitez donner au dossier, puis appuyez sur la touche Entrée pour valider."
-  ]
+   "Renommez le dossier.",
+   "Tapez le nom que vous souhaitez donner au dossier, puis appuyez sur la touche Entrée pour valider.",
+   "Copiez et collez un fichier sur un ordinateur Windows.",
+   "Cliquez avec le bouton droit de la souris sur le fichier que vous souhaitez copier, puis sélectionnez Copier dans le menu contextuel.",
+   "Allez à l'emplacement où vous souhaitez coller le fichier.",
+   "Cliquez avec le bouton droit, puis choisissez Coller dans le menu.",
+   "Sélectionnez un ou plusieurs fichiers sur votre ordinateur Windows.",
+   "Cliquez une fois sur le fichier avec le bouton gauche de la souris.",
+   "Sélectionnez plusieurs fichiers consécutifs.",
+   "Cliquez sur le premier fichier, puis maintenez la touche Majuscule, Shift, enfoncée et cliquez sur le dernier fichier.",
+   "Sélectionnez plusieurs fichiers non consécutifs.",
+   "Maintenez la touche Contrôle enfoncée et cliquez sur chaque fichier que vous souhaitez sélectionner.",
+   "Supprimez un dossier ou fichier sur votre ordinateur Windows.",
+   "Naviguez jusqu'à l'emplacement du fichier ou dossier que vous souhaitez supprimer.",
+   "Cliquez sur le fichier ou dossier pour le sélectionner.",
+   "Faites un clic droit sur le fichier ou dossier sélectionné et choisissez Supprimer dans le menu contextuel.",
+   "Confirmez.",
+   "Le fichier ou dossier est déplacé vers la corbeille.",
+   "Pour le supprimer définitivement, videz la corbeille en faisant un clic droit sur l'icône de la corbeille et en choisissant Vider la corbeille.",
+   "Arrêtez votre ordinateur Windows.",
+   "Cliquez sur le bouton Démarrer.",
+   "Sélectionnez l'icône d'alimentation.",
+   "Cliquez sur Arrêter dans le menu qui apparaît."
+  ],
+  "sentences": [
+   [
+    0.0,
+    3.34
+   ],
+   [
+    3.86,
+    4.91
+   ],
+   [
+    5.43,
+    7.01
+   ],
+   [
+    7.54,
+    8.69
+   ],
+   [
+    8.69,
+    12.08
+   ],
+   [
+    12.67,
+    13.96
+   ],
+   [
+    14.47,
+    16.47
+   ],
+   [
+    16.78,
+    17.82
+   ],
+   [
+    18.75,
+    24.48
+   ],
+   [
+    25.01,
+    26.02
+   ],
+   [
+    26.43,
+    30.85
+   ],
+   [
+    32.78,
+    35.9
+   ],
+   [
+    36.4,
+    45.84
+   ],
+   [
+    46.21,
+    49.59
+   ],
+   [
+    51.75,
+    55.31
+   ],
+   [
+    56.31,
+    59.51
+   ],
+   [
+    60.02,
+    62.06
+   ],
+   [
+    62.52,
+    63.88
+   ],
+   [
+    64.23,
+    68.45
+   ],
+   [
+    68.94,
+    71.34
+   ],
+   [
+    71.34,
+    77.81
+   ],
+   [
+    79.13,
+    82.51
+   ],
+   [
+    83.54,
+    87.55
+   ],
+   [
+    87.85,
+    90.9
+   ],
+   [
+    91.23,
+    96.58
+   ],
+   [
+    97.06,
+    97.67
+   ],
+   [
+    98.0,
+    100.69
+   ],
+   [
+    101.19,
+    107.89
+   ],
+   [
+    109.81,
+    111.84
+   ],
+   [
+    112.86,
+    114.56
+   ],
+   [
+    115.0,
+    117.13
+   ],
+   [
+    117.67,
+    120.27
+   ]
+  ],
+  "duration": 122.6,
+  "audio": "audio/2025.m4a"
  },
  "2016": {
   "texts": [

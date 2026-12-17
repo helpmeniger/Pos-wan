@@ -67,6 +67,71 @@
     <path d="M520 410 C 600 250, 980 230, 1020 420 C 1050 560, 820 560, 680 470 Z" fill="url(#b2)" opacity=".8"/>
     <path d="M520 410 C 470 250, 300 120, 230 260 C 170 380, 380 430, 520 430 Z" fill="url(#b2)" opacity=".7"/></svg>`;
 
+
+  // ------------------------------------------------------------------ icônes d'applications (dessinées, proches de Windows 11 et d'Office)
+  const OFFICE = (c1, c2, c3, L) => `<svg viewBox="0 0 48 48"><rect x="14" y="6" width="30" height="36" rx="3" fill="${c3}"/><rect x="14" y="6" width="30" height="12" rx="3" fill="${c2}"/><rect x="14" y="16" width="30" height="13" fill="${c2}" opacity=".55"/><rect x="4" y="13" width="22" height="22" rx="3" fill="${c1}"/><text x="15" y="29.5" font-family="Segoe UI,Arial,sans-serif" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">${L}</text></svg>`;
+  const FOLDER_I = (extra) => `<svg viewBox="0 0 48 48"><path d="M3 11a3 3 0 0 1 3-3h12l4 4h20a3 3 0 0 1 3 3v22a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3z" fill="#e8a91a"/><path d="M3 17h42v20a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3z" fill="#ffc83d"/>${extra || ""}</svg>`;
+  const BIN = full => `<svg viewBox="0 0 48 48"><path d="M10 12h28l-3 30a3 3 0 0 1-3 2.6H16a3 3 0 0 1-3-2.6z" fill="#d8e6f5" stroke="#7fa1c8" stroke-width="1.5"/>${full ? '<rect x="13" y="1" width="13" height="16" rx="1" fill="#fff" stroke="#5a7da6" stroke-width="1.2" transform="rotate(-14 19 9)"/><path d="M15 6h8M15 9h8M15 12h6" stroke="#3a7bd5" stroke-width="1.2" transform="rotate(-14 19 9)"/><rect x="24" y="3" width="12" height="13" rx="1" fill="#ffe38a" stroke="#c9a640" stroke-width="1.2" transform="rotate(12 30 9)"/><path d="M12 12c3-3 8-2 12 0s9 1 13-1v3H12z" fill="#e9eef5" stroke="#5a7da6" stroke-width="1"/>' : ""}<path d="M8 11h32" stroke="#7fa1c8" stroke-width="2.4" stroke-linecap="round"/><path d="M19 18v20M24 18v20M29 18v20" stroke="#9fbbd9" stroke-width="1.6"/></svg>`;
+  const APPICON = {
+    "Ce PC": `<svg viewBox="0 0 48 48"><rect x="4" y="7" width="40" height="27" rx="2.5" fill="#2b3a4f"/><rect x="6.5" y="9.5" width="35" height="22" fill="#3d8fe0"/><path d="M6.5 25 C16 17 26 29 41.5 19 V31.5 H6.5z" fill="#2369c7"/><rect x="20" y="34" width="8" height="5" fill="#8fa2b8"/><rect x="13" y="39" width="22" height="3" rx="1.5" fill="#a9b8c9"/></svg>`,
+    "Corbeille": BIN(false), "Corbeille pleine": BIN(true),
+    "Documents": FOLDER_I('<rect x="17" y="21" width="14" height="15" rx="1.5" fill="#fff"/><path d="M20 26h8M20 29h8M20 32h5" stroke="#3a7bd5" stroke-width="1.6"/>'),
+    "Explorateur": FOLDER_I('<rect x="3" y="31" width="42" height="3" fill="#1c79d8"/>'),
+    "Explorateur de fichiers": FOLDER_I('<rect x="3" y="31" width="42" height="3" fill="#1c79d8"/>'),
+    "Téléchargements": FOLDER_I('<path d="M24 21v11M19 27l5 5 5-5" stroke="#1c64c8" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'),
+    "Images": FOLDER_I('<rect x="15" y="21" width="18" height="13" rx="1.5" fill="#fff"/><path d="M16 33l5-6 4 4 3-3 4 5z" fill="#3aa0f5"/>'),
+    "Musique": FOLDER_I('<path d="M21 33a2.5 2.5 0 1 1-1-2V22l9-2v10a2.5 2.5 0 1 1-1-2v-6l-7 1.6z" fill="#d6336c"/>'),
+    "Vidéos": FOLDER_I('<path d="M20 22l10 6-10 6z" fill="#7a5cd6"/>'),
+    "Word": OFFICE("#185abd", "#41a5ee", "#2b7cd3", "W"),
+    "Excel": OFFICE("#107c41", "#33c481", "#21a366", "X"),
+    "PowerPoint": OFFICE("#c43e1c", "#ff8f6b", "#ed6c47", "P"),
+    "Google Chrome": `<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#db4437"/><path d="M24 24 L41.3 34 A20 20 0 0 1 14 41.3z" fill="#0f9d58"/><path d="M24 24 L14 41.3 A20 20 0 0 1 6.7 14z" fill="#0f9d58" opacity="0"/><path d="M24 24 L6.7 14 A20 20 0 0 0 14 41.3 L24 24z" fill="#0f9d58"/><path d="M24 24 L41.3 34 A20 20 0 0 0 41.3 14 L24 14z" fill="#f4b400"/><circle cx="24" cy="24" r="9" fill="#fff"/><circle cx="24" cy="24" r="7" fill="#4285f4"/></svg>`,
+    "Microsoft Edge": `<svg viewBox="0 0 48 48"><defs><linearGradient id="edg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#35c1f1"/><stop offset=".6" stop-color="#1b9de2"/><stop offset="1" stop-color="#0c59a4"/></linearGradient><linearGradient id="edg2" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#2fd08a"/><stop offset="1" stop-color="#55e6a3"/></linearGradient></defs><circle cx="24" cy="24" r="20" fill="url(#edg1)"/><path d="M8 30c2 8 10 14 19 13 6-.6 10-4 12-8-6 4-15 3-19-3-2.5-3.6-1.6-8 2-10-7 0-12 3-14 8z" fill="url(#edg2)"/><path d="M27 30c-6 0-9-3-9-6 0-4 4-7 10-7 7 0 12 4 12 9 0 2-1 4-3 4z" fill="#fff" opacity=".9"/></svg>`,
+    "Edge": null,
+    "Photos": `<svg viewBox="0 0 48 48"><rect x="4" y="8" width="40" height="32" rx="5" fill="#1c79d8"/><rect x="8" y="12" width="32" height="24" rx="2" fill="#bfe1ff"/><circle cx="31" cy="19" r="3.4" fill="#ffd54a"/><path d="M8 36l10-12 7 8 5-5 10 9z" fill="#2e7d32"/></svg>`,
+    "Zoom": `<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#2d8cff"/><rect x="11" y="17" width="18" height="14" rx="3" fill="#fff"/><path d="M30 22l7-4v12l-7-4z" fill="#fff"/></svg>`,
+    "Manuel HELP-ME": `<svg viewBox="0 0 48 48"><path d="M8 7h26a4 4 0 0 1 4 4v30H12a4 4 0 0 1-4-4z" fill="#326fbf"/><path d="M8 37a4 4 0 0 1 4-4h26v8H12a4 4 0 0 1-4-4z" fill="#e8eef7"/><rect x="14" y="13" width="18" height="3" rx="1.5" fill="#fff"/><rect x="14" y="19" width="13" height="2.4" rx="1.2" fill="#bcd2f0"/></svg>`,
+    "Paramètres": `<svg viewBox="0 0 48 48"><g transform="translate(24 24)"><circle r="14" fill="#6b7a8f"/><g fill="#6b7a8f">${[0,45,90,135,180,225,270,315].map(a => `<rect x="-3.5" y="-19" width="7" height="8" rx="1.5" transform="rotate(${a})"/>`).join("")}</g><circle r="6.5" fill="#e9eef5"/></g></svg>`,
+    "Calculatrice": `<svg viewBox="0 0 48 48"><rect x="9" y="4" width="30" height="40" rx="4" fill="#3b4453"/><rect x="13" y="8" width="22" height="9" rx="1.5" fill="#cfe3d4"/>${[0,1,2].map(r => [0,1,2].map(c => `<rect x="${13 + c * 8}" y="${21 + r * 7.5}" width="6" height="5.5" rx="1" fill="${c === 2 && r === 2 ? "#1c79d8" : "#8f9bad"}"/>`).join("")).join("")}</svg>`,
+    "Bloc-notes": `<svg viewBox="0 0 48 48"><rect x="9" y="7" width="30" height="36" rx="3" fill="#fff" stroke="#9fb0c5" stroke-width="1.5"/><rect x="9" y="7" width="30" height="7" rx="3" fill="#2b7cd3"/><path d="M14 20h20M14 25h20M14 30h20M14 35h13" stroke="#9fb0c5" stroke-width="1.6"/></svg>`,
+    "Horloge": `<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="#1f2a3a"/><circle cx="24" cy="24" r="15.5" fill="#fff"/><path d="M24 13v11l7 4" stroke="#1f2a3a" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>`,
+    "Courrier": `<svg viewBox="0 0 48 48"><rect x="5" y="11" width="38" height="26" rx="3" fill="#1c79d8"/><path d="M6 13l18 13 18-13" stroke="#fff" stroke-width="2.4" fill="none"/></svg>`,
+    "Calendrier": `<svg viewBox="0 0 48 48"><rect x="6" y="8" width="36" height="34" rx="4" fill="#fff" stroke="#b5c2d3" stroke-width="1.5"/><rect x="6" y="8" width="36" height="10" rx="4" fill="#1c79d8"/>${[0,1,2,3].map(r => [0,1,2,3,4].map(c => `<rect x="${10 + c * 6.2}" y="${21 + r * 5}" width="4" height="3" fill="${r === 1 && c === 2 ? "#1c79d8" : "#c8d3e1"}"/>`).join("")).join("")}</svg>`,
+    "Microsoft Store": `<svg viewBox="0 0 48 48"><path d="M8 16h32l-2 25H10z" fill="#1c79d8"/><path d="M17 16v-3a7 7 0 0 1 14 0v3" stroke="#1c79d8" stroke-width="2.4" fill="none"/><rect x="18" y="22" width="5" height="5" fill="#f25022"/><rect x="25" y="22" width="5" height="5" fill="#7fba00"/><rect x="18" y="29" width="5" height="5" fill="#00a4ef"/><rect x="25" y="29" width="5" height="5" fill="#ffb900"/></svg>`,
+    "Rechercher": `<svg viewBox="0 0 48 48"><circle cx="21" cy="21" r="10" stroke="#1b2330" stroke-width="3.2" fill="none"/><path d="M29 29l9 9" stroke="#1b2330" stroke-width="3.6" stroke-linecap="round"/></svg>`,
+    "Démarrer": `<svg viewBox="0 0 48 48"><defs><linearGradient id="wst" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2ea3f2"/><stop offset="1" stop-color="#0b63c6"/></linearGradient></defs><rect x="7" y="7" width="16" height="16" rx="1" fill="url(#wst)"/><rect x="25" y="7" width="16" height="16" rx="1" fill="url(#wst)"/><rect x="7" y="25" width="16" height="16" rx="1" fill="url(#wst)"/><rect x="25" y="25" width="16" height="16" rx="1" fill="url(#wst)"/></svg>`,
+    "Lecteur Média": `<svg viewBox="0 0 48 48"><rect x="5" y="8" width="38" height="32" rx="6" fill="#f37021"/><path d="M19 17l13 7-13 7z" fill="#fff"/></svg>`,
+  };
+  APPICON["Accueil"] = `<svg viewBox="0 0 48 48"><path d="M6 22L24 7l18 15v19H30V29H18v12H6z" fill="#1c79d8"/></svg>`;
+  APPICON["Bureau"] = `<svg viewBox="0 0 48 48"><rect x="4" y="8" width="40" height="26" rx="3" fill="#1c79d8"/><rect x="16" y="36" width="16" height="4" rx="1" fill="#6b7a8f"/></svg>`;
+  APPICON["Clé USB"] = `<svg viewBox="0 0 48 48"><rect x="14" y="16" width="20" height="28" rx="3" fill="#5f6b7a"/><rect x="18" y="4" width="12" height="13" fill="#c9d1dc"/><rect x="20" y="8" width="3" height="3" fill="#5f6b7a"/><rect x="25" y="8" width="3" height="3" fill="#5f6b7a"/></svg>`;
+  APPICON["Installateur"] = `<svg viewBox="0 0 48 48"><rect x="6" y="12" width="36" height="28" rx="3" fill="#e6ebf2" stroke="#8a97a8" stroke-width="1.5"/><rect x="6" y="12" width="36" height="7" rx="3" fill="#8a97a8"/><path d="M24 22v12M18 29l6 6 6-6" stroke="#0f6cbd" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  APPICON["PDF"] = `<svg viewBox="0 0 48 48"><path d="M10 4h20l10 10v30H10z" fill="#fff" stroke="#9aa6b6" stroke-width="1.5"/><path d="M30 4v10h10" fill="#e6ebf2" stroke="#9aa6b6" stroke-width="1.5"/><rect x="6" y="24" width="26" height="12" rx="2" fill="#d93025"/><text x="19" y="33.5" font-family="Arial" font-size="9" font-weight="700" fill="#fff" text-anchor="middle">PDF</text></svg>`;
+  APPICON["Edge"] = APPICON["Microsoft Edge"]; APPICON["Chrome"] = APPICON["Google Chrome"];
+  /** Icône d'un fichier d'après son extension (dossier si aucune). */
+  const fileIcon = n => {
+    const e = (n.match(/\.([a-z0-9]+)$/i) || [])[1];
+    const k = !e ? "Explorateur-dossier" : ({ docx: "Word", doc: "Word", xlsx: "Excel", xls: "Excel", pptx: "PowerPoint", ppt: "PowerPoint", txt: "Bloc-notes", jpg: "Photos", jpeg: "Photos", png: "Photos",
+      mp3: "Musique", mp4: "Vidéos", exe: "Installateur", msi: "Installateur", pdf: "PDF", zip: "Documents" })[e.toLowerCase()] || "Bloc-notes";
+    return k === "Explorateur-dossier" ? FOLDER_I("") : APPICON[k];
+  };
+  /** Icône d'application en SVG (null si inconnue). */
+  const appIcon = name => APPICON[name] || null;
+  /** Remplace les carrés de couleur des menus Démarrer et des icônes du bureau par les vraies icônes (d'après leur libellé). */
+  function iconify(root) {
+    root.querySelectorAll(".ico, .startmenu .grid > div").forEach(el => {
+      const b = el.querySelector("b"); if (!b || b._ic) return;
+      const name = el.textContent.trim(); const svg = appIcon(name); if (!svg) return;
+      b._ic = 1; b.innerHTML = svg; b.style.background = "none"; b.style.borderRadius = "0";
+      const sv = b.querySelector("svg"); sv.setAttribute("width", "100%"); sv.setAttribute("height", "100%");
+    });
+  }
+  const TRAY = [
+    `<svg viewBox="0 0 24 24" width="22" height="22"><path d="M6 15l6-6 6 6" stroke="#1b2330" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`,
+    `<svg viewBox="0 0 24 24" width="22" height="22"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10.5 10.5 0 0 1 14 0M8.2 16a6 6 0 0 1 7.6 0" stroke="#1b2330" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="12" cy="19.5" r="1.6" fill="#1b2330"/></svg>`,
+    `<svg viewBox="0 0 24 24" width="22" height="22"><path d="M3 9h4l5-4v14l-5-4H3z" fill="#1b2330"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" stroke="#1b2330" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>`,
+    `<svg viewBox="0 0 24 24" width="22" height="22"><rect x="2" y="7" width="18" height="10" rx="2" stroke="#1b2330" stroke-width="1.8" fill="none"/><rect x="4" y="9" width="11" height="6" fill="#1b2330"/><rect x="20.5" y="10" width="2" height="4" rx=".8" fill="#1b2330"/></svg>`];
+
   function scaleInto(inner, host, w, h) {      // place un « écran Windows » 1600x900 dans un écran de taille w x h
     inner.style.transform = `scale(${w / 1600}, ${h / 900})`;
     host.appendChild(inner);
@@ -77,16 +142,16 @@
     const root = $("div", "win");
     const wall = $("div", "wall", root); wall.innerHTML = BLOOM;
     const icons = $("div", "icons", root);
-    const iconEls = ICONS.map(([n, c]) => { const d = $("div", "ico", icons); d.innerHTML = `<b style="background:${c}"></b>${n}`; return d; });
+    const iconEls = ICONS.map(([n, c]) => { const d = $("div", "ico", icons); const svg = appIcon(n); d.innerHTML = svg ? `<b class="svgi">${svg}</b>${n}` : `<b style="background:${c}"></b>${n}`; return d; });
     const layer = $("div", "abs", root, { inset: "0" });
     const tb = $("div", "taskbar", root);
     const apps = $("div", "apps", tb);
-    const appEls = ["start", "#5a6b80", "#f4b83a", "#1f8fd8", "#2b579a", "#1d6f42", "#c43e1c", "#e0a21c"].map((c, i) => {
-      const s = $("span", i === 0 ? "startbtn" : "", apps);
-      if (i) s.style.background = c;
+    const appEls = ["Démarrer", "Rechercher", "Explorateur", "Microsoft Edge", "Word", "Excel", "PowerPoint", "Google Chrome"].map((n, i) => {
+      const s = $("span", i === 0 ? "startbtn tbi" : "tbi", apps);
+      s.innerHTML = appIcon(n); s.title = n;
       return s;
     });
-    const tray = $("div", "tray", tb); for (let i = 0; i < 3; i++) $("i", "", tray);
+    const tray = $("div", "tray", tb); TRAY.forEach(svg => { $("i", "", tray).innerHTML = svg; });
     $("div", "clock", tb).innerHTML = "14:05<br>24/11/2026";
     const over = $("div", "abs", root, { inset: "0" });              // menus, repères, curseur
     const cur = $("div", "cursor", over); cur.innerHTML = ARROW;
@@ -101,10 +166,11 @@
     tb.innerHTML = `<span>${title}</span><div class="btns"><span class="min">&#8212;</span><span class="max">&#9744;</span><span class="close">&#10005;</span></div>`;
     const body = $("div", "body", w);
     if (opts.explorer !== false) {
-      $("div", "side", body).innerHTML = "Accueil<br>Bureau<br>Documents<br>Images<br>Musique<br>Vidéos<br>Ce PC<br>Clé USB (E:)";
+      $("div", "side", body).innerHTML = [["Accueil", "Accueil"], ["Bureau", "Bureau"], ["Documents", "Documents"], ["Images", "Images"], ["Musique", "Musique"], ["Vidéos", "Vidéos"], ["Ce PC", "Ce PC"], ["Clé USB (E:)", "Clé USB"]]
+        .map(([n, k]) => `<span class="sdi">${appIcon(k) || ""}${n}</span>`).join("");
       const f = $("div", "files", body);
       (opts.files || ["Cours", "Exercices", "Factures", "Photos", "Rapport", "CV", "Projets", "Musique", "Archives", "Notes", "Budget", "Modèles"])
-        .forEach(n => { $("div", "", f).innerHTML = `<b></b>${n}`; });
+        .forEach(n => { $("div", "", f).innerHTML = `<b class="fi">${fileIcon(n)}</b>${n}`; });
       w.files = f;
     }
     w.btn = n => tb.querySelector("." + n);
@@ -127,7 +193,7 @@
       return f <= 1 && f >= 0 ? s[0] + (s[1] - s[0]) * f : s[0] + f;
     };
     const E = {
-      S, $, svgPower, ARROW, RESIZE, MOVE, desktop, makeWindow, makeMenu, ease, easeOut, keys,
+      S, $, svgPower, ARROW, RESIZE, MOVE, desktop, makeWindow, makeMenu, ease, easeOut, keys, appIcon, iconify, fileIcon,
       world: null, hud: null,
       track(fn) { tracks.push(fn); },
       set(cls) { const s = $("div", "set " + (cls || ""), E.world); return s; },
@@ -199,6 +265,7 @@
       }
       L.duration = L.duration || L.sentences[L.sentences.length - 1][1] + 1.2;
       L.build(E);
+      iconify(world);
       // étape en cours
       const step = $("div", "step fade", hud);
       const steps = L.steps || [];
