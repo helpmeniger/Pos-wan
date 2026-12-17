@@ -152,14 +152,15 @@ window.ILL = (function () {
     (s.msgs || []).forEach(([who, html]) => { const b = E.$("div", "bub " + who, ch); b.innerHTML = html; b.style.top = y + "px"; y += b.offsetHeight + 30; });
     return { root: set, layer: set, k: 1 };
   };
+  // personnage dessiné : retiré par défaut (images plus sobres) ; person: true pour le réafficher
   const PERSON = (c, x, y, sc) => `<svg style="position:absolute;left:${x}px;top:${y}px" width="${380 * sc}" height="${420 * sc}" viewBox="0 0 380 420"><ellipse cx="190" cy="400" rx="170" ry="16" fill="#cfd9e8"/>
     <rect x="60" y="300" width="260" height="14" rx="7" fill="#9aa6b8"/><rect x="95" y="190" width="190" height="115" rx="10" fill="#2a2f38"/><rect x="105" y="200" width="170" height="92" rx="4" fill="#9cc3f0"/>
     <path d="M150 300 q40 -10 80 0 v100 h-80z" fill="${c}"/><circle cx="190" cy="120" r="44" fill="#8d5a3b"/><path d="M146 112 q4 -48 46 -50 q42 2 44 50 q-14 -26 -44 -24 q-30 -2 -46 24z" fill="#2a1d16"/>
     <path d="M110 260 q20 -70 80 -78 q60 8 80 78 v40 h-160z" fill="${c}"/><circle cx="174" cy="122" r="4" fill="#2a1d16"/><circle cx="206" cy="122" r="4" fill="#2a1d16"/><path d="M178 140 q12 10 24 0" stroke="#2a1d16" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`;
   B.info = (E, s) => {
     const set = E.set(); const inf = E.$("div", "info", set);
-    inf.innerHTML = `<h1>${s.h}${s.sub ? `<small>${s.sub}</small>` : ""}</h1>${s.person !== false ? PERSON(s.pc || "#326fbf", 1480, 40, 1) : ""}<div class="tiles" style="grid-template-columns:repeat(${s.cols || 3},1fr)">${(s.tiles || []).map((t, i) => `<div class="tile2">${t[0] ? `<div class="ic${String(t[0]).length > 2 ? " small" : ""}" style="background:${t[1] || "#326fbf"}">${t[0]}</div>` : ""}${s.num ? `<div class="n">ÉTAPE ${i + 1}</div>` : ""}<b>${t[2]}</b>${t[3] || ""}</div>`).join("")}</div>`;
-    if (s.person !== false) inf.querySelector(".tiles").style.right = "80px";
+    inf.innerHTML = `<h1>${s.h}${s.sub ? `<small>${s.sub}</small>` : ""}</h1>${s.person === true ? PERSON(s.pc || "#326fbf", 1480, 40, 1) : ""}<div class="tiles" style="grid-template-columns:repeat(${s.cols || 3},1fr)">${(s.tiles || []).map((t, i) => `<div class="tile2">${t[0] ? `<div class="ic${String(t[0]).length > 2 ? " small" : ""}" style="background:${t[1] || "#326fbf"}">${t[0]}</div>` : ""}${s.num ? `<div class="n">ÉTAPE ${i + 1}</div>` : ""}<b>${t[2]}</b>${t[3] || ""}</div>`).join("")}</div>`;
+    if (s.person === true) inf.querySelector(".tiles").style.right = "80px";
     return { root: set, layer: set, k: 1 };
   };
 
