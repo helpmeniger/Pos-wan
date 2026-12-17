@@ -11,6 +11,7 @@
         <item android:id="@+id/nav_forum" android:icon="@drawable/ic_m_forum" android:title="Forum"
             android:actionLayout="@layout/forum_badge" />
         <item android:id="@+id/assist" android:icon="@drawable/ic_m_help" android:title="Assistance rapide" />
+        <item android:id="@+id/nav_form" android:icon="@drawable/ic_m_chat" android:title="Formulaire HELP-ME / manuel" />
     </group>
 
     <group android:id="@+id/grp_more" android:checkableBehavior="single">

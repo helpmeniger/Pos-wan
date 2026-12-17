@@ -4,6 +4,8 @@
 
     <!-- Android 11+ : dictée vocale et lecture à voix haute utilisées par l'assistant -->
     <queries>
+        <package android:name="com.whatsapp" />
+        <package android:name="com.whatsapp.w4b" />
         <intent>
             <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
         </intent>
@@ -223,6 +225,8 @@
     
         <!-- Nouveaux écrans : fiches de leçon liées au manuel, illustrations, démonstrations animées -->
         <activity android:name=".LessonActivity" android:exported="false" />
+        <activity android:name=".support.SupportFormActivity" android:exported="false" android:theme="@style/Theme.HelpMe.Chat"
+            android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ImageLessonActivity" android:exported="false" />
         <activity android:name=".demo.DemoActivity" android:exported="false"
             android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />

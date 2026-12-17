@@ -205,11 +205,11 @@ public class LessonReaderActivity extends AppCompatActivity {
         txt.setOrientation(LinearLayout.VERTICAL);
         LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1);
         tl.setMarginStart(Ui.dp(this, 14));
-        txt.addView(Ui.text(this, "Voir l’explication animée", 16, Ui.darker(color, 0.75f), true));
-        txt.addView(Ui.text(this, "Animation commentée, étape par étape", 13, Color.parseColor("#667386"), false));
+        txt.addView(Ui.text(this, "Voir la vidéo de la leçon", 16, Ui.darker(color, 0.75f), true));
+        txt.addView(Ui.text(this, "Vidéo commentée : Windows et logiciels, pas à pas", 13, Color.parseColor("#667386"), false));
         card.addView(txt, tl);
         card.setOnClickListener(v -> AnimLessonActivity.open(this, animCode));
-        card.setContentDescription("Voir l’explication animée");
+        card.setContentDescription("Voir la vidéo de la leçon");
         Ui.pressable(card);
         return card;
     }
@@ -297,6 +297,22 @@ public class LessonReaderActivity extends AppCompatActivity {
         refreshLearn(color);
         b.addView(learnBtn, Ui.lpMargins(this, 0, ViewGroup.LayoutParams.WRAP_CONTENT, 10, 0, 10, 0));
         ((LinearLayout.LayoutParams) learnBtn.getLayoutParams()).weight = 1;
+        String anim = AnimLessonActivity.codeFor(this, lesson);
+        if (anim != null) {
+            TextView vid = Ui.text(this, "Vidéo", 15.5f, color, true);
+            vid.setGravity(Gravity.CENTER);
+            vid.setPadding(Ui.dp(this, 14), Ui.dp(this, 13), Ui.dp(this, 16), Ui.dp(this, 13));
+            vid.setBackground(Ui.ripple(Ui.rounded(this, Ui.tint(color, 0.86f), 26), Ui.tint(color, 0.6f)));
+            android.graphics.drawable.Drawable pl = getDrawable(R.drawable.ic_m_play).mutate();
+            pl.setTint(color);
+            pl.setBounds(0, 0, Ui.dp(this, 20), Ui.dp(this, 20));
+            vid.setCompoundDrawablesRelative(pl, null, null, null);
+            vid.setCompoundDrawablePadding(Ui.dp(this, 6));
+            vid.setContentDescription("Voir la vidéo de la leçon");
+            Ui.pressable(vid);
+            vid.setOnClickListener(v -> AnimLessonActivity.open(this, anim));
+            b.addView(vid, Ui.lpMargins(this, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 10, 0));
+        }
         b.addView(navButton(R.drawable.ic_m_next, "Leçon suivante", next, color));
         return b;
     }

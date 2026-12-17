@@ -129,6 +129,10 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
                 showCallWarning();
                 break;
 
+            case R.id.nav_form:
+                com.hightechniger.help_me.support.SupportFormActivity.open(this);
+                break;
+
             case R.id.nav_propo:
                 startActivity(new Intent(MainActivity.this, WordActivity9.class));
                 break;

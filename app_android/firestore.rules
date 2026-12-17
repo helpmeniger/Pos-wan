@@ -1,0 +1,30 @@
+rules_version = '2';
+// Règles Firestore recommandées pour HELP-ME (application élève + application admin).
+// À publier dans la console Firebase : Firestore Database › Règles (ou « firebase deploy --only firestore:rules »).
+// L'application n'utilise que la collection « users » ; si d'autres collections existent dans votre projet,
+// gardez leurs règles actuelles à côté de celles-ci.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+
+    // Administrateurs : un document par UID, créé à la main dans la console Firebase.
+    match /admins/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    // Comptes étudiants
+    match /users/{uid} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin()
+        || (signedIn() && request.auth.uid == uid
+            // l'étudiant ne modifie que son état de session…
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isOnline', 'isActive'])
+            // …et ne peut pas réactiver lui-même un compte désactivé par HELP-ME
+            && !(resource.data.get('isActive', true) == false && request.resource.data.isActive == true));
+    }
+  }
+}

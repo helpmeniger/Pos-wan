@@ -1,0 +1,79 @@
+// Application HELP-ME Admin : création et gestion des comptes étudiants (Firebase Auth + Firestore « users »).
+// Configuration Firebase : admin/google-services.json si présent (application « com.hightechniger.help_me.admin »
+// enregistrée dans la console Firebase), sinon celle de l'application élève (app/google-services.json).
+// Ces fichiers ne doivent pas être mis dans le dépôt.
+import groovy.json.JsonSlurper
+
+plugins {
+    id 'com.android.application'
+}
+
+def gs = file('google-services.json').exists() ? file('google-services.json') : rootProject.file('app/google-services.json')
+def fb = [appId: '', apiKey: '', projectId: '', sender: '', bucket: '']
+if (gs.exists()) {
+    def j = new JsonSlurper().parse(gs)
+    def cl = j.client.find { it.client_info.android_client_info.package_name == 'com.hightechniger.help_me.admin' } ?: j.client[0]
+    fb.appId = cl.client_info.mobilesdk_app_id
+    fb.apiKey = cl.api_key ? cl.api_key[0].current_key : ''
+    fb.projectId = j.project_info.project_id ?: ''
+    fb.sender = j.project_info.project_number ?: ''
+    fb.bucket = j.project_info.storage_bucket ?: ''
+}
+
+def keystoreProps = new Properties()
+def keystoreFile = rootProject.file('keystore.properties')
+if (keystoreFile.exists()) keystoreFile.withInputStream { keystoreProps.load(it) }
+
+android {
+    namespace 'com.hightechniger.help_me.admin'
+    compileSdk 35
+    testOptions { unitTests { includeAndroidResources = true } }
+
+    defaultConfig {
+        applicationId "com.hightechniger.help_me.admin"
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName "1.0"
+        // lues automatiquement par Firebase au démarrage
+        resValue 'string', 'google_app_id', fb.appId
+        resValue 'string', 'google_api_key', fb.apiKey
+        resValue 'string', 'project_id', fb.projectId
+        resValue 'string', 'gcm_defaultSenderId', fb.sender
+        resValue 'string', 'google_storage_bucket', fb.bucket
+    }
+    signingConfigs {
+        release {
+            if (keystoreFile.exists()) {
+                storeFile file(keystoreProps['storeFile'])
+                storePassword keystoreProps['storePassword']
+                keyAlias keystoreProps['keyAlias']
+                keyPassword keystoreProps['keyPassword']
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (keystoreFile.exists()) signingConfig signingConfigs.release
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'com.google.android.material:material:1.12.0'
+    implementation 'androidx.recyclerview:recyclerview:1.3.2'
+    implementation 'androidx.constraintlayout:constraintlayout:2.2.0'   // même version que l'application élève
+    implementation platform('com.google.firebase:firebase-bom:33.7.0')
+    implementation 'com.google.firebase:firebase-auth'
+    implementation 'com.google.firebase:firebase-firestore'
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.14.1'
+    testImplementation 'androidx.test:core:1.6.1'
+}

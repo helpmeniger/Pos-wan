@@ -1,0 +1,13 @@
+<resources>
+    <style name="Theme.Admin" parent="Theme.MaterialComponents.Light.NoActionBar">
+        <item name="colorPrimary">#1F4F96</item>
+        <item name="colorPrimaryVariant">#173E78</item>
+        <item name="colorSecondary">#326FBF</item>
+        <item name="colorAccent">#326FBF</item>
+        <item name="android:statusBarColor">#173E78</item>
+        <item name="android:navigationBarColor">#FFFFFF</item>
+        <item name="android:windowBackground">@color/bg</item>
+    </style>
+    <color name="bg">#F4F6FA</color>
+    <color name="ic_bg">#1F4F96</color>
+</resources>

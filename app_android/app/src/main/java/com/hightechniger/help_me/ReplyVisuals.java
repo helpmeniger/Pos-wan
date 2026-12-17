@@ -51,7 +51,7 @@ final class ReplyVisuals {
             String anim = AnimLessonActivity.codeFor(c, lesson);
             if (anim != null) {
                 final String code = anim;
-                TextView b = Ui.text(c, "▶  Voir l’explication animée, pas à pas", 14, Color.WHITE, true);
+                TextView b = Ui.text(c, "▶  Voir la vidéo, pas à pas", 14, Color.WHITE, true);
                 b.setGravity(Gravity.CENTER);
                 b.setBackground(Ui.rounded(c, Ui.BRAND, 20));
                 b.setPadding(Ui.dp(c, 14), Ui.dp(c, 10), Ui.dp(c, 14), Ui.dp(c, 10));

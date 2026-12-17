@@ -155,7 +155,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="14dp"
                 android:padding="6dp"
-                android:text="Besoin d’aide ? Contactez le support HELP-ME"
+                android:text="Pas encore de compte ou de manuel ? Remplir le formulaire HELP-ME"
                 android:textColor="#326FBF"
                 android:textSize="14.5sp"
                 android:textStyle="bold" />
@@ -169,7 +169,7 @@
             android:layout_marginBottom="24dp"
             android:gravity="center"
             android:lineSpacingMultiplier="1.3"
-            android:text="Assistance : +227 92 08 12 82\nbureau@helpme.ne"
+            android:text="Assistance WhatsApp : +227 92 08 12 82 (toucher pour écrire)\nbureau@helpme.ne"
             android:textColor="#667386"
             android:textSize="13.5sp" />
     </LinearLayout>

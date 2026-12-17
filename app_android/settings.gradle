@@ -15,3 +15,4 @@ dependencyResolutionManagement {
 }
 rootProject.name = "HELP-ME"
 include ':app'
+include ':admin'   // application d'administration des comptes

@@ -73,6 +73,11 @@ public class Login extends AppCompatActivity {
         textStatus = findViewById(R.id.textStatus);
         tvWelcome = findViewById(R.id.tvWelcome);
 
+        // assistance HELP-ME : formulaire étudiant envoyé par WhatsApp (proposé au premier lancement)
+        findViewById(R.id.registerNow).setOnClickListener(v -> com.hightechniger.help_me.support.SupportFormActivity.open(this));
+        findViewById(R.id.tvSupport).setOnClickListener(v -> com.hightechniger.help_me.support.SupportFormActivity.open(this));
+        if (FirebaseAuth.getInstance().getCurrentUser() == null) com.hightechniger.help_me.support.SupportFormActivity.showOnFirstLaunch(this);
+
         buttonLogin.setOnClickListener(v -> {
 
             String email = editTextEmail.getText().toString();

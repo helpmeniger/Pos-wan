@@ -21,6 +21,7 @@ keystore.properties
 *.keystore
 app/src/main/res/raw/helpmebot.json
 app/google-services.json
+admin/google-services.json
 local.properties
 .gradle/
 build/

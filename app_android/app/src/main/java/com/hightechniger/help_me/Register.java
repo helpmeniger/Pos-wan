@@ -104,7 +104,12 @@ public class Register extends AppCompatActivity {
         String email = user.getEmail();
 
         // Création d'un document utilisateur avec isActive = false
-        User userData = new User(email, false);
+        // champs lus par Login et par l'application d'administration (« isActive », pas « active »)
+        java.util.Map<String, Object> userData = new java.util.HashMap<>();
+        userData.put("email", email);
+        userData.put("isActive", false);
+        userData.put("isOnline", false);
+        userData.put("createdAt", com.google.firebase.firestore.FieldValue.serverTimestamp());
 
         db.collection("users").document(uid)
                 .set(userData)
