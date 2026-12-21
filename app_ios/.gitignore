@@ -1,0 +1,8 @@
+# Projet généré par XcodeGen et fichiers locaux
+HelpMe.xcodeproj/
+build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+# Configuration Firebase : ne jamais la mettre dans le dépôt
+HelpMe/GoogleService-Info.plist

@@ -1,0 +1,76 @@
+# Projet Xcode de l'application iOS HELP-ME (généré par XcodeGen : « xcodegen generate »).
+# Le contenu (cours, images, vidéos animées, simulateur, quiz) est partagé avec l'application Android.
+name: HelpMe
+options:
+  bundleIdPrefix: com.hightechniger
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+packages:
+  Firebase:
+    url: https://github.com/firebase/firebase-ios-sdk
+    from: 11.6.0
+targets:
+  HelpMe:
+    type: application
+    platform: iOS
+    scheme: {}
+    sources:
+      - path: HelpMe
+        excludes:
+          - "Info.plist"
+      - path: ../app_android/app/src/main/assets/anim
+        type: folder
+        buildPhase: resources
+      - path: ../app_android/app/src/main/assets/sim
+        type: folder
+        buildPhase: resources
+      - path: ../app_android/app/src/main/res/drawable-nodpi
+        type: folder
+        buildPhase: resources
+      - path: ../app_android/app/src/main/assets/course.json
+        buildPhase: resources
+      - path: ../app_android/app/src/main/assets/questions.json
+        buildPhase: resources
+      - path: ../app_android/app/src/main/assets/about_help_me.html
+        buildPhase: resources
+      - path: ../app_android/app/src/main/assets/privacy.html
+        buildPhase: resources
+    dependencies:
+      - package: Firebase
+        product: FirebaseAuth
+      - package: Firebase
+        product: FirebaseFirestore
+    info:
+      path: HelpMe/Info.plist
+      properties:
+        CFBundleDisplayName: HELP-ME
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSCameraUsageDescription: La caméra sert à scanner les codes-barres du manuel HELP-ME.
+        ITSAppUsesNonExemptEncryption: false
+        UILaunchScreen:
+          UIColorName: AccentColor
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.hightechniger.helpme
+        PRODUCT_NAME: HelpMe
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SWIFT_VERSION: "5.0"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        OTHER_LDFLAGS: ["$(inherited)", "-ObjC"]
+        DEVELOPMENT_TEAM: ""

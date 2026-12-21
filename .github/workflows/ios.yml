@@ -1,0 +1,29 @@
+name: iOS build
+
+on:
+  push:
+    paths:
+      - "app_ios/**"
+      - "app_android/app/src/main/assets/**"
+      - ".github/workflows/ios.yml"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate project
+        working-directory: app_ios
+        run: xcodegen generate
+      - name: Build (simulator, unsigned)
+        working-directory: app_ios
+        run: |
+          set -o pipefail
+          xcodebuild -project HelpMe.xcodeproj -scheme HelpMe \
+            -destination 'generic/platform=iOS Simulator' \
+            -skipPackagePluginValidation -skipMacroValidation \
+            build CODE_SIGNING_ALLOWED=NO | tail -n 200
