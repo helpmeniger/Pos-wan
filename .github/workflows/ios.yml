@@ -44,6 +44,8 @@ jobs:
             xcrun simctl launch "$SIM" com.hightechniger.helpme -hmPreview $p -first_launch_done YES
             sleep 6
             xcrun simctl io "$SIM" screenshot shots/$p.png
+            sips -Z 900 -s format jpeg -s formatOptions 70 shots/$p.png --out shots/$p.jpg > /dev/null
+            echo "SHOT-BEGIN $p"; base64 -i shots/$p.jpg | fold -w 4000; echo "SHOT-END $p"
           done
       - uses: actions/upload-artifact@v4
         with:
