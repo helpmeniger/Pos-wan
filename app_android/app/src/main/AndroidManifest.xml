@@ -184,7 +184,7 @@
             android:name=".Login"
             android:exported="true"
             android:screenOrientation="portrait"
-            android:theme="@style/Theme.HelpMe.Chat">
+            android:theme="@style/Theme.HelpMe.Start">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
@@ -195,7 +195,7 @@
             android:name=".MainActivity2"
             android:exported="false"
             android:screenOrientation="portrait"
-            android:theme="@style/Theme.HelpMe.Chat" />
+            android:theme="@style/Theme.HelpMe.Start" />
         <activity
             android:name=".MainActivity"
             android:exported="false"

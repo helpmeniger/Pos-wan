@@ -1,180 +1,198 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Écran d'accueil après connexion : présentation de HELP-ME et bouton Commencer -->
+<!-- Accueil après connexion : présentation courte de HELP-ME et bouton Commencer -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F4F6FA"
+    android:background="#FFFFFF"
     android:fillViewport="true"
+    android:fitsSystemWindows="true"
     tools:context=".MainActivity2">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:animateLayoutChanges="true"
+        android:orientation="vertical"
+        android:paddingHorizontal="24dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="24dp">
 
-        <!-- Bandeau : marque, compte -->
-        <FrameLayout
+        <!-- Barre du haut : marque et compte -->
+        <LinearLayout
+            android:id="@+id/topBar"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@drawable/hm_header"
-            android:paddingHorizontal="20dp"
-            android:paddingTop="20dp"
-            android:paddingBottom="120dp">
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-            <LinearLayout
-                android:layout_width="match_parent"
+            <ImageView
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:contentDescription="@null"
+                android:scaleType="fitCenter"
+                android:src="@drawable/logobook" />
+
+            <TextView
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:fontFamily="sans-serif-medium"
+                android:letterSpacing="0.04"
+                android:text="HELP-ME"
+                android:textColor="#1B2330"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <!-- Compte : touchez pour afficher l'adresse et le nombre d'ouvertures -->
+            <LinearLayout
+                android:id="@+id/cardToggleInfo"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/hm_soft_pill"
+                android:contentDescription="Mon compte"
                 android:gravity="center_vertical"
-                android:orientation="horizontal">
+                android:orientation="horizontal"
+                android:padding="4dp">
 
                 <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:fontFamily="sans-serif-medium"
-                    android:letterSpacing="0.04"
-                    android:text="HELP-ME"
+                    android:id="@+id/avatar"
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:background="@drawable/hm_avatar"
+                    android:gravity="center"
+                    android:text="H"
                     android:textColor="#FFFFFF"
-                    android:textSize="20sp"
+                    android:textSize="14sp"
                     android:textStyle="bold" />
 
-                <!-- Compte : touchez pour afficher l'adresse et le nombre d'ouvertures -->
-                <LinearLayout
-                    android:id="@+id/cardToggleInfo"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/hm_glass_pill"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingVertical="6dp"
-                    android:paddingStart="12dp"
-                    android:paddingEnd="6dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Mon compte"
-                        android:textColor="#FFFFFF"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-
-                    <ImageView
-                        android:id="@+id/btnExpandInfo"
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
-                        android:layout_marginStart="2dp"
-                        android:contentDescription="Afficher mon compte"
-                        android:src="@drawable/ic_expand_more"
-                        app:tint="#FFFFFF" />
-                </LinearLayout>
+                <ImageView
+                    android:id="@+id/btnExpandInfo"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:layout_marginStart="2dp"
+                    android:layout_marginEnd="2dp"
+                    android:contentDescription="Afficher mon compte"
+                    android:src="@drawable/ic_expand_more"
+                    app:tint="#667386" />
             </LinearLayout>
+        </LinearLayout>
 
-            <LinearLayout
-                android:id="@+id/containerUserInfo"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="52dp"
-                android:background="@drawable/hm_glass_pill"
-                android:orientation="vertical"
-                android:paddingHorizontal="16dp"
-                android:paddingVertical="10dp"
-                android:visibility="gone">
-
-                <TextView
-                    android:id="@+id/userdetails"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:drawableStart="@drawable/ic_person_24"
-                    android:drawablePadding="8dp"
-                    android:drawableTint="#FFFFFF"
-                    android:gravity="center_vertical"
-                    android:text="—"
-                    android:textColor="#FFFFFF"
-                    android:textSize="14sp" />
-
-                <TextView
-                    android:id="@+id/textnombre"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:textColor="#DCE7F7"
-                    android:textSize="13sp" />
-            </LinearLayout>
-        </FrameLayout>
-
-        <!-- Carte de présentation -->
         <LinearLayout
-            android:id="@+id/mainCard"
+            android:id="@+id/containerUserInfo"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="16dp"
-            android:layout_marginTop="-100dp"
-            android:background="@drawable/hm_card"
-            android:elevation="6dp"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/hm_info_card"
             android:orientation="vertical"
-            android:paddingBottom="22dp">
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="12dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/userdetails"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:drawableStart="@drawable/ic_person_24"
+                android:drawablePadding="8dp"
+                android:drawableTint="#326FBF"
+                android:gravity="center_vertical"
+                android:text="—"
+                android:textColor="#1B2330"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/textnombre"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textColor="#667386"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <!-- Photo -->
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="8dp"
+            android:layout_weight="1"
+            android:minHeight="310dp">
+
+            <View
+                android:id="@+id/heroBlob"
+                android:layout_width="280dp"
+                android:layout_height="280dp"
+                android:layout_gravity="center"
+                android:background="@drawable/hm_blob" />
 
             <ImageView
                 android:id="@+id/imageView2"
                 android:layout_width="match_parent"
-                android:layout_height="230dp"
-                android:layout_marginHorizontal="12dp"
-                android:layout_marginTop="12dp"
+                android:layout_height="300dp"
+                android:layout_gravity="center"
                 android:contentDescription="Une apprenante avec le manuel HELP-ME"
                 android:scaleType="fitCenter"
-                android:src="@drawable/fillebook" />
-
-            <TextView
-                android:id="@+id/textTitle"
-                style="@style/HM.Title"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="22dp"
-                android:layout_marginTop="14dp"
-                android:text="Apprendre l’informatique de bureau"
-                android:textSize="23sp" />
-
-            <TextView
-                android:id="@+id/textSubtitle"
-                style="@style/HM.Muted"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="22dp"
-                android:layout_marginTop="6dp"
-                android:lineSpacingMultiplier="1.2"
-                android:text="Le manuel et l’application avancent ensemble : lisez, scannez, pratiquez."
-                android:textSize="15sp" />
-
-            <!-- Ce que propose l'application -->
-            <TextView style="@style/HM.Feature" android:drawableStart="@drawable/ic_feat_book"
-                android:text="Toutes les leçons du manuel, avec captures et exercices" />
-            <TextView style="@style/HM.Feature" android:drawableStart="@drawable/ic_feat_scan"
-                android:text="Scannez un code-barres du manuel pour ouvrir la leçon" />
-            <TextView style="@style/HM.Feature" android:drawableStart="@drawable/ic_feat_chat"
-                android:text="Un assistant qui répond sans connexion Internet" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/button"
-                style="@style/HM.Button"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="22dp"
-                android:layout_marginTop="22dp"
-                android:text="Commencer"
-                app:icon="@drawable/ic_m_next"
-                app:iconGravity="textEnd"
-                app:iconTint="#FFFFFF" />
-        </LinearLayout>
+                android:src="@drawable/hero_learner" />
+        </FrameLayout>
 
         <TextView
+            android:id="@+id/eyebrow"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:fontFamily="sans-serif-medium"
+            android:letterSpacing="0.12"
+            android:text="MANUEL CONNECTÉ"
+            android:textColor="#326FBF"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/textTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginVertical="18dp"
-            android:gravity="center"
-            android:text="Astuce : secouez le téléphone pour ouvrir le scanner."
-            android:textColor="#8793A6"
-            android:textSize="13sp" />
+            android:layout_marginTop="6dp"
+            android:fontFamily="sans-serif-medium"
+            android:lineSpacingMultiplier="1.05"
+            android:text="Apprenez l’informatique de bureau, à votre rythme"
+            android:textColor="#1B2330"
+            android:textSize="26sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/textSubtitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:lineSpacingMultiplier="1.2"
+            android:text="Lisez le manuel, scannez un code, regardez la leçon en vidéo."
+            android:textColor="#667386"
+            android:textSize="15.5sp" />
+
+        <!-- Trois atouts, sur une ligne -->
+        <LinearLayout
+            android:id="@+id/features"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:orientation="horizontal">
+
+            <TextView style="@style/HM.StartFeature" android:drawableTop="@drawable/hm_start_book" android:text="Leçons" />
+            <TextView style="@style/HM.StartFeature" android:drawableTop="@drawable/hm_start_scan" android:text="Scan vidéo" />
+            <TextView style="@style/HM.StartFeature" android:drawableTop="@drawable/hm_start_chat" android:text="Assistant" />
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/button"
+            style="@style/HM.Button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="Commencer"
+            app:icon="@drawable/ic_m_next"
+            app:iconGravity="textEnd"
+            app:iconTint="#FFFFFF" />
     </LinearLayout>
 </ScrollView>

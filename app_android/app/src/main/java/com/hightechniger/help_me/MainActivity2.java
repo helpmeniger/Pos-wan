@@ -73,6 +73,8 @@ public class MainActivity2 extends AppCompatActivity implements SensorEventListe
 
         textUser = findViewById(R.id.userdetails);
         textUser.setText(user.getEmail() != null ? user.getEmail() : user.getUid());
+        String who = user.getEmail() != null && !user.getEmail().isEmpty() ? user.getEmail() : "H";
+        ((android.widget.TextView) findViewById(R.id.avatar)).setText(who.substring(0, 1).toUpperCase(java.util.Locale.FRENCH));
 
         // ✅ Vérifie l’état du compte en direct
         db.collection("users").document(user.getUid())
@@ -113,10 +115,24 @@ public class MainActivity2 extends AppCompatActivity implements SensorEventListe
         rotateIcon(wasVisible);
         btnExpand.setOnClickListener(v -> toggleUserInfo());
         findViewById(R.id.cardToggleInfo).setOnClickListener(v -> toggleUserInfo());
-        getWindow().setStatusBarColor(android.graphics.Color.parseColor("#2A5FA6"));
+        // animations d'ouverture : barre, photo, textes puis bouton
+        StartAnim.riseIn(findViewById(R.id.topBar), 0);
+        StartAnim.zoomIn(findViewById(R.id.heroBlob), 80);
+        StartAnim.riseIn(findViewById(R.id.imageView2), 160);
+        StartAnim.entrance(findViewById(R.id.eyebrow), findViewById(R.id.textTitle), findViewById(R.id.textSubtitle),
+                findViewById(R.id.features), button);
+        floating = StartAnim.floating(findViewById(R.id.imageView2));
 
         sensorManager = (SensorManager) getSystemService(SENSOR_SERVICE);
         accelerometer = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
+    }
+
+    private android.animation.Animator floating;
+
+    @Override
+    protected void onDestroy() {
+        if (floating != null) floating.cancel();
+        super.onDestroy();
     }
 
     private void toggleUserInfo() {

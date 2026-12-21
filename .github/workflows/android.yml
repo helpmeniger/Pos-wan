@@ -1,0 +1,57 @@
+name: Android APK
+
+# Construit les APK HELP-ME (élève) et HELP-ME Admin, à télécharger dans l'onglet Actions.
+# Secret de dépôt requis : GOOGLE_SERVICES_JSON (contenu du fichier google-services.json de Firebase).
+# Facultatifs : SECRETS_PROPERTIES (contenu de secrets.properties), KEYSTORE_BASE64 + KEYSTORE_PROPERTIES
+# (APK de publication signé).
+on:
+  push:
+    paths:
+      - "app_android/**"
+      - ".github/workflows/android.yml"
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: app_android
+    env:
+      GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+      SECRETS_PROPERTIES: ${{ secrets.SECRETS_PROPERTIES }}
+      KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+      KEYSTORE_PROPERTIES: ${{ secrets.KEYSTORE_PROPERTIES }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Configuration Firebase
+        run: |
+          if [ -z "$GOOGLE_SERVICES_JSON" ]; then
+            echo "::error::Ajoutez le secret GOOGLE_SERVICES_JSON (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+          printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
+          if [ -n "$SECRETS_PROPERTIES" ]; then printf '%s' "$SECRETS_PROPERTIES" > secrets.properties; fi
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PROPERTIES" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/helpme.jks"
+            printf '%s\n' "$KEYSTORE_PROPERTIES" | grep -v '^storeFile=' > keystore.properties
+            echo "storeFile=$RUNNER_TEMP/helpme.jks" >> keystore.properties
+          fi
+      - name: Construire
+        run: |
+          chmod +x gradlew
+          TASKS=":app:assembleDebug :admin:assembleDebug"
+          if [ -f keystore.properties ]; then TASKS="$TASKS :app:assembleRelease :admin:assembleRelease"; fi
+          ./gradlew --no-daemon $TASKS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HELP-ME-apk
+          path: |
+            app_android/app/build/outputs/apk/**/*.apk
+            app_android/admin/build/outputs/apk/**/*.apk
+          retention-days: 30

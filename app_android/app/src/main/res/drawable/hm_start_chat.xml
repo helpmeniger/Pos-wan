@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icône d'atout de l'accueil dans un rond bleu clair -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:width="52dp" android:height="52dp" android:drawable="@drawable/hm_feat_circle"/>
+    <item android:width="24dp" android:height="24dp" android:gravity="center" android:drawable="@drawable/ic_feat_chat"/>
+</layer-list>

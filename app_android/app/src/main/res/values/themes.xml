@@ -76,4 +76,16 @@
         <item name="android:layout_marginBottom">8dp</item>
     </style>
 
+
+    <!-- Écrans de démarrage (ouverture, connexion, accueil) : fond blanc, barre d'état claire -->
+    <style name="Theme.HelpMe.Start" parent="Theme.MaterialComponents.Light.NoActionBar">
+        <item name="colorPrimary">#326FBF</item>
+        <item name="colorPrimaryVariant">#1F4F96</item>
+        <item name="colorAccent">#326FBF</item>
+        <item name="android:statusBarColor">#FFFFFF</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:navigationBarColor">#FFFFFF</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
+        <item name="android:windowBackground">@android:color/white</item>
+    </style>
 </resources>

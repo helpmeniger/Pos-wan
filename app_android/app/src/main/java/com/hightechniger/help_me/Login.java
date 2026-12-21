@@ -30,8 +30,11 @@ public class Login extends AppCompatActivity {
     FirebaseFirestore db;
     ProgressBar progressBar;
     TextView textStatus, tvWelcome;
+    View formGroup, tvSupport, logo, ring1, ring2;
+    private final java.util.List<android.animation.Animator> pulses = new java.util.ArrayList<>();
 
     private boolean isCheckingStatus = false;
+    private boolean formShown = false;
 
     @Override
     protected void onStart() {
@@ -72,6 +75,12 @@ public class Login extends AppCompatActivity {
         progressBar = findViewById(R.id.progressBar);
         textStatus = findViewById(R.id.textStatus);
         tvWelcome = findViewById(R.id.tvWelcome);
+        formGroup = findViewById(R.id.formGroup);
+        tvSupport = findViewById(R.id.tvSupport);
+        logo = findViewById(R.id.logo);
+        ring1 = findViewById(R.id.pulseRing);
+        ring2 = findViewById(R.id.pulseRing2);
+        StartAnim.entrance(logo, findViewById(R.id.brand), findViewById(R.id.tagline));
 
         // assistance HELP-ME : formulaire étudiant envoyé par WhatsApp (proposé au premier lancement)
         findViewById(R.id.registerNow).setOnClickListener(v -> com.hightechniger.help_me.support.SupportFormActivity.open(this));
@@ -203,35 +212,45 @@ public class Login extends AppCompatActivity {
     }
 
     private void showLoading(String msg) {
-        layoutEmail.setVisibility(View.GONE);
-        layoutPassword.setVisibility(View.GONE);
-        editTextEmail.setVisibility(View.GONE);
-        editTextPassword.setVisibility(View.GONE);
-        buttonLogin.setVisibility(View.GONE);
-
-        if (tvWelcome != null) tvWelcome.setVisibility(View.GONE);
-
+        formGroup.setVisibility(View.GONE);
+        tvSupport.setVisibility(View.GONE);
         textStatus.setText(msg);
         textStatus.setVisibility(View.VISIBLE);
         progressBar.setVisibility(View.VISIBLE);
+        startPulse();
     }
 
     private void hideLoading() {
-        textStatus.setVisibility(View.GONE);
-        progressBar.setVisibility(View.GONE);
         showLoginUI();
     }
 
     private void showLoginUI() {
-        layoutEmail.setVisibility(View.VISIBLE);
-        layoutPassword.setVisibility(View.VISIBLE);
-        editTextEmail.setVisibility(View.VISIBLE);
-        editTextPassword.setVisibility(View.VISIBLE);
-        buttonLogin.setVisibility(View.VISIBLE);
-
-        if (tvWelcome != null) tvWelcome.setVisibility(View.VISIBLE);
-
+        stopPulse();
         textStatus.setVisibility(View.GONE);
         progressBar.setVisibility(View.GONE);
+        boolean animate = !formShown || formGroup.getVisibility() != View.VISIBLE;
+        formShown = true;
+        formGroup.setVisibility(View.VISIBLE);
+        tvSupport.setVisibility(View.VISIBLE);
+        if (animate) { StartAnim.riseIn(formGroup, 200); StartAnim.riseIn(tvSupport, 300); }
+    }
+
+    /** Deux ondes qui s'élargissent autour du logo tant que l'ouverture est en cours. */
+    private void startPulse() {
+        if (!pulses.isEmpty() || ring1 == null) return;
+        pulses.add(StartAnim.pulse(ring1, 0));
+        pulses.add(StartAnim.pulse(ring2, 900));
+    }
+
+    private void stopPulse() {
+        for (android.animation.Animator a : pulses) a.cancel();
+        pulses.clear();
+        if (ring1 != null) { ring1.setAlpha(0f); ring2.setAlpha(0f); }
+    }
+
+    @Override
+    protected void onDestroy() {
+        stopPulse();
+        super.onDestroy();
     }
 }
