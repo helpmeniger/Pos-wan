@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=block" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #F5F8FD; }
+  body { font-family: 'Poppins', sans-serif; color: #1B2330; }
+  #stage { position: absolute; inset: 0; overflow: hidden; }
+  .abs { position: absolute; }
+  .scene { position: absolute; inset: 0; opacity: 0; }
+  .bgLight { background: #F5F8FD; }
+  .gridL { position: absolute; inset: -200px; background-image:
+      linear-gradient(rgba(50,111,191,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(50,111,191,.07) 1px, transparent 1px);
+      background-size: 90px 90px; }
+  .glow { position: absolute; border-radius: 50%; filter: blur(60px); }
+  .h2 { font-weight: 700; font-size: 64px; line-height: 1.08; letter-spacing: -1px; }
+  .lead { font-weight: 500; font-size: 36px; line-height: 1.3; }
+  .pill { display: inline-flex; align-items: center; gap: 14px; padding: 16px 32px; border-radius: 60px; font-weight: 600; font-size: 32px; white-space: nowrap; }
+  .card { border-radius: 28px; overflow: hidden; box-shadow: 0 40px 90px rgba(20,40,80,.28); background: #fff; }
+  .card img { display: block; width: 100%; }
+  .cover { width: 420px; border-radius: 8px 14px 14px 8px; box-shadow: 0 40px 80px rgba(20,40,80,.35); backface-visibility: hidden; display: block; }
+  .phone { width: 520px; height: 1098px; border-radius: 74px; background: #0E1116; padding: 14px;
+    box-shadow: 0 60px 120px rgba(8,20,45,.45), 0 0 0 2px #2A2F38 inset, 0 0 0 5px #3B414C; }
+  .phone .scr { width: 100%; height: 100%; border-radius: 60px; overflow: hidden; position: relative; background: #111; }
+  .phone .island { position: absolute; top: 30px; left: 50%; width: 150px; height: 42px; margin-left: -75px; background: #000; border-radius: 22px; z-index: 5; }
+  .scanline { position: absolute; left: -20px; right: -20px; height: 6px; background: #FF3B30; box-shadow: 0 0 24px 6px rgba(255,59,48,.65); border-radius: 3px; }
+  .badge { display:inline-flex; align-items:center; padding: 14px 26px; border-radius: 20px; background: rgba(255,255,255,.14); border: 2px solid rgba(255,255,255,.28); font-weight: 600; font-size: 30px; color: #fff; }
+  .rays { border-radius: 50%; background: repeating-conic-gradient(from 0deg, rgba(255,255,255,.10) 0deg 6deg, rgba(255,255,255,0) 6deg 18deg);
+    -webkit-mask: radial-gradient(circle, #000 0%, rgba(0,0,0,.6) 30%, transparent 62%); mask: radial-gradient(circle, #000 0%, rgba(0,0,0,.6) 30%, transparent 62%); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bgLight" class="scene bgLight" style="opacity:1"><div class="gridL" id="gridL"></div>
+    <div class="glow" style="width:800px;height:800px;left:-200px;top:-200px;background:#CFE0F7;opacity:.8"></div>
+    <div class="glow" style="width:700px;height:700px;left:600px;top:1300px;background:#FFE3D6;opacity:.6"></div>
+  </div>
+
+  <!-- 1. Logo (fond bleu nuit) -->
+  <div id="s1" class="scene" style="background:radial-gradient(1200px 1200px at 50% 45%, #183B6E 0%, #0B1B33 60%, #070F1E 100%)">
+    <div class="abs rays" id="rays1" style="left:-460px;top:-200px;width:2000px;height:2000px"></div>
+    <div class="abs" id="ring1" style="left:340px;top:560px;width:400px;height:400px;border-radius:50%;border:4px solid #6FA3EA"></div>
+    <div class="abs" id="ring2" style="left:340px;top:560px;width:400px;height:400px;border-radius:50%;border:3px solid #fff"></div>
+    <img class="abs" id="logo1" src="img/logo.png" style="left:390px;top:610px;width:300px;height:300px;object-fit:contain">
+    <div class="abs" id="brand1" style="left:0;right:0;top:1010px;text-align:center;font-weight:800;font-size:120px;letter-spacing:10px;color:#fff"></div>
+    <div class="abs" id="tag1" style="left:0;right:0;top:1170px;text-align:center;font-weight:500;font-size:42px;color:#BFD3F2">Apprendre l’informatique de bureau</div>
+  </div>
+
+  <!-- 2. Slogan + photo de l'affiche -->
+  <div id="s2" class="scene" style="background:#1293AD">
+    <div class="abs" id="sl1" style="left:0;right:0;top:170px;text-align:center;color:#fff;font-size:78px;font-weight:500">Lire pour <b style="font-weight:900">APPRENDRE,</b></div>
+    <div class="abs" id="sl2" style="left:0;right:0;top:280px;text-align:center;color:#fff;font-size:78px;font-weight:500">Scanner pour <b style="font-weight:900">RÉUSSIR !</b></div>
+    <div class="abs" id="redbars" style="right:0;top:720px;width:260px">
+      <div style="height:64px;margin-bottom:56px;background:linear-gradient(90deg,rgba(230,57,70,0),#E63946 45%)"></div>
+      <div style="height:64px;margin-bottom:56px;background:linear-gradient(90deg,rgba(230,57,70,0),#E63946 45%)"></div>
+      <div style="height:64px;background:linear-gradient(90deg,rgba(230,57,70,0),#E63946 45%)"></div>
+    </div>
+    <img class="abs" id="poster" src="img/m_poster_photo.jpg" style="left:0;top:520px;width:1080px">
+    <div class="abs" id="redband" style="left:0;right:0;top:1500px;height:420px;background:#E63946;border-radius:80px 80px 0 0;padding:70px 0 0 0;text-align:center;color:#fff;font-size:50px;font-weight:600;line-height:1.35">
+      Apprenez sans limites,<br>à votre rythme,<br>et quand vous le souhaitez.
+    </div>
+  </div>
+
+  <!-- 3-5-7 : clips de la vidéo du manuel (fond flouté + carte nette) -->
+  <div id="sv" class="scene">
+    <img class="abs" id="vbg" style="left:0;top:0;width:1080px;height:1920px">
+    <div class="abs" style="inset:0;background:rgba(245,248,253,.35)"></div>
+    <div class="abs h2" id="vt" style="left:70px;right:70px;top:330px;text-align:center"></div>
+    <div class="abs card" id="vcard" style="left:40px;top:640px;width:1000px;height:563px"><img id="vfg" style="height:100%;object-fit:cover"></div>
+    <div class="abs" id="vchip" style="left:0;right:0;top:1290px;text-align:center"></div>
+    <div class="abs lead" id="vsub" style="left:90px;right:90px;top:1410px;text-align:center;color:#3B4656"></div>
+  </div>
+
+  <!-- 4. Les deux tomes -->
+  <div id="s4" class="scene">
+    <div class="abs h2" id="t4" style="left:70px;right:70px;top:190px;text-align:center">Deux manuels, un parcours</div>
+    <div class="abs" id="bk1w" style="left:85px;top:430px;width:420px;perspective:1800px">
+      <div id="bk1" style="position:relative;transform-style:preserve-3d">
+        <img class="cover" src="img/m_blue_front.jpg"><img class="cover abs" src="img/m_blue_back.jpg" style="left:0;top:0;transform:rotateY(180deg)">
+      </div>
+      <div id="cap1" style="text-align:center;margin-top:34px"><span class="pill" style="background:#326FBF;color:#fff;font-size:28px">Windows &amp; Internet</span></div>
+    </div>
+    <div class="abs" id="bk2w" style="left:575px;top:430px;width:420px;perspective:1800px">
+      <div id="bk2" style="position:relative;transform-style:preserve-3d">
+        <img class="cover" src="img/m_green_front.jpg"><img class="cover abs" src="img/m_green_back.jpg" style="left:0;top:0;transform:rotateY(180deg)">
+      </div>
+      <div id="cap2" style="text-align:center;margin-top:34px"><span class="pill" style="background:#2E9A3E;color:#fff;font-size:28px">Word &amp; Excel</span></div>
+    </div>
+    <div class="abs card" id="open1" style="left:60px;top:430px;width:960px"><img src="img/m_blue_open.jpg"></div>
+    <div class="abs card" id="open2" style="left:60px;top:1150px;width:960px"><img src="img/m_green_open.jpg"></div>
+    <div class="abs lead" id="t4b" style="left:70px;right:70px;top:310px;text-align:center;color:#326FBF;font-weight:600">Cours et exercices, captures à l’appui</div>
+  </div>
+
+  <!-- 6. Scan -->
+  <div id="s6" class="scene">
+    <div class="abs h2" id="t6a" style="left:70px;right:70px;top:200px;text-align:center">Scannez le code…</div>
+    <div class="abs h2" id="t6b" style="left:70px;right:70px;top:200px;text-align:center;color:#326FBF">…la vidéo démarre.</div>
+    <div class="abs phone" id="phone6" style="left:280px;top:480px">
+      <div class="island"></div>
+      <div class="scr">
+        <img src="img/m_green_open.jpg" id="camImg" style="position:absolute;left:-260px;top:-40px;height:1160px">
+        <div style="position:absolute;left:40px;right:40px;top:330px;height:300px;border:5px solid rgba(255,255,255,.95);border-radius:30px;box-shadow:0 0 0 2000px rgba(0,0,0,.4)"></div>
+        <div class="scanline" id="laser" style="top:470px"></div>
+        <div id="flash" style="position:absolute;inset:0;background:#fff;opacity:0"></div>
+      </div>
+    </div>
+    <div class="abs card" id="video6" style="left:40px;top:560px;width:1000px;height:563px;background:#000">
+      <img id="vimg" src="img/vid_2025_6000.jpg" style="height:100%;object-fit:cover">
+      <div style="position:absolute;left:0;right:0;bottom:0;height:8px;background:rgba(255,255,255,.3)"><div id="vbar" style="height:100%;width:0;background:#326FBF"></div></div>
+    </div>
+    <div class="abs" id="chip6" style="left:0;right:0;top:1230px;text-align:center"><span class="pill" style="background:#326FBF;color:#fff">▶&nbsp; Vidéo de la leçon</span></div>
+    <div class="abs lead" id="t6c" style="left:90px;right:90px;top:1350px;text-align:center;color:#3B4656">Chaque geste montré comme sur un vrai ordinateur.</div>
+  </div>
+
+  <!-- 7b. Photo d'événement -->
+  <div id="s7" class="scene">
+    <div class="abs card" id="evt" style="left:110px;top:300px;width:860px;border-radius:36px"><img src="img/m_event.jpg"></div>
+    <div class="abs h2" id="t7" style="left:70px;right:70px;top:1500px;text-align:center">Déjà entre les mains<br>des apprenants</div>
+  </div>
+
+  <!-- 8. Fin -->
+  <div id="s8" class="scene" style="background:linear-gradient(160deg,#3A7BD5 0%,#1F4F96 55%,#142F5C 100%);color:#fff">
+    <div class="abs rays" id="rays8" style="left:-460px;top:-320px;width:2000px;height:2000px"></div>
+    <div class="abs" id="disc8" style="left:190px;top:330px;width:700px;height:700px;border-radius:50%;background:radial-gradient(circle,#5C95E3 0%,#3A7BD5 45%,rgba(58,123,213,0) 70%)"></div>
+    <img class="abs" id="learner8" src="img/learner.png" style="left:140px;top:300px;width:800px">
+    <div class="abs" id="logoRow8" style="left:0;right:0;top:1080px;display:flex;justify-content:center;align-items:center;gap:26px">
+      <img src="img/logo.png" style="width:130px;height:130px;object-fit:contain;background:#fff;border-radius:50%;padding:10px">
+      <div style="font-weight:800;font-size:110px;letter-spacing:6px">HELP-ME</div>
+    </div>
+    <div class="abs lead" id="tag8" style="left:0;right:0;top:1250px;text-align:center;color:#D6E4F8">Lire pour apprendre, scanner pour réussir</div>
+    <div class="abs" id="cta8" style="left:0;right:0;top:1380px;text-align:center"><span class="pill" style="background:#fff;color:#1F4F96;font-size:38px;padding:24px 44px">Commandez votre manuel</span></div>
+    <div class="abs" id="wa8" style="left:0;right:0;top:1520px;text-align:center">
+      <span class="pill" style="background:#1E9E62;color:#fff;font-size:40px;padding:22px 42px">
+        <svg width="44" height="44" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.6.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 2.9 2.9 0 0 0-.9 2.2 5.1 5.1 0 0 0 1 2.7 11.7 11.7 0 0 0 4.5 4c1.7.7 2.4.8 3.2.6a2.8 2.8 0 0 0 1.8-1.3 2.3 2.3 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg>
+        +227 92 08 12 82
+      </span>
+    </div>
+    <div class="abs" id="plat8" style="left:0;right:0;top:1680px;display:flex;justify-content:center;gap:20px">
+      <span class="badge">Manuel papier</span><span class="badge">Android</span><span class="badge">iPhone</span>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const E = {
+  out: x => 1 - Math.pow(1 - x, 3),
+  inOut: x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2,
+  in: x => x * x * x,
+  back: x => { const c1 = 1.4, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); },
+};
+const tw = (t, t0, t1, a, b, e = E.out) => a + (b - a) * e(clamp((t - t0) / (t1 - t0)));
+const life = (t, a, b, fi = .4, fo = .4) => Math.min(tw(t, a, a + fi, 0, 1), 1 - tw(t, b - fo, b, 0, 1, E.in));
+const set = (el, o) => { if (typeof el === 'string') el = $(el); if (!el) return;
+  if (o.op !== undefined) el.style.opacity = o.op;
+  const tr = [];
+  if (o.x !== undefined || o.y !== undefined) tr.push(`translate(${o.x || 0}px,${o.y || 0}px)`);
+  if (o.rz !== undefined) tr.push(`rotate(${o.rz}deg)`);
+  if (o.ry !== undefined) tr.push(`rotateY(${o.ry}deg)`);
+  if (o.s !== undefined) tr.push(`scale(${o.s})`);
+  el.style.transform = tr.join(' ');
+};
+$('brand1').innerHTML = [...'HELP-ME'].map(c => `<span style="display:inline-block">${c}</span>`).join('');
+
+// clips : [dossier, début dans la pub, image de départ, nb d'images]
+const CLIPS = [
+  { d: 'A', t0: 9.6, f0: 1, n: 126, title: 'Un manuel pratique<br>connecté', chip: 'Illustré pas à pas', sub: 'Chaque notion expliquée simplement, avec des captures d’écran.' },
+  { d: 'B', t0: 13.8, f0: 1, n: 54, hold: 16.8, title: 'Un manuel pratique<br>connecté', chip: 'Illustré pas à pas', sub: 'Chaque notion expliquée simplement, avec des captures d’écran.' },
+  { d: 'D', t0: 24.0, f0: 1, n: 114, hold: 28.8, title: 'Chaque leçon a<br>son code-barres', chip: 'Code à scanner', sub: 'Un code imprimé dans la marge ouvre la leçon dans l’application.' },
+  { d: 'C', t0: 33.6, f0: 40, n: 126, hold: 36.0, title: 'Disponible<br>maintenant', chip: 'Manuel + application', sub: '' },
+];
+const pad = n => String(n).padStart(4, '0');
+let lastSrc = '';
+
+const T = 43.2;
+function render(t) {
+  set('gridL', { x: -t * 20 });
+
+  // 1. logo : 0 → 4,8
+  const s1 = life(t, 0, 4.8, .01, .4);
+  set('s1', { op: s1 });
+  if (s1 > 0) {
+    set('rays1', { rz: t * 8, op: tw(t, .3, 1.4, 0, 1) });
+    set('logo1', { s: tw(t, .2, 1.1, 0, 1, E.back), rz: tw(t, .2, 1.1, -120, 0), op: tw(t, .2, .5, 0, 1) });
+    [['ring1', .8], ['ring2', 1.3]].forEach(([id, d]) => { const k = clamp((t - d) / 1.4); set(id, { s: .7 + k * 1.1, op: k > 0 && k < 1 ? (1 - k) * .8 : 0 }); });
+    [...$('brand1').children].forEach((c, i) => set(c, { y: tw(t, 1.4 + i * .08, 2.0 + i * .08, 120, 0, E.back), op: tw(t, 1.4 + i * .08, 1.7 + i * .08, 0, 1) }));
+    set('tag1', { y: tw(t, 2.4, 3.1, 40, 0), op: tw(t, 2.4, 3.0, 0, 1) });
+  }
+
+  // 2. slogan + affiche : 4,8 → 9,6
+  const s2 = life(t, 4.8, 9.6);
+  set('s2', { op: s2 });
+  if (s2 > 0) {
+    set('sl1', { y: tw(t, 5.0, 5.6, 60, 0, E.back), op: tw(t, 5.0, 5.3, 0, 1) });
+    set('sl2', { y: tw(t, 5.9, 6.5, 60, 0, E.back), op: tw(t, 5.9, 6.2, 0, 1) });
+    set('poster', { y: tw(t, 4.8, 5.8, 300, 0), s: 1 + (t - 4.8) * .015, op: tw(t, 4.8, 5.3, 0, 1) });
+    set('redbars', { x: tw(t, 6.6, 7.3, 300, 0) });
+    set('redband', { y: tw(t, 7.0, 7.7, 420, 0) });
+  }
+
+  // 3/5/7 : clips vidéo
+  let clip = null;
+  for (const c of CLIPS) { const end = Math.max(c.t0 + c.n / 30 - (c.f0 - 1) / 30, c.hold || 0); if (t >= c.t0 && t < end) clip = c; }
+  const sv = Math.max(life(t, 9.6, 16.8), life(t, 24.0, 28.8), life(t, 33.6, 36.0, .4, .3));
+  set('sv', { op: sv });
+  if (clip && sv > 0) {
+    const f = Math.min(clip.n, clip.f0 + Math.floor((t - clip.t0) * 30));
+    const src = `clips/${clip.d}/${pad(f)}.jpg`;
+    if (src !== lastSrc) { $('vfg').src = src; $('vbg').src = `clips/${clip.d}bg/${pad(f)}.jpg`; lastSrc = src; }
+    const seg = clip.d === 'B' ? CLIPS[0] : clip;   // A et B forment une seule scène
+    if ($('vt').dataset.k !== seg.d) {
+      $('vt').innerHTML = seg.title; $('vchip').innerHTML = `<span class="pill" style="background:#326FBF;color:#fff">${seg.chip}</span>`;
+      $('vsub').innerHTML = seg.sub; $('vt').dataset.k = seg.d;
+    }
+    const st = seg.t0;
+    set('vt', { y: tw(t, st + .1, st + .6, 50, 0), op: tw(t, st + .1, st + .5, 0, 1) });
+    set('vcard', { s: tw(t, st, st + .7, .85, 1, E.back) * (1 + (t - st) * .006), op: tw(t, st, st + .4, 0, 1) });
+    set('vchip', { s: tw(t, st + .6, st + 1.0, .6, 1, E.back), op: tw(t, st + .6, st + .8, 0, 1) });
+    set('vsub', { y: tw(t, st + .9, st + 1.4, 40, 0), op: tw(t, st + .9, st + 1.3, 0, 1) });
+  }
+
+  // 4. les deux tomes : 16,8 → 24
+  const s4 = life(t, 16.8, 24.0);
+  set('s4', { op: s4 });
+  if (s4 > 0) {
+    const openK = tw(t, 21.4, 22.0, 0, 1, E.inOut);
+    set('t4', { y: tw(t, 16.9, 17.4, 50, 0), op: tw(t, 16.9, 17.3, 0, 1) * (1 - openK) });
+    const flip = tw(t, 19.6, 20.4, 0, 180, E.inOut);
+    set('bk1w', { x: tw(t, 16.9, 17.8, -600, 0), rz: tw(t, 16.9, 17.8, -14, -3), y: Math.sin(t * 2) * 8 - openK * 200, op: 1 - openK });
+    set('bk2w', { x: tw(t, 17.3, 18.2, 600, 0), rz: tw(t, 17.3, 18.2, 14, 3), y: Math.sin(t * 2 + 1) * 8 - openK * 200, op: 1 - openK });
+    set('bk1', { ry: flip }); set('bk2', { ry: flip });
+    set('cap1', { op: tw(t, 18.2, 18.5, 0, 1) }); set('cap2', { op: tw(t, 18.4, 18.7, 0, 1) });
+    set('open1', { x: tw(t, 21.6, 22.3, -1100, 0), rz: tw(t, 21.6, 22.3, -8, -2), op: openK });
+    set('open2', { x: tw(t, 21.9, 22.6, 1100, 0), rz: tw(t, 21.9, 22.6, 8, 2), op: openK });
+    set('t4b', { y: tw(t, 22.3, 22.8, 40, 0), op: tw(t, 22.3, 22.7, 0, 1) });
+  }
+
+  // 6. scan : 28,8 → 33,6
+  const s6 = life(t, 28.8, 33.6);
+  set('s6', { op: s6 });
+  if (s6 > 0) {
+    const toV = tw(t, 30.7, 31.3, 0, 1, E.inOut);
+    set('t6a', { y: tw(t, 28.9, 29.4, 40, 0), op: tw(t, 28.9, 29.3, 0, 1) * (1 - tw(t, 30.5, 30.7, 0, 1)) });
+    set('t6b', { y: tw(t, 30.8, 31.2, 40, 0), op: tw(t, 30.8, 31.1, 0, 1) });
+    set('phone6', { y: tw(t, 28.8, 29.6, 1300, 0) - toV * 200, rz: tw(t, 28.8, 29.6, 10, -3), s: .9 * (1 - toV * .25), op: 1 - toV });
+    set('camImg', { x: Math.sin(t * 3) * 6, y: Math.cos(t * 2.5) * 6 });
+    const sc = clamp((t - 29.6) / 1.0);
+    set('laser', { y: Math.sin(sc * Math.PI * 3) * 110, op: sc > 0 && sc < 1 ? 1 : 0 });
+    $('flash').style.opacity = Math.max(0, 1 - Math.abs(t - 30.6) * 6);
+    set('video6', { s: tw(t, 30.8, 31.5, .3, 1, E.back), op: tw(t, 30.8, 31.1, 0, 1), y: tw(t, 30.8, 31.5, 200, 0) });
+    $('vimg').src = t < 32.0 ? 'img/vid_2025_6000.jpg' : t < 32.8 ? 'img/vid_1003_7000.jpg' : 'img/vid_P001_9000.jpg';
+    $('vbar').style.width = (clamp((t - 31.1) / 2.4) * 100) + '%';
+    set('chip6', { s: tw(t, 31.4, 31.8, .6, 1, E.back), op: tw(t, 31.4, 31.6, 0, 1) });
+    set('t6c', { y: tw(t, 31.7, 32.2, 40, 0), op: tw(t, 31.7, 32.1, 0, 1) });
+  }
+
+  // 7b. photo d'événement : 36 → 38,4
+  const s7 = life(t, 36.0, 38.4, .3, .35);
+  set('s7', { op: s7 });
+  if (s7 > 0) {
+    set('evt', { s: tw(t, 36.0, 36.6, .9, 1, E.back) * (1 + (t - 36) * .02), rz: tw(t, 36.0, 36.6, -4, -1.5), op: tw(t, 36.0, 36.3, 0, 1) });
+    set('t7', { y: tw(t, 36.4, 36.9, 40, 0), op: tw(t, 36.4, 36.8, 0, 1) });
+  }
+
+  // 8. fin : 38,4 → 43,2
+  const s8 = tw(t, 38.4, 38.8, 0, 1);
+  set('s8', { op: s8 });
+  if (s8 > 0) {
+    set('rays8', { rz: -t * 8, op: tw(t, 38.6, 39.4, 0, 1) });
+    set('disc8', { s: tw(t, 38.4, 39.3, .4, 1, E.back), op: tw(t, 38.4, 38.8, 0, 1) });
+    set('learner8', { y: tw(t, 38.5, 39.4, 200, 0) + Math.sin(t * 2) * 6, op: tw(t, 38.5, 38.9, 0, 1) });
+    set('logoRow8', { s: tw(t, 39.2, 39.7, .6, 1, E.back), op: tw(t, 39.2, 39.4, 0, 1) });
+    set('tag8', { y: tw(t, 39.5, 39.9, 30, 0), op: tw(t, 39.5, 39.8, 0, 1) });
+    set('cta8', { s: tw(t, 39.9, 40.3, .6, 1, E.back), op: tw(t, 39.9, 40.1, 0, 1) });
+    set('wa8', { s: tw(t, 40.3, 40.7, .6, 1, E.back) * (t > 41 ? 1 + .03 * Math.sin((t - 41) * 6) : 1), op: tw(t, 40.3, 40.5, 0, 1) });
+    set('plat8', { y: tw(t, 40.7, 41.1, 30, 0), op: tw(t, 40.7, 41.0, 0, 1) });
+  }
+  document.body.style.filter = t > 42.6 ? `brightness(${1 - (t - 42.6) / .6})` : 'none';
+}
+window.render = render;
+render(0);
+</script>
+</body>
+</html>

@@ -28,3 +28,21 @@ ffmpeg -framerate 30 -i frames/%05d.jpg -i music_afro.wav -c:v libx264 -crf 19 -
 ```
 
 Les textes, couleurs et durées se modifient dans `promo.html` (fonction `render(t)`, temps en secondes).
+
+## Version « Manuel » (HELP-ME_pub_manuel.mp4, 43,2 s)
+
+Présente les deux manuels avec les photos fournies et des passages de la vidéo du manuel (VID-20261221-WA0281.mp4).
+
+- Page : `promo2.html` ; musique : `music_manuel.py` (même style éducatif, 18 mesures à 100 BPM).
+- Images recadrées : `img/m_*.jpg` (couvertures vertes et bleues, pages ouvertes, affiche, photo d'événement).
+- Les passages vidéo ne sont pas versionnés. Pour les recréer (dossier `clips/`, depuis la vidéo source `SRC`) :
+
+```bash
+for c in "A 0.4 4.2" "B 6.4 1.8" "C 8.5 5.5" "D 20.2 3.8"; do set -- $c; mkdir -p clips/$1 clips/$1bg
+  ffmpeg -ss $2 -t $3 -i SRC -vf "fps=30,scale=1000:-2" -q:v 3 clips/$1/%04d.jpg
+  ffmpeg -ss $2 -t $3 -i SRC -vf "fps=30,crop=405:720,scale=1080:1920,gblur=sigma=40,eq=brightness=0.04:saturation=0.8" -q:v 5 clips/$1bg/%04d.jpg
+done
+python3 music_manuel.py
+PAGE=promo2.html node render.js fr2 30 0 43.2
+ffmpeg -framerate 30 -i fr2/%05d.jpg -i music_manuel.wav -c:v libx264 -crf 20 -pix_fmt yuv420p -c:a aac -shortest HELP-ME_pub_manuel.mp4
+```

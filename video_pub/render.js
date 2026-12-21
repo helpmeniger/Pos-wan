@@ -5,7 +5,7 @@ const fs = require('fs');
   fs.mkdirSync(out, { recursive: true });
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
-  await p.goto('file://' + __dirname + '/index.html');
+  await p.goto('file://' + __dirname + '/' + (process.env.PAGE||'index.html'));
   await p.evaluate(() => document.fonts.ready);
   if (process.env.CALM) await p.evaluate(() => { window.CALM = true; });
   await p.waitForTimeout(800);
