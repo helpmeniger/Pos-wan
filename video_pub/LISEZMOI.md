@@ -1,5 +1,9 @@
 # Vidéo publicitaire HELP-ME
 
+`HELP-ME_pub_educatif.mp4` : version calme « éducative » (38,4 s), musique originale `music_edu.py`
+(100 BPM, do majeur : piano doux, glockenspiel, cordes pincées, rythme discret), sans secousses ni flashs
+(render.js avec SCALE=1.2 et CALM=1). `musique_educative_HELP-ME.mp3` : la musique seule.
+
 `HELP-ME_pub_afropop.mp4` : version afro-pop douce (38,4 s), musique originale `music_afropop.py`
 (100 BPM, ré bémol majeur, guitare highlife, voix « ooh », piano électrique, percussions légères) ;
 la vidéo est ralentie (variable SCALE=1.2 pour render.js). `musique_afropop_HELP-ME.mp3` : la musique seule.

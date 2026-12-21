@@ -7,6 +7,7 @@ const fs = require('fs');
   const p = await b.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
   await p.goto('file://' + __dirname + '/index.html');
   await p.evaluate(() => document.fonts.ready);
+  if (process.env.CALM) await p.evaluate(() => { window.CALM = true; });
   await p.waitForTimeout(800);
   const F = +fps;
   const frames = only ? only.split(',').map(Number) : null;

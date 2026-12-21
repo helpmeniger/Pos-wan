@@ -380,11 +380,12 @@ function render(t) {
   let sh = 0, pz = 0;
   [4.0, 8.0, 14.4, 24.0, 28.0].forEach(h => { const d = t - h; if (d >= 0 && d < .5) { sh += (1 - d / .5) * 16; pz += (1 - E.out(d / .35 > 1 ? 1 : d / .35)) * .045; } });
   [0, 1, 2, 3, 3.5, 3.75].forEach(h => { const d = t - h; if (d >= 0 && d < .25) sh += (1 - d / .25) * 6; });
+  if (window.CALM) { sh = 0; pz = 0; }
   $('stage').style.transform = `translate(${Math.sin(t * 91) * sh}px, ${Math.cos(t * 77) * sh}px) scale(${1 + pz})`;
 
   // transitions : flash blanc sur les changements forts
   const flashes = [4.0, 8.0, 24.0, 28.0];
-  $('flashAll').style.opacity = Math.max(0, ...flashes.map(f => .55 - Math.abs(t - f) * 4));
+  $('flashAll').style.opacity = window.CALM ? 0 : Math.max(0, ...flashes.map(f => .55 - Math.abs(t - f) * 4));
   // fondu final
   if (t > 31.4) $('flashAll').style.opacity = 0;
   document.body.style.filter = t > 31.5 ? `brightness(${1 - (t - 31.5) / .5})` : 'none';
