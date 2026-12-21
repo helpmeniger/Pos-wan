@@ -27,3 +27,26 @@ jobs:
             -destination 'generic/platform=iOS Simulator' \
             -skipPackagePluginValidation -skipMacroValidation \
             build CODE_SIGNING_ALLOWED=NO | tail -n 200
+      - name: Screenshots (iPhone simulator)
+        working-directory: app_ios
+        run: |
+          set -o pipefail
+          SIM=$(xcrun simctl list devices available | grep -m1 -oE 'iPhone 1[5-7][^(]*\(([0-9A-F-]+)\)' | grep -oE '[0-9A-F-]{36}')
+          echo "Simulator: $SIM"
+          xcodebuild -project HelpMe.xcodeproj -scheme HelpMe -destination "id=$SIM" -derivedDataPath dd \
+            -skipPackagePluginValidation -skipMacroValidation build CODE_SIGNING_ALLOWED=NO | tail -n 5
+          xcrun simctl boot "$SIM" || true
+          xcrun simctl bootstatus "$SIM" -b
+          xcrun simctl install "$SIM" dd/Build/Products/Debug-iphonesimulator/HelpMe.app
+          mkdir -p shots
+          for p in opening login start; do
+            xcrun simctl terminate "$SIM" com.hightechniger.helpme || true
+            xcrun simctl launch "$SIM" com.hightechniger.helpme -hmPreview $p -first_launch_done YES
+            sleep 6
+            xcrun simctl io "$SIM" screenshot shots/$p.png
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-screenshots
+          path: app_ios/shots/*.png
+          retention-days: 14

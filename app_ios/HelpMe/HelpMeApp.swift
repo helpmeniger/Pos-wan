@@ -40,17 +40,39 @@ enum FirebaseBoot {
 
 struct RootView: View {
     @EnvironmentObject var session: Session
+    /// l'écran d'accueil (bouton Commencer) s'affiche à chaque ouverture, comme sur Android
+    @State private var started = false
 
     var body: some View {
+        Group {
+            if let preview = UserDefaults.standard.string(forKey: "hmPreview") {
+                // captures d'écran automatiques (lancement avec « -hmPreview opening|login|start »)
+                switch preview {
+                case "opening": OpeningView()
+                case "login": LoginView()
+                default: StartView {}
+                }
+            } else {
+                screen
+            }
+        }
+        .onChange(of: session.state) { s in if s != .signedIn { started = false } }
+    }
+
+    @ViewBuilder private var screen: some View {
         switch session.state {
         case .loading:
-            ProgressView("Ouverture de votre espace…")
+            OpeningView()
         case .noConfig:
             ConfigMissingView()
         case .signedOut:
             LoginView()
         case .signedIn:
-            HomeView()
+            if started {
+                HomeView().transition(.opacity)
+            } else {
+                StartView { withAnimation(.easeInOut(duration: 0.3)) { started = true } }
+            }
         }
     }
 }
