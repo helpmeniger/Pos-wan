@@ -13,7 +13,7 @@ const fs = require('fs');
   const list = frames || [...Array(Math.round((+to - +from) * F)).keys()].map(i => +from + i / F);
   let n = 0;
   for (const t of list) {
-    await p.evaluate(t => window.render(t), t);
+    await p.evaluate(t => window.render(t), t / (+process.env.SCALE || 1));
     const name = frames ? `t_${t}` : String(Math.round(t * F)).padStart(5, '0');
     await p.screenshot({ path: `${out}/${name}.jpg`, type: 'jpeg', quality: 92 });
     n++;

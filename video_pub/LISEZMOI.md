@@ -1,5 +1,9 @@
 # Vidéo publicitaire HELP-ME
 
+`HELP-ME_pub_afropop.mp4` : version afro-pop douce (38,4 s), musique originale `music_afropop.py`
+(100 BPM, ré bémol majeur, guitare highlife, voix « ooh », piano électrique, percussions légères) ;
+la vidéo est ralentie (variable SCALE=1.2 pour render.js). `musique_afropop_HELP-ME.mp3` : la musique seule.
+
 `HELP-ME_pub_afro.mp4` : version épique avec musique originale afro (`music_afro.py`, 120 BPM :
 tambours d'ouverture, log drum, congas, marimba, chœurs et braams de cinéma) ; `musique_afro_HELP-ME.mp3` : la musique seule.
 
