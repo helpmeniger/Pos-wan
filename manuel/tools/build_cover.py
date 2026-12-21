@@ -36,7 +36,9 @@ html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .front .t2 { font: 400 11pt Inter, sans-serif; color: #2E74B5; letter-spacing: .25em; margin-top: 3pt; }
 .front .tome { display: inline-block; margin-top: 7pt; background: #2E74B5; color: #fff; font: 800 8pt Inter, sans-serif; letter-spacing: .15em; padding: 2pt 10pt; border-radius: 10pt; }
 .front .sub { font: 400 9pt/1.35 'Garamond HM', serif; color: #2E74B5; margin-top: 8pt; }
-.front .photo { position: absolute; left: 50%; transform: translateX(-42%); top: 150pt; height: 172pt; }
+/* photo agrandie : la marge blanche de l'image (haut et bas) est masquée pour que la personne occupe l'espace libre */
+.front .photobox { position: absolute; left: 0; right: 0; top: 150pt; height: 195pt; overflow: hidden; }
+.front .photo { position: absolute; left: 50%; transform: translateX(-47%); top: -83pt; height: 324pt; }
 .front .ai { position: absolute; left: 20pt; top: 160pt; width: 64pt; height: 64pt; border-radius: 50%; background: #6D35D6; color: #fff; text-align: center; font: 800 7pt/1.15 Inter, sans-serif; display: flex; align-items: center; justify-content: center; flex-direction: column; box-shadow: 0 2pt 6pt rgba(0,0,0,.2); }
 .front .ai b { font-size: 17pt; line-height: 1; }
 .front .bottom { position: absolute; left: 18pt; right: 18pt; bottom: 28pt; text-align: center; }
@@ -62,7 +64,7 @@ def spread(t):
     <div class="corner">{LOGO}</div>
     <div class="title"><div class="t1">APPRENDRE<br>L’INFORMATIQUE</div><div class="t2">DE BUREAU</div>
       <div class="sub">{t["sub"]}</div></div>
-    <img class="photo" src="../assets/img/cover_x11.png">
+    <div class="photobox"><img class="photo" src="../assets/img/cover_x11.png"></div>
     
     <div class="bottom"><div class="ce">COURS ET EXERCICES</div></div>
     <div class="ed"><b>1</b>ÉDITION</div>
