@@ -15,6 +15,7 @@ const fs = require('fs');
   let n = 0;
   for (const t of list) {
     await p.evaluate(t => window.render(t), t / (+process.env.SCALE || 1));
+    await p.waitForFunction(() => [...document.images].every(i => i.complete));
     const name = frames ? `t_${t}` : String(Math.round(t * F)).padStart(5, '0');
     await p.screenshot({ path: `${out}/${name}.jpg`, type: 'jpeg', quality: 92 });
     n++;

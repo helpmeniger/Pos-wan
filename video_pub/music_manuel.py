@@ -1,7 +1,7 @@
 # Musique originale « éducative » pour la pub HELP-ME : calme, positive, légère.
-# 100 BPM, do majeur, piano doux, glockenspiel, cordes pincées, petit rythme discret. 43,2 s = 18 mesures (version « manuel »).
+# 100 BPM, do majeur, piano doux, glockenspiel, cordes pincées, petit rythme discret. 52,8 s = 22 mesures (version « manuel » avec les nouveautés 2026).
 import numpy as np, wave
-SR = 44100; BPM = 100; BEAT = 60 / BPM; BAR = 4 * BEAT; T = 18 * BAR; N = int(SR * T)
+SR = 44100; BPM = 100; BEAT = 60 / BPM; BAR = 4 * BEAT; T = 22 * BAR; N = int(SR * T)
 rng = np.random.default_rng(21)
 out = np.zeros((N, 2)); rev = np.zeros((N, 2))
 
@@ -63,12 +63,12 @@ CH = [[60, 64, 67], [59, 62, 67], [57, 60, 64], [57, 60, 65]]
 ROOT = [48, 47, 45, 41]
 def sect(bar):
     if bar < 2: return 'intro'
-    if bar < 12: return 'main'
-    if bar < 13: return 'scan'
-    if bar < 16: return 'main2'
+    if bar < 16: return 'main'
+    if bar < 17: return 'scan'
+    if bar < 20: return 'main2'
     return 'outro'
 
-for bar in range(18):
+for bar in range(22):
     c = CH[bar % 4]; r = ROOT[bar % 4]; s = sect(bar)
     # piano : accord sur 1, rappels doux sur 2.5 et 4
     add(piano([r + 12] + c, BAR * .9, 1), bt(bar, 0), .42, -.2, .35)
@@ -87,20 +87,22 @@ M1 = [(0, 76), (1, 74), (1.5, 72), (2, 74), (3, 79)]
 M2 = [(0, 74), (1, 72), (1.5, 71), (2, 72), (3, 67)]
 M3 = [(0, 72), (1, 74), (2, 76), (2.5, 79), (3, 81)]
 M4 = [(0, 77), (1, 76), (2, 72), (3, 74)]
-for start in (4, 8, 12):
+for start in (4, 8, 12, 16):
     for k, mm in enumerate((M1, M2, M3, M4)):
         bar = start + k
-        if bar == 12 or bar > 15: continue
+        if bar == 16 or bar > 19: continue
         for b, m in mm: add(glock(m), bt(bar, b), .55, .25, .5)
 # intro et fin : motif simple
 for b, m in [(0, 72), (1, 76), (2, 79), (3, 84)]: add(glock(m), bt(0, b) + .1, .25, -.2, .6)
 for b, m in [(0, 79), (1, 76), (2, 72), (3, 74)]: add(glock(m), bt(1, b) + .1, .22, .2, .6)
-add(glock(84, 3), bt(16, 0), .3, 0, .7); add(piano([48, 60, 64, 67, 72], BAR * 1.6), bt(16, 0), .55, 0, .5)
-for b, m in [(0, 79), (1, 76), (2, 72), (3, 74)]: add(glock(m), bt(17, b) + .1, .18, .2, .6)
+add(glock(84, 3), bt(20, 0), .3, 0, .7); add(piano([48, 60, 64, 67, 72], BAR * 1.6), bt(20, 0), .55, 0, .5)
+for b, m in [(0, 79), (1, 76), (2, 72), (3, 74)]: add(glock(m), bt(21, b) + .1, .18, .2, .6)
 
 # effets discrets, calés sur les scènes de la vidéo (temps × 1,2)
-for t0 in (4.8, 9.6, 16.8, 24.0, 28.8, 33.6, 38.4): add(swell(.8), t0 - .6, .5)
-add(chime(), 30.6, .35, 0, .5)      # le code est reconnu
+for t0 in (4.8, 9.6, 16.8, 24.0, 28.8, 33.6, 38.4, 43.2, 48.0): add(swell(.8), t0 - .6, .5)
+add(chime(), 40.2, .35, 0, .5)
+add(chime(), 26.0, .25, .2, .5)      # badge « NOUVEAU »
+for i in range(5): add(glock(84 + (0, 2, 4, 7, 9)[i]), 29.0 + i * .85, .12, .3, .5)   # pages      # le code est reconnu
 
 # mixage : réverbération légère, volume doux
 L = int(1.8 * SR); tr = np.arange(L) / SR
