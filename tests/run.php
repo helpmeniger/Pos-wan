@@ -5059,6 +5059,110 @@ test('Boutique en ligne 1.3 : couleur, page article et référencement Google, d
     setting_set('shop_google_verify', '');
 });
 
+test('Boutique en ligne 1.4 : vitrine (bandeau, engagements, collections, blocs), images envoyées, adresse web contrôlée, modèle .zip', function () use ($B) {
+    actingAs('admin');
+    $VT = Addons\Boutique\ShopVitrine::class;
+    $cat = DB::insert('categories', ['name' => 'Perruques test']);
+    // Image de test (JPEG) fabriquée sur place
+    $mk = function (int $w, int $h, array $rgb): string {
+        $im = imagecreatetruecolor($w, $h);
+        imagefill($im, 0, 0, imagecolorallocate($im, ...$rgb));
+        $f = tempnam(sys_get_temp_dir(), 'vti') . '.jpg';
+        imagejpeg($im, $f, 90);
+        return $f;
+    };
+    $jpg = $mk(900, 700, [110, 20, 40]);
+    $v = new Http();
+    ok(!str_contains($v->req('GET', "$B/boutique")['body'], 'vt-hero'), 'sans vitrine : bandeau simple');
+
+    // Écran de composition, enregistrement avec images (fichier) et textes
+    $g = new Http();
+    $g->login($B, 'admin', 'Essai-Niamey-2026');
+    $page = $g->req('GET', "$B/boutique-admin/vitrine");
+    ok($page['code'] === 200 && str_contains($page['body'], 'Bandeau principal') && str_contains($page['body'], 'Perruques test') && str_contains($page['body'], 'adresse web d\'une image'), 'écran de la vitrine');
+    $tk = $g->token("$B/boutique-admin/vitrine");
+    $r = $g->req('POST', "$B/boutique-admin/vitrine", ['_csrf' => $tk, 'on' => '1', 'style' => 'elegant', 'accent' => '#C9A24A', 'bg' => '#fbf4ee',
+        'hero[title]' => 'La Cour des', 'hero[script]' => 'Divas', 'hero[text]' => 'Rejoignez la communauté <b>et</b> sublimez votre beauté.', 'hero[button]' => 'Découvrir',
+        'hero_img' => new CURLFile($jpg, 'image/jpeg', 'diva.jpg'),
+        'badges[0][icon]' => 'truck', 'badges[0][text]' => 'Livraison rapide', 'badges[1][icon]' => 'evil"><script>', 'badges[1][text]' => 'Paiement sécurisé', 'badges[2][icon]' => 'star', 'badges[2][text]' => '',
+        'collections[0][label]' => 'Perruques & Tissages', 'collections[0][cat]' => (string) $cat, 'col_img_0' => new CURLFile($jpg, 'image/jpeg', 'p.jpg'),
+        'collections[1][label]' => 'Sacs', 'collections[1][cat]' => '999999',
+        'promos[0][title]' => 'Shoppe ta nouvelle identité', 'promos[0][text]' => 'Nos perruques', 'promos[0][button]' => 'Découvrir', 'promos[0][link]' => 'cat:' . $cat,
+        'promos[1][title]' => 'Produits beauté', 'promos[1][button]' => 'Commander', 'promos[1][link]' => 'javascript:alert(1)',
+        'promos[2][title]' => 'Image distante refusée', 'promo_img_2_url' => 'http://127.0.0.1/x.jpg',
+        'footer[script]' => 'À une beauté royale à portée de main.', 'footer[info_title]' => 'Pour le Niger :', 'footer[info]' => 'Colis livrés en point relais.', 'footer[sign]' => 'La Cour des Divas']);
+    eq(302, $r['code'], 'vitrine enregistrée');
+    setting('__reset');
+    $vt = $VT::get();
+    ok($vt['on'] && $vt['accent'] === '#c9a24a' && $vt['hero']['title'] === 'La Cour des' && preg_match('#^boutique/vitrine/[a-f0-9]{32}\.jpg$#', (string) $vt['hero']['img']) === 1, 'textes, couleur et photo du bandeau');
+    ok(is_file(UPLOADS_PATH . '/' . $vt['hero']['img']) && getimagesize(UPLOADS_PATH . '/' . $vt['hero']['img'])[0] === 900, 'photo ré-encodée et gardée');
+    eq(2, count($vt['badges']), 'engagement vide ignoré');
+    eq('star', $vt['badges'][1]['icon'], 'icône inconnue remplacée');
+    ok($vt['collections'][0]['cat'] === $cat && $vt['collections'][1]['cat'] === null && $vt['collections'][0]['img'] !== null, 'collections : catégorie contrôlée, image');
+    ok($vt['promos'][0]['link'] === 'cat:' . $cat && $vt['promos'][1]['link'] === 'catalog' && $vt['promos'][2]['img'] === null, 'blocs : lien contrôlé, image du réseau local refusée');
+    ok(str_contains($g->req('GET', "$B/boutique-admin/vitrine")['body'], 'réseau local'), 'avertissement : image refusée expliquée');
+
+    // Page publique
+    $home = $v->req('GET', "$B/boutique")['body'];
+    ok(str_contains($home, 'class="shop vt vt-elegant"') && str_contains($home, '--vt-accent:#c9a24a;'), 'vitrine : style et couleurs sur la page');
+    ok(str_contains($home, 'vt-hero') && str_contains($home, '<span class="vt-script vt-in" style="--d:.45s">Divas</span>') && str_contains($home, '/media/boutique/vitrine/'), 'bandeau avec photo servie par la boutique');
+    ok(str_contains($home, 'Rejoignez la communauté &lt;b&gt;et&lt;/b&gt;') && !str_contains($home, '<script>alert') && !str_contains($home, 'evil'), 'textes échappés');
+    ok(str_contains($home, 'data-go-cat="' . $cat . '"') && str_contains($home, 'Perruques &amp; Tissages') && str_contains($home, 'bi-truck'), 'collections reliées à la catégorie, engagements');
+    ok(str_contains($home, 'À une beauté royale') && str_contains($home, 'id="catalogue"') && !str_contains($home, 'class="shop-hero"'), 'pied de page, catalogue gardé, ancien bandeau remplacé');
+    ok(str_contains($v->req('GET', "$B/boutique/panier")['body'], 'vt-foot'), 'pied de vitrine sur les autres pages');
+    $css = $v->req('GET', "$B/assets/addons/boutique/shop.css")['body'];
+    ok(str_contains($css, 'fonts/GreatVibes.woff2') && str_contains($css, 'prefers-reduced-motion'), 'polices intégrées, animations réduites sur demande');
+    $font = $v->req('GET', "$B/assets/addons/boutique/fonts/PlayfairDisplay.woff2");
+    ok($font['code'] === 200 && str_starts_with($font['body'], 'wOF2'), 'police servie par la boutique (aucune ressource externe)');
+
+    // Adresse web : contrôles avant tout téléchargement
+    foreach (['ftp://exemple.org/a.jpg', 'file:///etc/passwd', 'http://localhost/a.jpg', 'http://10.0.0.5/a.jpg', 'http://169.254.169.254/latest', 'http://[::1]/a.jpg', 'https://user:pw@exemple.org/a.jpg', 'https://8.8.8.8:22/a.jpg'] as $bad) {
+        throws(fn () => $VT::checkUrl($bad), '');
+    }
+    eq('8.8.8.8', $VT::checkUrl('https://8.8.8.8/logo.png')[2], 'adresse publique acceptée');
+    // Un faux fichier image est refusé
+    $txt = tempnam(sys_get_temp_dir(), 'vtt');
+    file_put_contents($txt, '<?php echo 1;');
+    throws(fn () => $VT::fromFile($txt, 600), 'pas une image');
+
+    // Chemin d'image imposé par un formulaire : seulement des fichiers de la vitrine
+    $VT::save(['on' => true, 'hero' => ['title' => 'X', 'img' => '../../config/app.php'], 'collections' => [['label' => 'A', 'img' => 'products/x.jpg']]]);
+    $vt2 = $VT::get();
+    ok($vt2['hero']['img'] === null && $vt2['collections'][0]['img'] === null, 'chemins étrangers refusés');
+
+    // Modèle : export puis import (images ré-encodées, catégorie retrouvée par son nom)
+    $VT::save($vt);
+    $zip = $VT::export();
+    $z = new ZipArchive();
+    $z->open($zip);
+    $js = json_decode((string) $z->getFromName('vitrine.json'), true);
+    ok($js['format'] === 'pos-marwa-vitrine' && $z->numFiles === 3 && $js['vitrine']['collections'][0]['cat_name'] === 'Perruques test', 'export : textes, 2 images, nom de catégorie');
+    $z->close();
+    setting_set('shop_vitrine', '');
+    $files = glob(UPLOADS_PATH . '/boutique/vitrine/*');
+    foreach ($files as $f) { @unlink($f); }
+    eq(2, $VT::import($zip), 'import : 2 images');
+    $vt3 = $VT::get();
+    ok($vt3['hero']['script'] === 'Divas' && $vt3['collections'][0]['cat'] === $cat && $vt3['hero']['img'] !== null && is_file(UPLOADS_PATH . '/' . $vt3['hero']['img']), 'vitrine importée');
+    $bad = tempnam(sys_get_temp_dir(), 'vtz');
+    $z = new ZipArchive();
+    $z->open($bad, ZipArchive::OVERWRITE);
+    $z->addFromString('readme.txt', 'x');
+    $z->close();
+    throws(fn () => $VT::import($bad), 'pas un modèle');
+    $ex = $g->req('GET', "$B/boutique-admin/vitrine/export");
+    ok($ex['code'] === 200 && str_contains($ex['headers'], 'application/zip') && str_starts_with($ex['body'], 'PK'), 'export téléchargé depuis l\'écran');
+    $c = new Http();
+    $c->login($B, 'caissier', 'Mot-de-passe-2026');
+    eq(403, $c->req('GET', "$B/boutique-admin/vitrine")['code'], 'caissier : pas d\'accès à la vitrine');
+
+    // Vitrine désactivée : bandeau simple de retour, images supprimées quand elles ne servent plus
+    setting_set('shop_vitrine', '');
+    ok(str_contains($v->req('GET', "$B/boutique")['body'], 'class="shop-hero"'), 'vitrine retirée : bandeau simple');
+    foreach ([$jpg, $txt, $zip, $bad] as $f) { @unlink($f); }
+    DB::run('DELETE FROM categories WHERE id = ?', [$cat]);
+});
+
 test('Module Doublons : détection (accents, casse, espaces), comparaison, fusion du stock, des lots et des ventes', function () {
     actingAs('admin');
     eq(['0001_doublons'], App\Core\Addons::install('doublons', false), 'installation');

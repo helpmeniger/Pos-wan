@@ -45,6 +45,29 @@ ne prolongent pas la session et ne sont jamais mises en cache. Rien à régler d
   de face, fond uni) ; des articles presque identiques peuvent être confondus.
 - **Historique** : commandes passées sur l'appareil rattachées au compte (lien secret + même numéro de téléphone).
 
+## Vitrine aux couleurs de l'entreprise (1.4.0)
+
+Menu **Boutique en ligne → Vitrine (page d'accueil)** (droit « Réglages de la boutique ») :
+
+1. **Style et couleurs** : activer la vitrine, style Élégant ou Moderne, couleur d'accent (dorures) et fond clair.
+   La couleur principale reste celle des Réglages.
+2. **Bandeau principal** : photo, titre, mot en écriture dorée, phrase, texte du bouton.
+3. **Engagements** (4) : icône + texte.
+4. **Collections** (8) : nom, image, catégorie ouverte au clic.
+5. **Blocs promotionnels** (4) : titre, texte, bouton, lien (catégorie, catalogue ou WhatsApp), photo.
+6. **Pied de page** : phrase dorée, information (livraison, point relais), signature.
+
+Chaque image s'ajoute par **fichier** (galerie ou appareil photo sur téléphone) ou par **adresse web** : clic droit
+sur une image en ligne → « Copier l'adresse de l'image », puis coller. Le serveur télécharge l'image, la vérifie,
+la ré-encode et la garde (les pages de la boutique n'affichent jamais d'image d'un autre site). N'utilisez que des
+images dont vous avez le droit d'usage : vos photos, ou des banques d'images libres de droits.
+
+**Modèle (.zip)** : « Exporter la vitrine » pour la sauvegarder ou la recopier sur une autre installation, « Importer »
+pour la reprendre (les collections sont reliées aux catégories de même nom).
+
+Polices : Playfair Display et Great Vibes (SIL Open Font License 1.1, fichiers `public/fonts/OFL-*.txt`), servies par
+la boutique elle-même.
+
 ## Sécurité
 Pas de compte client ni de paiement en ligne : le paiement se fait au retrait ou à la livraison.
 Anti-robot (champ piège), 6 commandes par heure au plus par connexion, médicaments sur

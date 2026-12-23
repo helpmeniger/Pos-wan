@@ -10,6 +10,15 @@
   const json = (id) => { const el = document.getElementById(id); try { return el ? JSON.parse(el.textContent) : null; } catch (e) { return null; } };
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
+  // Vitrine (1.4) : apparition douce des sections au défilement. Sans IntersectionObserver, ou si le visiteur
+  // a demandé moins d'animations, tout reste simplement visible.
+  const rvEls = $$('[data-rv]');
+  if (rvEls.length && 'IntersectionObserver' in window && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+    document.documentElement.classList.add('rv-on');
+    const io = new IntersectionObserver((ents) => ents.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }), { rootMargin: '0px 0px -24px 0px', threshold: 0 });
+    rvEls.forEach((el) => io.observe(el));
+  }
+
   // Impression du reçu (aucun script en ligne : CSP)
   $$('[data-print]').forEach((b) => b.addEventListener('click', () => window.print()));
 
@@ -202,6 +211,14 @@
       if (state.photo) { state.photo = null; const pn = $('[data-photo-panel]'); if (pn) { pn.hidden = true; pn.innerHTML = ''; } }
       state.cat = Number(b.dataset.cat) || 0; render();
     }));
+    // Vitrine : collections et blocs promotionnels → catalogue filtré sur la catégorie, avec défilement doux
+    const goList = (cat) => {
+      const btn = cat ? $(`.shop-cats [data-cat="${cat}"]`) : $('.shop-cats [data-cat=""]');
+      if (btn) btn.click(); else { state.cat = cat || 0; state.photo = null; render(); }
+      const target = document.getElementById('catalogue');
+      if (target) target.scrollIntoView({ behavior: window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    };
+    $$('[data-go-cat],[data-go]').forEach((a) => a.addEventListener('click', (ev) => { ev.preventDefault(); goList(Number(a.dataset.goCat) || 0); }));
     let qt = null;
     $$('[data-search]').forEach((inp) => inp.addEventListener('input', () => {
       $$('[data-search]').forEach((o) => { if (o !== inp) o.value = inp.value; });

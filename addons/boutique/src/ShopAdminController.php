@@ -171,6 +171,94 @@ final class ShopAdminController extends Controller
         redirect('/boutique-admin/reglages');
     }
 
+    // ------------------------------------------------------------------ vitrine (page d'accueil de la boutique)
+
+    public function vitrine(): void
+    {
+        $cats = DB::all('SELECT id, name, parent_id FROM categories WHERE active = 1 ORDER BY sort_order, name');
+        view('boutique::admin_vitrine', ['title' => 'Boutique en ligne : vitrine', 'v' => ShopVitrine::get(), 'cats' => $cats, 'shopUrl' => $this->shopUrl(),
+            'color' => ShopService::setting('color', '#0d6efd'), 'scripts' => ['addons/boutique/shop-admin.js']]);
+    }
+
+    public function vitrineSave(): void
+    {
+        $errors = [];
+        $old = ShopVitrine::get();
+        // Image d'un bloc : nouveau fichier, sinon adresse web, sinon image actuelle (ou retirée)
+        $pick = function (string $key, ?string $current, int $dim, string $label) use (&$errors): ?string {
+            if (Request::input($key . '_del') === '1') {
+                return null;
+            }
+            try {
+                $f = $_FILES[$key] ?? null;
+                if (is_array($f) && ($f['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+                    return ShopVitrine::upload($f, $dim);
+                }
+                $url = trim(Request::str($key . '_url'));
+                if ($url !== '') {
+                    return ShopVitrine::fromUrl($url, $dim);
+                }
+            } catch (\App\Core\BusinessException $e) {
+                $errors[] = $label . ' : ' . $e->getMessage();
+            }
+            return $current;
+        };
+        $in = ['on' => Request::input('on') === '1', 'style' => Request::str('style'), 'accent' => Request::str('accent'), 'bg' => Request::str('bg'),
+            'hero' => (array) Request::input('hero', []), 'footer' => (array) Request::input('footer', []),
+            'badges' => array_values((array) Request::input('badges', [])), 'collections' => [], 'promos' => []];
+        $in['hero']['img'] = $pick('hero_img', $old['hero']['img'], 1600, 'Photo du bandeau');
+        foreach (array_slice(array_values((array) Request::input('collections', [])), 0, ShopVitrine::MAX_COLLECTIONS) as $i => $c) {
+            $c = (array) $c;
+            $c['img'] = $pick('col_img_' . $i, $old['collections'][$i]['img'] ?? null, 600, 'Collection ' . ($i + 1));
+            $in['collections'][] = $c;
+        }
+        foreach (array_slice(array_values((array) Request::input('promos', [])), 0, ShopVitrine::MAX_PROMOS) as $i => $c) {
+            $c = (array) $c;
+            $c['img'] = $pick('promo_img_' . $i, $old['promos'][$i]['img'] ?? null, 1000, 'Bloc ' . ($i + 1));
+            $in['promos'][] = $c;
+        }
+        ShopVitrine::save($in);
+        Audit::log('shop.vitrine');
+        if ($errors) {
+            flash('warning', 'Vitrine enregistrée, mais certaines images n\'ont pas pu être ajoutées : ' . implode(' · ', $errors));
+        } else {
+            flash('success', 'Vitrine enregistrée.');
+        }
+        redirect('/boutique-admin/vitrine');
+    }
+
+    public function vitrineExport(): void
+    {
+        $file = ShopVitrine::export();
+        Audit::log('shop.vitrine_export');
+        header('Content-Type: application/zip');
+        header('Content-Disposition: attachment; filename="vitrine-boutique-' . date('Y-m-d') . '.zip"');
+        header('Content-Length: ' . filesize($file));
+        readfile($file);
+        @unlink($file);
+        exit;
+    }
+
+    public function vitrineImport(): void
+    {
+        $f = $_FILES['modele'] ?? null;
+        try {
+            if (!is_array($f) || ($f['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+                throw new \App\Core\BusinessException('Choisissez le fichier .zip du modèle de vitrine.');
+            }
+            if ($f['size'] > 40 * 1048576 || strtolower(pathinfo((string) $f['name'], PATHINFO_EXTENSION)) !== 'zip') {
+                throw new \App\Core\BusinessException('Le modèle doit être un fichier .zip de moins de 40 Mo.');
+            }
+            $n = ShopVitrine::import($f['tmp_name']);
+        } catch (\App\Core\BusinessException $e) {
+            flash('danger', $e->getMessage());
+            redirect('/boutique-admin/vitrine');
+        }
+        Audit::log('shop.vitrine_import', null, null, ['images' => $n]);
+        flash('success', 'Modèle de vitrine importé (' . $n . ' image(s)). Vérifiez les collections reliées à vos catégories, puis activez la vitrine.');
+        redirect('/boutique-admin/vitrine');
+    }
+
     // ------------------------------------------------------------------ recherche par photo : apprentissage
 
     /** Articles en ligne dont la photo reste à apprendre (le navigateur du gérant calcule les empreintes). */

@@ -2,6 +2,30 @@
 
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) — versions [SemVer](https://semver.org/lang/fr/).
 
+## [Module Boutique en ligne 1.4.0 · POS Marwa 3.17.8] — 2026-12-23
+
+- **Vitrine** (Boutique en ligne → « Vitrine (page d'accueil) ») : le gérant compose la page d'accueil de sa boutique
+  aux couleurs de l'entreprise, sans écrire de code :
+  - bandeau principal avec grande photo, titre, mot en écriture manuscrite dorée, phrase d'accroche, boutons
+    « Découvrir » et WhatsApp ;
+  - jusqu'à 4 engagements (livraison, paiement sécurisé, communauté, service client…) avec icône ;
+  - jusqu'à 8 collections en cercles dorés : un clic affiche la catégorie reliée et descend jusqu'aux articles ;
+  - jusqu'à 4 blocs promotionnels (photo, titre, texte, bouton vers une catégorie, tout le catalogue ou WhatsApp) ;
+  - bandeau de pied de page (phrase dorée, information de livraison ou de point relais, signature) ;
+  - couleur d'accent (dorures) et fond clair réglables, en plus de la couleur principale ; style « Élégant »
+    (Playfair Display et Great Vibes, polices libres OFL intégrées au module) ou « Moderne ».
+- **Animations douces** : apparition des sections au défilement, zoom lent de la photo du bandeau, reflet doré,
+  survol des cercles et des blocs. Elles sont coupées quand le visiteur a demandé moins d'animations
+  (réglage d'accessibilité du téléphone ou de l'ordinateur) ; sans JavaScript, tout reste visible.
+- **Images** : envoi depuis l'ordinateur ou le téléphone, ou **adresse web d'une image** trouvée en ligne. Le serveur
+  la télécharge puis la garde dans la boutique (les pages n'affichent que des images servies par POS Marwa).
+  Protections : http(s) uniquement, adresses du réseau local refusées (y compris après redirection), 8 Mo et
+  15 secondes au plus, contenu vérifié et ré-encodé. Images inutilisées supprimées.
+- **Modèle de vitrine (.zip)** : export (textes et images) et import sur une autre installation ; les collections
+  sont reliées aux catégories par leur nom.
+- Vitrine désactivée : la boutique garde son bandeau simple. Catalogue, panier, commande, référencement et recherche
+  par photo ne changent pas.
+
 ## [Module Boutique en ligne 1.3.0 · POS Marwa 3.17.7] — 2026-12-15
 
 - **Couleur de la boutique** : la couleur choisie dans les Réglages s'applique enfin (la feuille de style imposait le

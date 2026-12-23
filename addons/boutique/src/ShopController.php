@@ -18,7 +18,7 @@ final class ShopController extends Controller
             'address' => (string) (setting('company_address') ?? ''), 'open' => ShopService::isOpen(), 'account' => ShopAccount::current(),
             // Référencement : pages privées (panier, compte, reçu) jamais indexées ; boutique entière masquée si le réglage est coupé
             'robots' => 'noindex, nofollow', 'canonical' => null, 'googleVerify' => preg_replace('/[^A-Za-z0-9_\-]/', '', ShopService::setting('google_verify')),
-            'ogImage' => null, 'jsonLd' => null];
+            'ogImage' => null, 'jsonLd' => null, 'vitrine' => ShopVitrine::active() ? ShopVitrine::get() : null];
     }
 
     private function seo(array $extra): array

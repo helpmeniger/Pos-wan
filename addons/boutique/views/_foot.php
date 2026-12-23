@@ -1,3 +1,4 @@
+<?php if (!empty($vitrine)) { include __DIR__ . '/_vitrine_foot.php'; } ?>
 <footer class="shop-footer">
   <div class="container d-flex flex-wrap gap-3 justify-content-between align-items-center">
     <div><b><?= e($shopTitle) ?></b><?php if ($address !== ''): ?><div class="small"><i class="bi bi-geo-alt"></i> <?= e($address) ?></div><?php endif; ?></div>

@@ -37,6 +37,10 @@ $router->get('/boutique-admin/clients', [A::class, 'accounts'], 'boutique.orders
 $router->get('/boutique-admin/reglages', [A::class, 'settings'], 'boutique.manage');
 $router->post('/boutique-admin/reglages', [A::class, 'settingsSave'], 'boutique.manage');
 $router->post('/boutique-admin/articles/{id}', [A::class, 'product'], 'boutique.manage');
+$router->get('/boutique-admin/vitrine', [A::class, 'vitrine'], 'boutique.manage');
+$router->post('/boutique-admin/vitrine', [A::class, 'vitrineSave'], 'boutique.manage');
+$router->get('/boutique-admin/vitrine/export', [A::class, 'vitrineExport'], 'boutique.manage');
+$router->post('/boutique-admin/vitrine/import', [A::class, 'vitrineImport'], 'boutique.manage');
 $router->get('/boutique-admin/photos/a-apprendre', [A::class, 'photoPending'], 'boutique.manage');
 $router->post('/boutique-admin/photos', [A::class, 'photoLearn'], 'boutique.manage');
 $router->post('/boutique-admin/photos/oublier', [A::class, 'photoForget'], 'boutique.manage');

@@ -28,7 +28,7 @@
 </head>
 <?php /* Couleur choisie dans les Réglages : posée sur <body class="shop"> lui-même (la feuille de style y fixe le bleu
    par défaut, qui l'emportait sur :root) ; reprise par les éléments Bootstrap (liens, cases cochées, focus). */ ?>
-<body class="shop" style="--shop:<?= e($color) ?>;--shop-rgb:<?= implode(',', array_map('hexdec', str_split(ltrim($color, '#'), 2))) ?>">
+<body class="shop<?= !empty($vitrine) ? ' vt vt-' . e($vitrine['style']) : '' ?>" style="--shop:<?= e($color) ?>;<?= !empty($vitrine) ? '--vt-accent:' . e($vitrine['accent']) . ';--vt-bg:' . e($vitrine['bg']) . ';' : '' ?>--shop-rgb:<?= implode(',', array_map('hexdec', str_split(ltrim($color, '#'), 2))) ?>">
 <header class="shop-header">
   <div class="container d-flex align-items-center gap-2 py-2">
     <a class="shop-brand" href="<?= e(url('/boutique')) ?>">

@@ -7,6 +7,7 @@ include __DIR__ . '/_head.php';
 $featured = array_values(array_filter($catalog, fn ($p) => $p['featured']));
 $roots = array_values(array_filter($categories, fn ($c) => $c['parent_id'] === null || !in_array((int) $c['parent_id'], array_column($categories, 'id'))));
 ?>
+<?php if (!empty($vitrine)): include __DIR__ . '/_vitrine.php'; else: ?>
 <section class="shop-hero">
   <div class="container">
     <h1><?= e($shopTitle) ?></h1>
@@ -14,8 +15,10 @@ $roots = array_values(array_filter($categories, fn ($c) => $c['parent_id'] === n
     <div class="shop-hero-tags"><span><i class="bi bi-bag-check"></i> Commande en 1 minute</span><span><i class="bi bi-receipt"></i> Reçu immédiat</span><?php if ($config['delivery']): ?><span><i class="bi bi-truck"></i> Livraison<?= $config['fee'] > 0 ? ' ' . e(money($config['fee'])) : '' ?></span><?php endif; ?><span><i class="bi bi-shop"></i> Retrait en boutique</span></div>
   </div>
 </section>
+<?php endif; ?>
 
-<main class="container pb-5">
+<main class="container pb-5" id="catalogue">
+  <?php if (!empty($vitrine) && $catalog): ?><div class="vt-sec-title" data-rv><span>Nos articles</span></div><?php endif; ?>
   <?php if (!$catalog): ?>
     <div class="shop-empty"><i class="bi bi-box-seam"></i><p>Aucun article en ligne pour le moment. Revenez bientôt !</p></div>
   <?php else: ?>
