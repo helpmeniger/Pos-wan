@@ -101,6 +101,19 @@ final class LicenceService
         return self::installId() . ($poste ? ' / ' . $poste : '');
     }
 
+    /** Clés publiques de l'auteur acceptées : principale + clés ajoutées lors d'une rotation. @return string[] binaires de 32 octets */
+    public static function publicKeys(): array
+    {
+        $keys = [];
+        foreach (array_merge([config('licence.public_key')], (array) (config('licence.extra_public_keys') ?? [])) as $b64) {
+            $pk = base64_decode((string) $b64, true);
+            if ($pk !== false && strlen($pk) === 32) {
+                $keys[] = $pk;
+            }
+        }
+        return $keys;
+    }
+
     /** Vérifie une clé pour CETTE installation et CET ordinateur. @return array données de la licence */
     public static function verify(string $key, ?string $installId = null, ?string $poste = null): array
     {
@@ -109,14 +122,19 @@ final class LicenceService
         if (count($parts) !== 3 || $parts[0] !== 'PWL1') {
             throw new BusinessException('Clé de licence mal formée (elle commence par « PWL1. »).');
         }
-        $pk = base64_decode((string) config('licence.public_key'), true);
         $sig = self::unb64u($parts[2]);
         $json = self::unb64u($parts[1]);
-        try {
-            $valid = $pk !== false && strlen($pk) === 32 && $sig !== false && $json !== false && strlen($sig) === 64
-                && self::sodium('crypto_sign_verify_detached', $sig, 'PWL1.' . $parts[1], $pk);
-        } catch (\Throwable) {
-            $valid = false;
+        $valid = false;
+        foreach (self::publicKeys() as $pk) {
+            try {
+                $valid = $sig !== false && $json !== false && strlen($sig) === 64
+                    && self::sodium('crypto_sign_verify_detached', $sig, 'PWL1.' . $parts[1], $pk);
+            } catch (\Throwable) {
+                $valid = false;
+            }
+            if ($valid) {
+                break;
+            }
         }
         if (!$valid) {
             throw new BusinessException('Clé de licence non authentique (signature invalide).');

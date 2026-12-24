@@ -2,6 +2,11 @@
 
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) — versions [SemVer](https://semver.org/lang/fr/).
 
+## [POS Marwa 3.17.10] — 2026-12-24
+
+- Licences : nouvelle clé publique de l'auteur acceptée en plus de l'ancienne (rotation de clé) ;
+  les licences déjà délivrées restent valables. `bin/licence.php generer` reconnaît les deux clés.
+
 ## [Module Clinique 1.3.0 · POS Marwa 3.17.9] — 2026-12-24
 
 - **Relevés des prises en charge** (Clinique → « Relevés assurances », aussi depuis « Factures clinique ») : pour un

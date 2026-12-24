@@ -68,8 +68,8 @@ try {
         $key = LicenceService::sign($payload, $sk);
         // Contrôle avec la clé publique correspondante
         $pub = base64_encode(LicenceService::sodium('crypto_sign_publickey_from_secretkey', base64_decode(trim($sk))));
-        if ($pub !== config('licence.public_key')) {
-            fwrite(STDERR, "Attention : cette clé privée ne correspond pas à la clé publique de config/licence.php.\n");
+        if (!in_array(base64_decode($pub), LicenceService::publicKeys(), true)) {
+            fwrite(STDERR, "Attention : cette clé privée ne correspond à aucune clé publique de config/licence.php.\n");
         }
         echo "Licence pour « $client » ($inst" . ($poste ? ", ordinateur $poste" : '') . ", $postes ordinateur(s))" . ($fin ? " jusqu'au $fin" : ' sans limite de durée') . " :\n\n$key\n";
     } elseif ($cmd === 'verifier') {

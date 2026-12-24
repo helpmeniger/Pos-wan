@@ -10,6 +10,13 @@ return [
     'public_key' => (Env::get('APP_ENV') === 'testing' && Env::get('LICENCE_TEST_PUBLIC_KEY'))
         ? (string) Env::get('LICENCE_TEST_PUBLIC_KEY')
         : 'dngSoqpL/lpXPbhyegoWVWjOP7H7g7rOaBizE5e/MTo=',
+    /*
+     * Autres clés publiques de l'auteur acceptées (rotation de clé : les licences déjà délivrées avec
+     * l'ancienne clé restent valables). Clé ajoutée le 2026-12-24.
+     */
+    'extra_public_keys' => (Env::get('APP_ENV') === 'testing' && Env::get('LICENCE_TEST_PUBLIC_KEY'))
+        ? []
+        : ['CETUlu4RCg340SS6k+UgDjaBukZvbkmOLIpUoJRXfU8='],
     'trial_days' => 15,
     'author' => [
         'name' => 'Mahamadou Hamidou (Mohamed)',
