@@ -2,6 +2,7 @@
 <div class="d-flex flex-wrap gap-1 mb-2">
   <?php foreach ($labels as $k => $l): ?><a class="btn btn-sm <?= $status === $k ? 'btn-dark' : 'btn-outline-secondary' ?>" href="<?= e(url('/clinique/factures', ['status' => $k])) ?>"><?= e($l) ?></a><?php endforeach; ?>
   <a class="btn btn-sm <?= !isset($labels[$status]) ? 'btn-dark' : 'btn-outline-secondary' ?>" href="<?= e(url('/clinique/factures', ['status' => 'all'])) ?>">Toutes</a>
+  <a class="btn btn-sm btn-outline-primary ms-auto" href="<?= e(url('/clinique/assureurs')) ?>"><i class="bi bi-shield-check"></i> Relevés assurances (A4)</a>
 </div>
 <div class="card"><div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead><tr><th>N°</th><th>Date</th><th>Patient</th><th class="num">Total</th><th class="num">Prise en charge</th><th class="num">Part patient</th><th class="num">Reste</th><th>Statut</th></tr></thead><tbody>
 <?php foreach ($p['rows'] as $b): $rest = $b['status'] === 'open' ? (float) $b['patient_amount'] - (float) $b['paid'] : 0; ?>

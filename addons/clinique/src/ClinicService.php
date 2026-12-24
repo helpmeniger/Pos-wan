@@ -270,6 +270,29 @@ final class ClinicService
         });
     }
 
+    /** Organismes (assurances, mutuelles) ayant au moins une facture avec prise en charge. */
+    public static function insurers(): array
+    {
+        return array_column(DB::all("SELECT DISTINCT insurer FROM clinic_bills WHERE coverage_amount > 0 AND insurer IS NOT NULL AND insurer <> '' AND status <> 'cancelled' ORDER BY insurer"), 'insurer');
+    }
+
+    /**
+     * Relevé de prise en charge d'un organisme sur une période : une ligne par facture (non annulée)
+     * avec les actes, le total, le taux, la part de l'organisme et la part du patient.
+     */
+    public static function insurerStatement(string $insurer, string $from, string $to): array
+    {
+        $rows = DB::all("SELECT b.id, b.number, b.created_at, b.subtotal, b.coverage_pct, b.coverage_amount, b.patient_amount, b.paid, b.status,
+                p.last_name, p.first_name, p.number AS pnum,
+                (SELECT GROUP_CONCAT(CONCAT(i.label, IF(i.quantity <> 1, CONCAT(' x', TRIM(TRAILING '.' FROM TRIM(TRAILING '0' FROM i.quantity))), '')) ORDER BY i.id SEPARATOR ', ')
+                   FROM clinic_bill_items i WHERE i.bill_id = b.id) AS acts
+            FROM clinic_bills b JOIN clinic_patients p ON p.id = b.patient_id
+            WHERE b.insurer = ? AND b.coverage_amount > 0 AND b.status <> 'cancelled' AND b.created_at BETWEEN ? AND ?
+            ORDER BY b.created_at, b.id", [$insurer, $from . ' 00:00:00', $to . ' 23:59:59']);
+        return ['rows' => $rows, 'total' => round(array_sum(array_column($rows, 'subtotal')), 2), 'coverage' => round(array_sum(array_column($rows, 'coverage_amount')), 2),
+            'patient' => round(array_sum(array_column($rows, 'patient_amount')), 2), 'patients' => count(array_unique(array_column($rows, 'pnum')))];
+    }
+
     /** Encaissement de la part patient (caisse ouverte). Retourne la monnaie. */
     public static function payBill(int $id, array $pay): float
     {

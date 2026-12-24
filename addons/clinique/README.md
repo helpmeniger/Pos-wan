@@ -78,6 +78,14 @@ hospitalisations, facturé, tiers payant, encaissé ; actes ; médecins ; diagno
 montants à réclamer aux organismes) avec export CSV / PDF ; tarifs des actes (16 actes
 indicatifs en FCFA) ; chambres, lits et prix par jour ; seuils d'alerte.
 
+## Relevés des prises en charge (version 1.3.0)
+
+Menu **Clinique → Relevés assurances** : choisir l'organisme (assurance, mutuelle) et la période, puis « Afficher ».
+Chaque facture garde l'organisme et le taux du patient au moment de la facturation ; le relevé additionne la part
+de l'organisme. **Relevé A4** ouvre le document à imprimer (ou à enregistrer en PDF depuis la fenêtre d'impression) ;
+**PDF** et **Excel (CSV)** téléchargent le tableau. Les factures annulées ne figurent pas sur le relevé.
+Ces relevés contiennent des données de santé : ne les transmettre qu'à l'organisme concerné (loi n° 2017-28).
+
 ## Limites
 
 - Pas de laboratoire ni d'imagerie détaillés (résultats d'examens) : facturés comme actes.

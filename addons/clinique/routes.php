@@ -40,6 +40,8 @@ $router->get('/clinique/factures/{id}', [C::class, 'bill'], 'clinique.reception'
 $router->post('/clinique/factures/{id}/pay', [C::class, 'billPay'], 'clinique.reception');
 $router->post('/clinique/factures/{id}/cancel', [C::class, 'billCancel'], 'clinique.manage');
 $router->get('/clinique/factures/{id}/print', [C::class, 'billPrint'], 'clinique.reception');
+$router->get('/clinique/assureurs', [C::class, 'insurerStatement'], 'clinique.reception');
+$router->get('/clinique/assureurs/imprimer', [C::class, 'insurerStatementPrint'], 'clinique.reception');
 
 // Paramètres et rapport
 $router->get('/clinique/parametres', [C::class, 'settings'], 'clinique.manage');

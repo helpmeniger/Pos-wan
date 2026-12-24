@@ -3180,6 +3180,54 @@ test('POS Marwa (HTTP) : modes — caisse clinique (prestations, file d\'attente
     $a->req('POST', "$B/settings/mode", http_build_query(['_csrf' => $t, 'mode' => 'commerce']));
     eq('commerce', DB::value("SELECT svalue FROM settings WHERE skey = 'business_mode'"));
 });
+
+test('Module Clinique 1.3 : relevé des prises en charge par organisme (écran, A4, CSV, PDF), taux variables, annulées exclues', function () use ($B) {
+    actingAs('admin');
+    $CS = Addons\Clinique\ClinicService::class;
+    $act = (int) DB::value("SELECT id FROM clinic_acts WHERE name = 'Consultation de médecine générale'");
+    $p1 = $CS::savePatient(['last_name' => 'Relevé', 'first_name' => 'Un', 'sex' => 'F', 'insurer' => 'Assurance Relevé', 'coverage_pct' => '80']);
+    $p2 = $CS::savePatient(['last_name' => 'Relevé', 'first_name' => 'Deux', 'sex' => 'M', 'insurer' => 'Assurance Relevé', 'coverage_pct' => '100']);
+    $p3 = $CS::savePatient(['last_name' => 'Autre', 'first_name' => 'Mutuelle', 'sex' => 'M', 'insurer' => 'Mutuelle Autre', 'coverage_pct' => '50']);
+    $p4 = $CS::savePatient(['last_name' => 'Sans', 'first_name' => 'Assurance', 'sex' => 'M']);
+    $b1 = $CS::createBill($p1, [['act_id' => $act, 'quantity' => 2]]);
+    $b2 = $CS::createBill($p2, [['act_id' => $act, 'quantity' => 1]]);
+    $b3 = $CS::createBill($p3, [['act_id' => $act, 'quantity' => 1]]);
+    $b4 = $CS::createBill($p4, [['act_id' => $act, 'quantity' => 1]]);
+    $bx = $CS::createBill($p1, [['act_id' => $act, 'quantity' => 1]]);
+    $CS::cancelBill($bx, 'erreur de saisie');
+    $old = $CS::createBill($p1, [['act_id' => $act, 'quantity' => 1]]);
+    DB::update('clinic_bills', ['created_at' => '2020-01-15 10:00:00'], 'id = ?', [$old]);
+    $price = (float) DB::value('SELECT price FROM clinic_acts WHERE id = ?', [$act]);
+
+    $today = date('Y-m-d');
+    $st = $CS::insurerStatement('Assurance Relevé', $today, $today);
+    eq(2, count($st['rows']), 'deux factures : annulée et hors période exclues');
+    eq(round($price * 2 * .8 + $price, 2), $st['coverage'], 'part organisme : 80 % puis 100 %');
+    eq(round($price * 2 * .2, 2), $st['patient'], 'part des patients');
+    ok(str_contains((string) $st['rows'][0]['acts'], 'Consultation de médecine générale x2'), 'actes et quantités');
+    ok(in_array('Assurance Relevé', $CS::insurers(), true) && in_array('Mutuelle Autre', $CS::insurers(), true) && !in_array('', $CS::insurers(), true), 'liste des organismes');
+    eq(1, count($CS::insurerStatement('Assurance Relevé', '2020-01-01', '2020-01-31')['rows']), 'période passée');
+
+    $a = new Http();
+    $a->login($B, 'admin', 'Essai-Niamey-2026');
+    $q = http_build_query(['insurer' => 'Assurance Relevé', 'from' => $today, 'to' => $today]);
+    $page = $a->req('GET', "$B/clinique/assureurs?$q");
+    ok($page['code'] === 200 && str_contains($page['body'], 'Relevé A4') && str_contains($page['body'], 'Dû par Assurance Relevé') && !str_contains($page['body'], 'AUTRE Mutuelle'), 'écran : un seul organisme');
+    $pr = $a->req('GET', "$B/clinique/assureurs/imprimer?$q");
+    ok($pr['code'] === 200 && str_contains($pr['body'], 'RELEVÉ DE PRISE EN CHARGE') && str_contains($pr['body'], 'class="a4"') && str_contains($pr['body'], 'MONTANT DÛ PAR L\'ORGANISME')
+        && str_contains($pr['body'], 'Arrêté le présent relevé') && str_contains($pr['body'], 'RELEVÉ Un') && !str_contains($pr['body'], 'SANS Assurance') && str_contains($pr['body'], '100 %') && str_contains($pr['body'], '80 %'), 'relevé A4 : lignes, taux, total, somme en lettres');
+    $csv = $a->req('GET', "$B/clinique/assureurs?$q&export=csv");
+    ok(str_contains($csv['headers'], 'text/csv') && str_contains($csv['body'], 'Part organisme') && str_contains($csv['body'], 'TOTAL'), 'export Excel (CSV)');
+    $pdf = $a->req('GET', "$B/clinique/assureurs?$q&export=pdf");
+    ok(str_contains($pdf['headers'], 'application/pdf') && str_starts_with($pdf['body'], '%PDF'), 'export PDF');
+    $bad = $a->req('GET', "$B/clinique/assureurs?" . http_build_query(['insurer' => "x' OR 1=1 --", 'from' => $today, 'to' => $today]));
+    ok($bad['code'] === 200 && !str_contains($bad['body'], "x' OR"), 'organisme inconnu : premier organisme proposé');
+    $c = new Http();
+    $c->login($B, 'caissier', 'Mot-de-passe-2026');
+    eq(403, $c->req('GET', "$B/clinique/assureurs")['code'], 'caissier sans droit clinique : refusé');
+    ok((int) DB::value("SELECT COUNT(*) FROM audit_logs WHERE action = 'clinique.insurer_statement'") >= 1, 'impression du relevé tracée');
+    foreach ([$b1, $b2, $b3, $b4, $old] as $b) { $CS::cancelBill($b, 'fin du test'); }
+});
 test('POS Marwa (HTTP) : inventaire par scan, saisie, rapport ; étiquettes (recherche, aperçu, modèles)', function () use ($B) {
     $g = new Http();
     $g->login($B, 'gerant', 'Mot-de-passe-2026');

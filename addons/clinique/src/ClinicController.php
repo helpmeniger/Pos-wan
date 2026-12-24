@@ -299,6 +299,44 @@ final class ClinicController extends Controller
             'payments' => DB::all('SELECT * FROM clinic_payments WHERE bill_id = ?', [$id]), 'bodyClass' => 'a4', 'backUrl' => url('/clinique/factures/' . $id)], 'layouts/print');
     }
 
+    // ------------------------------------------------------------------ relevé des prises en charge (assurances, mutuelles)
+
+    /** Paramètres du relevé : organisme choisi (parmi ceux facturés) et période. */
+    private function statementParams(): array
+    {
+        [$from, $to] = date_range('first day of this month');
+        $insurers = ClinicService::insurers();
+        $ins = (string) Request::query('insurer', '');
+        if (!in_array($ins, $insurers, true)) {
+            $ins = $insurers[0] ?? '';
+        }
+        return [$ins, $from, $to, $insurers];
+    }
+
+    public function insurerStatement(): void
+    {
+        [$ins, $from, $to, $insurers] = $this->statementParams();
+        $st = $ins !== '' ? ClinicService::insurerStatement($ins, $from, $to) : ['rows' => [], 'total' => 0, 'coverage' => 0, 'patient' => 0, 'patients' => 0];
+        if ($ins !== '' && Export::requested() && can('reports.export')) {
+            Export::download('releve_' . preg_replace('/[^A-Za-z0-9]+/', '_', $ins) . "_{$from}_{$to}.csv", 'Relevé de prise en charge — ' . $ins,
+                ['Date', 'Facture', 'Patient', 'Dossier', 'Actes', 'Total', 'Taux %', 'Part organisme', 'Part patient'],
+                array_map(fn($r) => [fdate($r['created_at'], false), $r['number'], $r['last_name'] . ' ' . $r['first_name'], $r['pnum'], (string) $r['acts'], (float) $r['subtotal'], (float) $r['coverage_pct'], (float) $r['coverage_amount'], (float) $r['patient_amount']], $st['rows']),
+                ['subtitle' => Export::period($from, $to), 'landscape' => true, 'footer' => ['TOTAL', '', count($st['rows']) . ' facture(s)', '', '', $st['total'], '', $st['coverage'], $st['patient']]]);
+        }
+        view('clinique::insurer_statement', ['title' => 'Relevés des prises en charge', 'insurer' => $ins, 'insurers' => $insurers, 'from' => $from, 'to' => $to, 'st' => $st]);
+    }
+
+    public function insurerStatementPrint(): void
+    {
+        [$ins, $from, $to] = $this->statementParams();
+        if ($ins === '') {
+            throw new HttpException(404);
+        }
+        Audit::log('clinique.insurer_statement', null, null, ['insurer' => $ins, 'from' => $from, 'to' => $to]);
+        view('clinique::insurer_statement_print', ['title' => 'Relevé ' . $ins, 'insurer' => $ins, 'from' => $from, 'to' => $to, 'st' => ClinicService::insurerStatement($ins, $from, $to),
+            'bodyClass' => 'a4', 'backUrl' => url('/clinique/assureurs', ['insurer' => $ins, 'from' => $from, 'to' => $to])], 'layouts/print');
+    }
+
     // ------------------------------------------------------------------ paramètres et rapport
 
     public function settings(): void

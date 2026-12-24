@@ -1,7 +1,7 @@
 {
     "code": "clinique",
     "name": "Clinique",
-    "version": "1.2.0",
+    "version": "1.3.0",
     "requires": "2.8.0",
     "author": "POS Marwa",
     "description": "Gestion d'une clinique / cabinet médical : dossiers patients, rendez-vous, accueil et constantes, consultations, ordonnances transmises à la pharmacie, hospitalisation et mise en observation (lits, plan de soins), écran de supervision des malades hospitalisés, facturation avec prise en charge, rapport.",
@@ -43,6 +43,7 @@
         { "group": "Clinique", "label": "Imagerie médicale", "icon": "bi-radioactive", "url": "/clinique/imagerie", "permission": "clinique.medical", "color": "#37474f" },
         { "group": "Clinique", "label": "Ordonnances → pharmacie", "icon": "bi-capsule", "url": "/clinique/pharmacie", "permission": "clinique.pharmacy", "color": "#2e7d32" },
         { "group": "Clinique", "label": "Factures clinique", "icon": "bi-receipt", "url": "/clinique/factures", "permission": "clinique.reception", "color": "#ef6c00" },
+        { "group": "Clinique", "label": "Relevés assurances", "icon": "bi-shield-check", "url": "/clinique/assureurs", "permission": "clinique.reception", "color": "#00838f" },
         { "group": "Clinique", "label": "Actes, lits, rapport", "icon": "bi-gear-wide-connected", "url": "/clinique/parametres", "permission": "clinique.manage", "color": "#455a64" }
     ],
     "settings": {

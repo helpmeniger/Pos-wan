@@ -2,6 +2,18 @@
 
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) — versions [SemVer](https://semver.org/lang/fr/).
 
+## [Module Clinique 1.3.0 · POS Marwa 3.17.9] — 2026-12-24
+
+- **Relevés des prises en charge** (Clinique → « Relevés assurances », aussi depuis « Factures clinique ») : pour un
+  organisme (assurance, mutuelle) et une période, liste des factures avec date, numéro, patient, actes, total, taux
+  du patient, part de l'organisme et part du patient ; résumé (factures, patients, total, parts des patients,
+  montant dû par l'organisme). Les taux différents d'un patient à l'autre sont respectés facture par facture ;
+  les factures annulées sont exclues.
+- **Relevé A4 à imprimer** (ou à enregistrer en PDF depuis la fenêtre d'impression) : en-tête de la clinique,
+  numéro de relevé, organisme, période, tableau, totaux, montant dû écrit en toutes lettres, zones « cachet et
+  signature » de la clinique et « visa » de l'organisme. Impression tracée dans le journal d'audit.
+- Exports **PDF** (tableau) et **Excel (CSV)** du relevé (droit « exporter les rapports »).
+
 ## [Module Boutique en ligne 1.4.0 · POS Marwa 3.17.8] — 2026-12-23
 
 - **Vitrine** (Boutique en ligne → « Vitrine (page d'accueil) ») : le gérant compose la page d'accueil de sa boutique
