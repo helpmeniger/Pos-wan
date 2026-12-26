@@ -36,6 +36,7 @@
       <span class="shop-name"><?= e($shopTitle) ?></span>
     </a>
     <?php if (!empty($withSearch)): ?><div class="shop-search flex-grow-1 d-none d-md-block"><i class="bi bi-search"></i><input type="search" class="form-control" placeholder="Rechercher un article…" data-search aria-label="Rechercher"><button type="button" class="shop-photo-btn" data-photo-search hidden title="Rechercher par photo" aria-label="Rechercher par photo"><i class="bi bi-camera"></i></button></div><?php else: ?><div class="flex-grow-1"></div><?php endif; ?>
+    <?php if (!empty($vitrine) && ($vitrine['about']['title'] !== '' || $vitrine['about']['text'] !== '')): ?><a class="vt-navlink d-none d-lg-inline<?= empty($withSearch) ? ' ms-auto' : '' ?>" href="<?= e(url('/boutique')) ?>#a-propos"><?= e($vitrine['about']['kicker'] ?: 'À propos') ?></a><?php endif; ?>
     <a class="btn shop-cart-btn<?= empty($withCart) ? ' ms-auto' : '' ?>" href="<?= e(url('/boutique/compte')) ?>" aria-label="Mon compte"><i class="bi bi-person<?= !empty($account) ? '-check' : '' ?>"></i><span class="d-none d-sm-inline ms-1"><?= !empty($account) ? e(explode(' ', $account['name'])[0]) : 'Mon compte' ?></span></a>
     <?php if (!empty($withCart)): ?><button type="button" class="btn shop-cart-btn" data-open-cart aria-label="Panier"><i class="bi bi-bag"></i><span class="d-none d-sm-inline ms-1">Panier</span><span class="shop-badge" data-cart-count hidden>0</span></button><?php endif; ?>
   </div>

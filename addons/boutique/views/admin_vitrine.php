@@ -37,6 +37,21 @@ $imgField = function (string $key, ?string $cur, string $hint = '') {
 $badges = array_pad($v['badges'], V::MAX_BADGES, ['icon' => 'star', 'text' => '']);
 $cols = array_pad($v['collections'], V::MAX_COLLECTIONS, ['label' => '', 'img' => null, 'cat' => null]);
 $promos = array_pad($v['promos'], V::MAX_PROMOS, ['title' => '', 'text' => '', 'button' => '', 'img' => null, 'link' => 'catalog']);
+$brands = array_pad($v['brands'], V::MAX_BRANDS, ['group' => '', 'name' => '', 'text' => '', 'more' => '', 'img' => null, 'link' => 'search']);
+$shownBrands = min(V::MAX_BRANDS, count($v['brands']) + 4);
+$groupNames = array_keys(V::brandGroups($v));
+$brandLinkOpts = function (string $sel) use ($cats): string {
+    $h = '';
+    foreach (V::BRAND_LINKS as $k => $l) {
+        $h .= '<option value="' . e($k) . '"' . ($sel === $k ? ' selected' : '') . '>' . e($l) . '</option>';
+    }
+    $h .= '<optgroup label="Ouvrir une catégorie">';
+    foreach ($cats as $c) {
+        $k = 'cat:' . (int) $c['id'];
+        $h .= '<option value="' . e($k) . '"' . ($sel === $k ? ' selected' : '') . '>' . e($c['name']) . '</option>';
+    }
+    return $h . '</optgroup>';
+};
 ?>
 <style>
   .vt-img{display:flex;gap:.75rem;align-items:flex-start}.vt-thumb{width:76px;height:76px;border-radius:12px;background:#f1f3f5;display:grid;place-items:center;overflow:hidden;flex:none;border:1px solid #e5e7eb}
@@ -68,6 +83,7 @@ $promos = array_pad($v['promos'], V::MAX_PROMOS, ['title' => '', 'text' => '', '
       <div class="col-md-8"><label class="form-label">Phrase d'accroche</label><input name="hero[text]" value="<?= e($v['hero']['text']) ?>" class="form-control" maxlength="200"></div>
       <div class="col-md-4"><label class="form-label">Texte du bouton</label><input name="hero[button]" value="<?= e($v['hero']['button']) ?>" class="form-control" maxlength="40"></div>
       <div class="col-md-6"><label class="form-label">Petit texte au-dessus du titre <span class="text-secondary">(facultatif)</span></label><input name="hero[kicker]" value="<?= e($v['hero']['kicker']) ?>" class="form-control" maxlength="60" placeholder="ex. Nouvelle collection"></div>
+      <div class="col-12"><label class="form-label">Slogan de la marque <span class="text-secondary">(bandeau sous la photo ; chaque phrase apparaît l'une après l'autre)</span></label><input name="slogan" value="<?= e($v['slogan']) ?>" class="form-control" maxlength="200" placeholder="ex. Révélez votre beauté. Affirmez votre féminité. Incarnez votre élégance."></div>
     </div></div>
 
     <div class="card vt-card mb-3"><div class="card-header"><span class="vt-num">3</span> Engagements <span class="text-secondary fw-normal small">(4 au plus, sous le bandeau)</span></div><div class="card-body row g-2">
@@ -101,7 +117,36 @@ $promos = array_pad($v['promos'], V::MAX_PROMOS, ['title' => '', 'text' => '', '
       <?php endforeach; ?>
     </div></div>
 
-    <div class="card vt-card mb-3"><div class="card-header"><span class="vt-num">6</span> Pied de page</div><div class="card-body row g-3">
+    <div class="card vt-card mb-3"><div class="card-header"><span class="vt-num">6</span> Nos marques <span class="text-secondary fw-normal small">(<?= V::MAX_BRANDS ?> au plus, regroupées par univers)</span></div><div class="card-body">
+      <div class="row g-2 mb-3">
+        <div class="col-md-5"><label class="form-label">Titre de la section</label><input name="brands_title" value="<?= e($v['brands_title']) ?>" class="form-control" maxlength="60" placeholder="Nos marques"></div>
+        <div class="col-md-7"><label class="form-label">Phrase d'introduction <span class="text-secondary">(facultatif)</span></label><input name="brands_text" value="<?= e($v['brands_text']) ?>" class="form-control" maxlength="200"></div>
+      </div>
+      <p class="small text-secondary">L'<b>univers</b> regroupe les marques (ex. « Soins du visage et parapharmacie ») : écrivez-le à l'identique pour chaque marque du même univers. Les univers s'affichent dans l'ordre de saisie. Une marque sans photo s'affiche avec son initiale.</p>
+      <datalist id="vtGroups"><?php foreach ($groupNames as $g): ?><option value="<?= e($g) ?>"><?php endforeach; ?></datalist>
+      <div class="row g-3">
+      <?php foreach ($brands as $i => $b): if ($i === $shownBrands): ?></div><details class="mt-3"><summary class="small fw-semibold">Ajouter d'autres marques (jusqu'à <?= V::MAX_BRANDS ?>)</summary><div class="row g-3 mt-1"><?php endif; ?>
+      <div class="col-md-6"><div class="vt-sub">
+        <div class="row g-2 mb-2"><div class="col-6"><input name="brands[<?= $i ?>][group]" value="<?= e($b['group']) ?>" list="vtGroups" class="form-control form-control-sm" maxlength="60" placeholder="Univers"></div>
+          <div class="col-6"><input name="brands[<?= $i ?>][name]" value="<?= e($b['name']) ?>" class="form-control form-control-sm fw-semibold" maxlength="40" placeholder="Marque (ex. CeraVe)"></div></div>
+        <input name="brands[<?= $i ?>][text]" value="<?= e($b['text']) ?>" class="form-control form-control-sm mb-2" maxlength="120" placeholder="Description courte (ex. Hydratation, nettoyage et barrière cutanée.)">
+        <textarea name="brands[<?= $i ?>][more]" class="form-control form-control-sm mb-2" rows="2" maxlength="700" placeholder="Présentation de la marque (facultatif, affichée par « En savoir plus »)"><?= e($b['more']) ?></textarea>
+        <select name="brands[<?= $i ?>][link]" class="form-select form-select-sm mb-2" aria-label="Clic sur la marque"><?= $brandLinkOpts($b['link']) ?></select>
+        <?= $imgField('brand_img_' . $i, $b['img'], 'Photo des produits de la marque.') ?>
+      </div></div>
+      <?php endforeach; ?>
+      <?php if ($shownBrands < V::MAX_BRANDS): ?></div></details><?php else: ?></div><?php endif; ?>
+    </div></div>
+
+    <div class="card vt-card mb-3"><div class="card-header"><span class="vt-num">7</span> À propos <span class="text-secondary fw-normal small">(section en bas de l'accueil, lien « À propos » dans l'en-tête)</span></div><div class="card-body row g-3">
+      <div class="col-md-4"><label class="form-label">Petit titre</label><input name="about[kicker]" value="<?= e($v['about']['kicker']) ?>" class="form-control" maxlength="40" placeholder="À propos"></div>
+      <div class="col-md-8"><label class="form-label">Titre</label><input name="about[title]" value="<?= e($v['about']['title']) ?>" class="form-control" maxlength="90" placeholder="ex. Bienvenue dans l'univers des Divas"></div>
+      <div class="col-12"><label class="form-label">Texte <span class="text-secondary">(laissez une ligne vide entre deux paragraphes ; une phrase courte seule devient un intertitre)</span></label><textarea name="about[text]" class="form-control" rows="10" maxlength="5000"><?= e($v['about']['text']) ?></textarea></div>
+      <div class="col-12"><label class="form-label">Citation mise en valeur <span class="text-secondary">(facultatif)</span></label><input name="about[quote]" value="<?= e($v['about']['quote']) ?>" class="form-control" maxlength="200" placeholder="ex. Une Diva ne suit pas les tendances, elle impose sa signature."></div>
+      <div class="col-12"><label class="form-label">Photo <span class="text-secondary">(facultatif)</span></label><?= $imgField('about_img', $v['about']['img'], 'Portrait vertical de préférence.') ?></div>
+    </div></div>
+
+    <div class="card vt-card mb-3"><div class="card-header"><span class="vt-num">8</span> Pied de page</div><div class="card-body row g-3">
       <div class="col-md-6"><label class="form-label">Phrase en écriture dorée</label><input name="footer[script]" value="<?= e($v['footer']['script']) ?>" class="form-control" maxlength="80" placeholder="ex. À une beauté royale à portée de main."></div>
       <div class="col-md-6"><label class="form-label">Titre de l'information</label><input name="footer[info_title]" value="<?= e($v['footer']['info_title']) ?>" class="form-control" maxlength="60" placeholder="ex. Pour le Niger :"></div>
       <div class="col-12"><label class="form-label">Information (livraison, point relais…)</label><textarea name="footer[info]" class="form-control" rows="2" maxlength="300"><?= e($v['footer']['info']) ?></textarea></div>

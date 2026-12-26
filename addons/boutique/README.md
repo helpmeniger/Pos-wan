@@ -73,3 +73,14 @@ Pas de compte client ni de paiement en ligne : le paiement se fait au retrait ou
 Anti-robot (champ piège), 6 commandes par heure au plus par connexion, médicaments sur
 ordonnance et articles réservés au restaurant jamais publiés. Les données des clients (nom,
 téléphone, adresse) servent uniquement à traiter la commande (loi n° 2017-28).
+
+## Vitrine 1.5 : slogan, marques, « À propos »
+
+Dans **Boutique en ligne → Vitrine** :
+- **Slogan** (carte « Bandeau principal ») : affiché sous la photo, phrase par phrase.
+- **Nos marques** : pour chaque marque, l'univers (écrit à l'identique pour les marques d'un même univers), le nom,
+  une description courte, une présentation facultative, l'action au clic et la photo. Utilisez des photos dont vous
+  avez le droit d'usage (photos de vos produits, visuels fournis par la marque ou votre fournisseur).
+- **À propos** : titre, texte (ligne vide entre les paragraphes ; une phrase courte seule devient un intertitre),
+  citation et photo. La section s'affiche en bas de la page d'accueil, avec un lien dans l'en-tête.
+

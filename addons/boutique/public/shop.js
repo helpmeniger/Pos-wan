@@ -219,6 +219,13 @@
       if (target) target.scrollIntoView({ behavior: window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
     };
     $$('[data-go-cat],[data-go]').forEach((a) => a.addEventListener('click', (ev) => { ev.preventDefault(); goList(Number(a.dataset.goCat) || 0); }));
+    // Vitrine 1.5 : marque → articles dont le nom ou la description contient la marque
+    $$('[data-go-search]').forEach((a) => a.addEventListener('click', (ev) => {
+      ev.preventDefault(); goList(0);
+      const q = a.dataset.goSearch || '';
+      $$('[data-search]').forEach((i) => { i.value = q; });
+      state.q = norm(q); state.photo = null; render();
+    }));
     let qt = null;
     $$('[data-search]').forEach((inp) => inp.addEventListener('input', () => {
       $$('[data-search]').forEach((o) => { if (o !== inp) o.value = inp.value; });

@@ -2,6 +2,16 @@
 
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) — versions [SemVer](https://semver.org/lang/fr/).
 
+## [Module Boutique en ligne 1.5.0 · POS Marwa 3.17.11] — 2026-12-26
+
+- Vitrine : **slogan** de la marque en bandeau sous la photo (chaque phrase apparaît l'une après l'autre).
+- Vitrine : section **« Nos marques »** — jusqu'à 40 marques regroupées par univers (onglets, numéros), photo
+  des produits ou initiale si aucune photo, description courte, présentation « En savoir plus » ; un clic cherche
+  la marque dans les articles, ouvre WhatsApp avec un message prêt, ou ouvre une catégorie.
+- Vitrine : section **« À propos »** sur la page d'accueil (titre, texte en paragraphes, phrases courtes en
+  intertitres, citation en écriture dorée, photo en arche), lien « À propos » dans l'en-tête.
+- Modèle de vitrine (.zip) : marques et photo « À propos » exportées et importées.
+
 ## [POS Marwa 3.17.10] — 2026-12-24
 
 - Licences : nouvelle clé publique de l'auteur acceptée en plus de l'ancienne (rotation de clé) ;

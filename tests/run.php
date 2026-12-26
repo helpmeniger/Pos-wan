@@ -5211,6 +5211,58 @@ test('Boutique en ligne 1.4 : vitrine (bandeau, engagements, collections, blocs)
     DB::run('DELETE FROM categories WHERE id = ?', [$cat]);
 });
 
+test('Boutique en ligne 1.5 : slogan, marques par univers (photos, initiale, lien), « À propos », modèle .zip', function () use ($B) {
+    actingAs('admin');
+    $VT = Addons\Boutique\ShopVitrine::class;
+    $im = imagecreatetruecolor(800, 600);
+    imagefill($im, 0, 0, imagecolorallocate($im, 200, 120, 140));
+    $jpg = tempnam(sys_get_temp_dir(), 'vb') . '.jpg';
+    imagejpeg($im, $jpg, 90);
+    $g = new Http();
+    $g->login($B, 'admin', 'Essai-Niamey-2026');
+    $page = $g->req('GET', "$B/boutique-admin/vitrine");
+    ok(str_contains($page['body'], 'Nos marques') && str_contains($page['body'], 'name="about[text]"') && str_contains($page['body'], 'name="slogan"'), 'écran : slogan, marques, à propos');
+    $tk = $g->token("$B/boutique-admin/vitrine");
+    $about = "Chez La Cour des Divas, nous célébrons la femme dans toute sa splendeur : celle qui aime prendre soin d'elle et révéler sa beauté sans jamais s'excuser.\n\nVotre expérience mérite une attention particulière.\n\nLes retours sont possibles sous 7 jours, selon nos conditions de retour, avec un accompagnement personnalisé <b>gras</b>.";
+    $r = $g->req('POST', "$B/boutique-admin/vitrine", ['_csrf' => $tk, 'on' => '1', 'style' => 'elegant', 'accent' => '#c9a24a', 'bg' => '#fbf4ee', 'hero[title]' => 'La Cour des', 'hero[script]' => 'Divas',
+        'slogan' => 'Révélez votre beauté. Affirmez votre féminité. Incarnez votre élégance.',
+        'brands_title' => 'Nos marques', 'brands[0][group]' => 'Soins du visage', 'brands[0][name]' => 'CeraVe', 'brands[0][text]' => 'Hydratation et barrière cutanée.', 'brands[0][more]' => 'Marque créée en 2005.', 'brands[0][link]' => 'search',
+        'brand_img_0' => new CURLFile($jpg, 'image/jpeg', 'cerave.jpg'),
+        'brands[1][group]' => 'Maquillage', 'brands[1][name]' => 'Too Faced', 'brands[1][link]' => 'whatsapp',
+        'brands[2][group]' => 'Soins du visage', 'brands[2][name]' => 'Avène', 'brands[2][link]' => 'javascript:alert(1)',
+        'brands[3][group]' => 'Maquillage', 'brands[3][name]' => '',
+        'about[kicker]' => 'À propos', 'about[title]' => 'Bienvenue dans l’univers des Divas', 'about[text]' => $about, 'about[quote]' => 'Une Diva ne suit pas les tendances, elle impose sa signature.',
+        'about_img' => new CURLFile($jpg, 'image/jpeg', 'about.jpg')]);
+    eq(302, $r['code'], 'enregistrée');
+    setting('__reset');
+    $vt = $VT::get();
+    eq(3, count($vt['brands']), 'marque sans nom ignorée');
+    ok($vt['brands'][0]['img'] !== null && $vt['brands'][1]['img'] === null && $vt['brands'][2]['link'] === 'search' && $vt['brands'][1]['link'] === 'whatsapp', 'photo, lien contrôlé');
+    eq(['Soins du visage', 'Maquillage'], array_keys($VT::brandGroups($vt)), 'univers dans l\'ordre de saisie, marques regroupées');
+    eq(3, count($VT::paragraphs($vt['about']['text'])), 'paragraphes conservés');
+    ok($vt['about']['img'] !== null, 'photo « À propos »');
+    $v = new Http();
+    $home = $v->req('GET', "$B/boutique")['body'];
+    ok(str_contains($home, 'vt-slogan') && substr_count($home, 'class="bi bi-gem" aria-hidden="true"></i><span data-rv') === 2 && str_contains($home, 'Incarnez votre élégance.'), 'slogan en trois phrases');
+    ok(str_contains($home, 'id="marques"') && str_contains($home, 'data-go-search="CeraVe"') && str_contains($home, 'vt-brand-mono') && str_contains($home, 'href="#univers-2"'), 'marques : recherche, initiale, onglets d\'univers');
+    ok(str_contains($home, 'En savoir plus') && str_contains($home, 'Marque créée en 2005.'), 'présentation de la marque');
+    ok(str_contains($home, 'id="a-propos"') && str_contains($home, 'class="vt-about-hl"') && str_contains($home, 'elle impose sa signature') && str_contains($home, '&lt;b&gt;gras&lt;/b&gt;'), 'à propos : intertitre, citation, texte échappé');
+    ok(str_contains($home, '#a-propos">À propos</a>'), 'lien « À propos » dans l\'en-tête');
+    ok(!str_contains($v->req('GET', "$B/boutique/panier")['body'], 'id="a-propos"'), 'à propos : page d\'accueil seulement');
+    $zip = $VT::export();
+    $z = new ZipArchive();
+    $z->open($zip);
+    $js = json_decode((string) $z->getFromName('vitrine.json'), true);
+    ok($z->numFiles === 3 && str_starts_with((string) $js['vitrine']['brands'][0]['img'], 'images/') && str_starts_with((string) $js['vitrine']['about']['img'], 'images/'), 'export : marques et photo « À propos »');
+    $z->close();
+    setting_set('shop_vitrine', '');
+    eq(2, $VT::import($zip), 'import : 2 images');
+    $vt2 = $VT::get();
+    ok($vt2['brands'][0]['name'] === 'CeraVe' && $vt2['brands'][0]['img'] !== null && $vt2['about']['img'] !== null && $vt2['slogan'] !== '', 'modèle réimporté');
+    setting_set('shop_vitrine', '');
+    @unlink($jpg); @unlink($zip);
+});
+
 test('Module Doublons : détection (accents, casse, espaces), comparaison, fusion du stock, des lots et des ventes', function () {
     actingAs('admin');
     eq(['0001_doublons'], App\Core\Addons::install('doublons', false), 'installation');

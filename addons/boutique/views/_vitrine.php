@@ -2,9 +2,9 @@
 /** Vitrine (haut de la page d'accueil) : bandeau photo, engagements, collections, blocs promotionnels. Variables : $vitrine, $whatsapp, $shopTitle */
 $vt = $vitrine;
 $h = $vt['hero'];
-$go = function (string $link) use ($whatsapp, $shopTitle): string {
+$go = function (string $link, string $msg = '') use ($whatsapp, $shopTitle): string {
     if ($link === 'whatsapp' && $whatsapp !== '') {
-        return 'href="https://wa.me/' . e($whatsapp) . '?text=' . rawurlencode('Bonjour ' . $shopTitle . ', ') . '" target="_blank" rel="noopener"';
+        return 'href="https://wa.me/' . e($whatsapp) . '?text=' . rawurlencode('Bonjour ' . $shopTitle . ', ' . $msg) . '" target="_blank" rel="noopener"';
     }
     if (str_starts_with($link, 'cat:')) {
         return 'href="#catalogue" data-go-cat="' . (int) substr($link, 4) . '"';
@@ -33,6 +33,12 @@ $go = function (string $link) use ($whatsapp, $shopTitle): string {
 </div></div></section>
 <?php endif; ?>
 
+<?php if ($vt['slogan'] !== ''): ?>
+<section class="vt-slogan" aria-label="Notre signature"><div class="container">
+  <p class="vt-slogan-txt"><?php foreach (Addons\Boutique\ShopVitrine::sentences($vt['slogan']) as $i => $ph): ?><?= $i ? '<i class="bi bi-gem" aria-hidden="true"></i>' : '' ?><span data-rv style="--d:<?= $i * .35 ?>s"><?= e($ph) ?></span><?php endforeach; ?></p>
+</div></section>
+<?php endif; ?>
+
 <?php if ($vt['collections']): ?>
 <section class="vt-cols" aria-label="Collections"><div class="container">
   <div class="vt-cols-row">
@@ -59,4 +65,33 @@ $go = function (string $link) use ($whatsapp, $shopTitle): string {
   </article>
   <?php endforeach; ?>
 </div></div></section>
+<?php endif; ?>
+
+<?php if ($vt['brands']): $gi = 0; ?>
+<section class="vt-brands" id="marques" aria-label="<?= e($vt['brands_title'] ?: 'Nos marques') ?>"><div class="container">
+  <div class="vt-sec-title" data-rv><span><?= e($vt['brands_title'] ?: 'Nos marques') ?></span></div>
+  <?php if ($vt['brands_text'] !== ''): ?><p class="vt-brands-intro" data-rv><?= e($vt['brands_text']) ?></p><?php endif; ?>
+  <?php $groups = Addons\Boutique\ShopVitrine::brandGroups($vt); ?>
+  <?php if (count($groups) > 1): ?><nav class="vt-brand-tabs" aria-label="Univers"><?php foreach (array_keys($groups) as $k => $g): if ($g === '') continue; ?><a href="#univers-<?= $k + 1 ?>"><?= e($g) ?></a><?php endforeach; ?></nav><?php endif; ?>
+  <?php foreach ($groups as $g => $list): $gi++; ?>
+  <div class="vt-brand-group" id="univers-<?= $gi ?>">
+    <?php if ($g !== ''): ?><h3 class="vt-brand-gtitle" data-rv><span class="vt-brand-gnum"><?= $gi ?></span><?= e($g) ?></h3><?php endif; ?>
+    <div class="vt-brand-grid">
+      <?php foreach ($list as $j => $b):
+        $attr = $b['link'] === 'search' ? 'href="#catalogue" data-go-search="' . e($b['name']) . '"' : $go($b['link'], 'je souhaite commander un produit ' . $b['name'] . '.'); ?>
+      <article class="vt-brand" data-rv style="--d:<?= ($j % 4) * .08 ?>s">
+        <a class="vt-brand-media" <?= $attr ?> aria-label="<?= e($b['name']) ?>">
+          <?php if ($b['img']): ?><img src="<?= e(upload_url($b['img'])) ?>" alt="Produits <?= e($b['name']) ?>" loading="lazy"><?php else: ?><span class="vt-brand-mono" aria-hidden="true"><?= e(mb_strtoupper(mb_substr($b['name'], 0, 1))) ?></span><?php endif; ?>
+        </a>
+        <div class="vt-brand-body">
+          <h4><a <?= $attr ?>><?= e($b['name']) ?></a></h4>
+          <?php if ($b['text'] !== ''): ?><p><?= e($b['text']) ?></p><?php endif; ?>
+          <?php if ($b['more'] !== ''): ?><details class="vt-brand-more"><summary>En savoir plus</summary><p><?= e($b['more']) ?></p></details><?php endif; ?>
+        </div>
+      </article>
+      <?php endforeach; ?>
+    </div>
+  </div>
+  <?php endforeach; ?>
+</div></section>
 <?php endif; ?>

@@ -8,8 +8,8 @@ use App\Core\DB;
 use App\Core\Upload;
 
 /**
- * Vitrine de la boutique en ligne : page d'accueil composée par le gérant (bandeau avec photo, engagements,
- * collections en cercles, blocs promotionnels, pied de page), aux couleurs de l'entreprise.
+ * Vitrine de la boutique en ligne : page d'accueil composée par le gérant (bandeau avec photo, slogan, engagements,
+ * collections en cercles, blocs promotionnels, marques par univers, « À propos », pied de page), aux couleurs de l'entreprise.
  * Tout est enregistré dans le réglage « shop_vitrine » (JSON) ; les images dans uploads/boutique/vitrine.
  */
 final class ShopVitrine
@@ -18,6 +18,9 @@ final class ShopVitrine
     public const MAX_BADGES = 4;
     public const MAX_COLLECTIONS = 8;
     public const MAX_PROMOS = 4;
+    public const MAX_BRANDS = 40;
+    /** Action d'un clic sur une marque. */
+    public const BRAND_LINKS = ['search' => 'Chercher la marque dans les articles', 'whatsapp' => 'Commander sur WhatsApp', 'catalog' => 'Voir tous les articles'];
     public const STYLES = ['elegant' => 'Élégant (titres à empattements, écriture manuscrite dorée)', 'moderne' => 'Moderne (titres sobres)'];
     /** Icônes proposées pour les engagements (Bootstrap Icons). */
     public const ICONS = ['truck' => 'Livraison', 'shield-check' => 'Paiement sécurisé', 'people' => 'Communauté', 'headset' => 'Service client', 'gift' => 'Cadeau',
@@ -30,8 +33,32 @@ final class ShopVitrine
     {
         return ['on' => false, 'style' => 'elegant', 'accent' => '#c9a24a', 'bg' => '#fbf4ee',
             'hero' => ['img' => null, 'kicker' => '', 'title' => '', 'script' => '', 'text' => '', 'button' => 'Découvrir la boutique'],
-            'badges' => [], 'collections' => [], 'promos' => [],
+            'slogan' => '', 'badges' => [], 'collections' => [], 'promos' => [],
+            'brands_title' => 'Nos marques', 'brands_text' => '', 'brands' => [],
+            'about' => ['kicker' => 'À propos', 'title' => '', 'text' => '', 'quote' => '', 'img' => null],
             'footer' => ['script' => '', 'info_title' => '', 'info' => '', 'sign' => '', 'sign_text' => '']];
+    }
+
+    /** Univers de marques dans l'ordre de saisie : [nom de l'univers => [marques]]. */
+    public static function brandGroups(array $v): array
+    {
+        $g = [];
+        foreach ($v['brands'] as $b) {
+            $g[$b['group']][] = $b;
+        }
+        return $g;
+    }
+
+    /** Texte « À propos » découpé en paragraphes (lignes vides = nouveau paragraphe). */
+    public static function paragraphs(string $text): array
+    {
+        return array_values(array_filter(array_map('trim', preg_split('/\R\s*\R/u', $text) ?: []), fn ($x) => $x !== ''));
+    }
+
+    /** Slogan découpé en phrases (affichées l'une après l'autre). */
+    public static function sentences(string $s): array
+    {
+        return array_values(array_filter(array_map('trim', preg_split('/(?<=[.!?])\s+/u', $s) ?: []), fn ($x) => $x !== ''));
     }
 
     public static function get(): array
@@ -68,11 +95,17 @@ final class ShopVitrine
         };
         $h = (array) ($in['hero'] ?? []);
         $f = (array) ($in['footer'] ?? []);
+        $ab = (array) ($in['about'] ?? []);
+        // Texte long : sauts de ligne conservés (paragraphes), autres caractères de contrôle retirés
+        $long = fn ($v, int $max) => trim(mb_substr(str_replace("\r\n", "\n", preg_replace('/[\x00-\x09\x0B\x0C\x0E-\x1F\x7F]/u', '', (string) $v) ?? ''), 0, $max));
         $out = ['on' => !empty($in['on']), 'style' => isset(self::STYLES[$in['style'] ?? '']) ? $in['style'] : 'elegant',
             'accent' => $col($in['accent'] ?? null, $b['accent']), 'bg' => $col($in['bg'] ?? null, $b['bg']),
             'hero' => ['img' => $img($h['img'] ?? null), 'kicker' => $t($h['kicker'] ?? '', 60), 'title' => $t($h['title'] ?? '', 60), 'script' => $t($h['script'] ?? '', 40),
                 'text' => $t($h['text'] ?? '', 200), 'button' => $t($h['button'] ?? '', 40) ?: $b['hero']['button']],
-            'badges' => [], 'collections' => [], 'promos' => [],
+            'slogan' => $t($in['slogan'] ?? '', 200), 'badges' => [], 'collections' => [], 'promos' => [],
+            'brands_title' => $t($in['brands_title'] ?? '', 60), 'brands_text' => $t($in['brands_text'] ?? '', 200), 'brands' => [],
+            'about' => ['kicker' => $t($ab['kicker'] ?? '', 40), 'title' => $t($ab['title'] ?? '', 90), 'text' => $long($ab['text'] ?? '', 5000),
+                'quote' => $t($ab['quote'] ?? '', 200), 'img' => $img($ab['img'] ?? null)],
             'footer' => ['script' => $t($f['script'] ?? '', 80), 'info_title' => $t($f['info_title'] ?? '', 60), 'info' => $t($f['info'] ?? '', 300),
                 'sign' => $t($f['sign'] ?? '', 60), 'sign_text' => $t($f['sign_text'] ?? '', 120)]];
         foreach (array_slice(array_values((array) ($in['badges'] ?? [])), 0, self::MAX_BADGES) as $x) {
@@ -93,6 +126,14 @@ final class ShopVitrine
                 $out['promos'][] = ['title' => $ti, 'text' => $t($x['text'] ?? '', 160), 'button' => $t($x['button'] ?? '', 30), 'img' => $img($x['img'] ?? null), 'link' => $link($x['link'] ?? 'catalog')];
             }
         }
+        foreach (array_slice(array_values((array) ($in['brands'] ?? [])), 0, self::MAX_BRANDS) as $x) {
+            $x = (array) $x;
+            if (($n = $t($x['name'] ?? '', 40)) !== '') {
+                $l = (string) ($x['link'] ?? 'search');
+                $out['brands'][] = ['group' => $t($x['group'] ?? '', 60), 'name' => $n, 'text' => $t($x['text'] ?? '', 120), 'more' => $t($x['more'] ?? '', 700), 'img' => $img($x['img'] ?? null),
+                    'link' => isset(self::BRAND_LINKS[$l]) ? $l : ($link($l) === $l && str_starts_with($l, 'cat:') ? $l : 'search')];
+            }
+        }
         return $out;
     }
 
@@ -106,7 +147,8 @@ final class ShopVitrine
     /** Toutes les images utilisées par une vitrine. */
     public static function images(array $v): array
     {
-        return array_values(array_filter(array_merge([$v['hero']['img']], array_column($v['collections'], 'img'), array_column($v['promos'], 'img'))));
+        return array_values(array_unique(array_filter(array_merge([$v['hero']['img'], $v['about']['img']], array_column($v['collections'], 'img'),
+            array_column($v['promos'], 'img'), array_column($v['brands'], 'img')))));
     }
 
     /** Supprime les images de la vitrine qui ne servent plus. */
@@ -247,7 +289,8 @@ final class ShopVitrine
         }
         $swap = function ($x) use ($map) { return $x !== null && isset($map[$x]) ? $map[$x] : $x; };
         $v['hero']['img'] = $swap($v['hero']['img']);
-        foreach (['collections', 'promos'] as $k) {
+        $v['about']['img'] = $swap($v['about']['img']);
+        foreach (['collections', 'promos', 'brands'] as $k) {
             foreach ($v[$k] as $j => $it) {
                 $v[$k][$j]['img'] = $swap($it['img']);
             }
@@ -257,8 +300,10 @@ final class ShopVitrine
         foreach ($v['collections'] as $j => $it) {
             $v['collections'][$j]['cat_name'] = $it['cat'] ? ($names[$it['cat']] ?? null) : null;
         }
-        foreach ($v['promos'] as $j => $it) {
-            $v['promos'][$j]['cat_name'] = str_starts_with($it['link'], 'cat:') ? ($names[(int) substr($it['link'], 4)] ?? null) : null;
+        foreach (['promos', 'brands'] as $k) {
+            foreach ($v[$k] as $j => $it) {
+                $v[$k][$j]['cat_name'] = str_starts_with($it['link'], 'cat:') ? ($names[(int) substr($it['link'], 4)] ?? null) : null;
+            }
         }
         $zip->addFromString('vitrine.json', json_encode(['format' => 'pos-marwa-vitrine', 'version' => 1, 'vitrine' => $v], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
         $zip->close();
@@ -279,7 +324,7 @@ final class ShopVitrine
             throw new BusinessException('Fichier .zip illisible.');
         }
         try {
-            if ($zip->numFiles > 60) {
+            if ($zip->numFiles > 80) {
                 throw new BusinessException('Modèle refusé : trop de fichiers.');
             }
             $json = json_decode((string) $zip->getFromName('vitrine.json', 2 * 1048576), true);
@@ -323,11 +368,15 @@ final class ShopVitrine
                 $v['collections'][$j]['img'] = $take($it['img'] ?? null, 600);
                 $v['collections'][$j]['cat'] = $findCat($it['cat_name'] ?? null);
             }
-            foreach ((array) ($v['promos'] ?? []) as $j => $it) {
-                $v['promos'][$j]['img'] = $take($it['img'] ?? null, 1000);
-                if (str_starts_with((string) ($it['link'] ?? ''), 'cat:')) {
-                    $id = $findCat($it['cat_name'] ?? null);
-                    $v['promos'][$j]['link'] = $id ? 'cat:' . $id : 'catalog';
+            $v['about'] = (array) ($v['about'] ?? []);
+            $v['about']['img'] = $take($v['about']['img'] ?? null, 1200);
+            foreach (['promos' => 1000, 'brands' => 800] as $k => $dim) {
+                foreach ((array) ($v[$k] ?? []) as $j => $it) {
+                    $v[$k][$j]['img'] = $take($it['img'] ?? null, $dim);
+                    if (str_starts_with((string) ($it['link'] ?? ''), 'cat:')) {
+                        $id = $findCat($it['cat_name'] ?? null);
+                        $v[$k][$j]['link'] = $id ? 'cat:' . $id : ($k === 'brands' ? 'search' : 'catalog');
+                    }
                 }
             }
             self::save($v);

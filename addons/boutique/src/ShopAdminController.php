@@ -205,7 +205,10 @@ final class ShopAdminController extends Controller
         };
         $in = ['on' => Request::input('on') === '1', 'style' => Request::str('style'), 'accent' => Request::str('accent'), 'bg' => Request::str('bg'),
             'hero' => (array) Request::input('hero', []), 'footer' => (array) Request::input('footer', []),
-            'badges' => array_values((array) Request::input('badges', [])), 'collections' => [], 'promos' => []];
+            'badges' => array_values((array) Request::input('badges', [])), 'collections' => [], 'promos' => [], 'brands' => [],
+            'slogan' => Request::str('slogan'), 'brands_title' => Request::str('brands_title'), 'brands_text' => Request::str('brands_text'),
+            'about' => (array) Request::input('about', [])];
+        $in['about']['img'] = $pick('about_img', $old['about']['img'], 1200, 'Photo « À propos »');
         $in['hero']['img'] = $pick('hero_img', $old['hero']['img'], 1600, 'Photo du bandeau');
         foreach (array_slice(array_values((array) Request::input('collections', [])), 0, ShopVitrine::MAX_COLLECTIONS) as $i => $c) {
             $c = (array) $c;
@@ -216,6 +219,11 @@ final class ShopAdminController extends Controller
             $c = (array) $c;
             $c['img'] = $pick('promo_img_' . $i, $old['promos'][$i]['img'] ?? null, 1000, 'Bloc ' . ($i + 1));
             $in['promos'][] = $c;
+        }
+        foreach (array_slice(array_values((array) Request::input('brands', [])), 0, ShopVitrine::MAX_BRANDS) as $i => $c) {
+            $c = (array) $c;
+            $c['img'] = $pick('brand_img_' . $i, $old['brands'][$i]['img'] ?? null, 800, 'Marque ' . trim((string) ($c['name'] ?? ($i + 1))));
+            $in['brands'][] = $c;
         }
         ShopVitrine::save($in);
         Audit::log('shop.vitrine');

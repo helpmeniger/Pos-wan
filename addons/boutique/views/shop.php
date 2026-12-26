@@ -2,6 +2,7 @@
 /** Boutique en ligne : catalogue public (rendu par shop.js à partir des données ci-dessous). */
 $withSearch = true;
 $withCart = true;
+$vtHome = true; // section « À propos » de la vitrine : page d'accueil seulement
 $pageTitle = '';
 include __DIR__ . '/_head.php';
 $featured = array_values(array_filter($catalog, fn ($p) => $p['featured']));
