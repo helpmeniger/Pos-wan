@@ -1,0 +1,25 @@
+<?php
+// Lexique des documents imprimés (haoussa) : complète le dictionnaire de l'interface pour les tickets,
+// factures, devis et bons. Texte français => traduction. Modifiable dans Paramètres → Langues des documents.
+return [
+    'FACTURE' => 'TAKARDAR KUƊI',
+    'FACTURE ANNULÉE' => 'TAKARDAR KUƊI DA AKA SOKE',
+    'DEVIS' => 'KIYASIN FARASHI',
+    'DEVIS ANNULÉ' => 'KIYASIN FARASHI DA AKA SOKE',
+    'DEVIS EXPIRÉ' => 'KIYASIN FARASHI DA YA ƘARE',
+    'DEVIS FACTURÉ' => 'KIYASIN FARASHI DA AKA YI WA TAKARDA',
+    'DEVIS REFUSÉ' => 'KIYASIN FARASHI DA AKA ƘI',
+    'BON DE LIVRAISON' => 'TAKARDAR ISAR DA KAYA',
+    'P.U.' => 'Farashin ɗaya',
+    'Dont crédit' => 'Daga ciki bashi',
+    'TOTAL' => 'JIMILLA',
+    'Total' => 'Jimilla',
+    'Date' => 'Kwanan wata',
+    'Mobile money' => 'Kuɗin waya (mobile money)',
+    'Signature' => 'Sa hannu',
+    'Note' => 'Bayani',
+    'Table' => 'Tebur',
+    'Service' => 'Hidima',
+    'TICKET N°' => 'TIKITI NA',
+    'Merci de votre visite !' => 'Mun gode da ziyararku !',
+];

@@ -1,0 +1,25 @@
+<?php
+// Lexique des documents imprimés (turc) : complète le dictionnaire de l'interface pour les tickets,
+// factures, devis et bons. Texte français => traduction. Modifiable dans Paramètres → Langues des documents.
+return [
+    'FACTURE' => 'FATURA',
+    'FACTURE ANNULÉE' => 'İPTAL EDİLEN FATURA',
+    'DEVIS' => 'TEKLİF',
+    'DEVIS ANNULÉ' => 'İPTAL EDİLEN TEKLİF',
+    'DEVIS EXPIRÉ' => 'SÜRESİ DOLAN TEKLİF',
+    'DEVIS FACTURÉ' => 'FATURALANAN TEKLİF',
+    'DEVIS REFUSÉ' => 'REDDEDİLEN TEKLİF',
+    'BON DE LIVRAISON' => 'İRSALİYE',
+    'P.U.' => 'Birim fiyat',
+    'Dont crédit' => 'Bunun kredisi',
+    'TOTAL' => 'TOPLAM',
+    'Total' => 'Toplam',
+    'Date' => 'Tarih',
+    'Mobile money' => 'Mobil para',
+    'Signature' => 'İmza',
+    'Note' => 'Not',
+    'Table' => 'Masa',
+    'Service' => 'Servis',
+    'TICKET N°' => 'FİŞ NO',
+    'Merci de votre visite !' => 'Ziyaretiniz için teşekkürler!',
+];

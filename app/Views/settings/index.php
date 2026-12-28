@@ -42,6 +42,22 @@
         <div class="col-12 small text-secondary">Exemple : <b><?= e(money(13500)) ?></b>. Changer de devise ne convertit pas les prix déjà saisis.</div>
         <div class="col-12"><button class="btn btn-sm btn-outline-primary">Enregistrer la devise</button></div>
       </form></div></div>
+    <div class="card mb-3" id="langues-documents"><div class="card-header"><i class="bi bi-translate"></i> Langues des documents (reçus, factures)</div><div class="card-body">
+      <?php $dlL = App\Core\Lang::DOC_LANGUAGES; $dlM = (string) setting('doc_lang_main', ''); $dlS = (string) setting('doc_lang_second', ''); $dlScope = (string) setting('doc_lang_scope', 'all'); ?>
+      <form method="post" action="<?= e(url('/settings/doc-langs')) ?>" class="row g-2"><?= csrf_field() ?>
+        <div class="col-6"><label class="form-label small mb-0" for="dlMain">Langue principale</label><select name="doc_lang_main" id="dlMain" class="form-select form-select-sm"><option value="">Langue de l'utilisateur connecté</option><?php foreach ($dlL as $c => [$n]): ?><option value="<?= e($c) ?>" <?= $dlM === $c ? 'selected' : '' ?>><?= e($n) ?></option><?php endforeach; ?></select></div>
+        <div class="col-6"><label class="form-label small mb-0" for="dlSecond">Seconde langue</label><select name="doc_lang_second" id="dlSecond" class="form-select form-select-sm"><option value="">Aucune (une seule langue)</option><?php foreach ($dlL as $c => [$n]): ?><option value="<?= e($c) ?>" <?= $dlS === $c ? 'selected' : '' ?>><?= e($n) ?></option><?php endforeach; ?></select></div>
+        <div class="col-12"><?php foreach (App\Services\DocLang::SCOPES as $k => $l): ?><div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="doc_lang_scope" value="<?= e($k) ?>" id="dls-<?= e($k) ?>" <?= $dlScope === $k ? 'checked' : '' ?>><label class="form-check-label small" for="dls-<?= e($k) ?>"><?= e($l) ?></label></div><?php endforeach; ?></div>
+        <div class="col-12 small text-secondary">Avec deux langues, chaque libellé est imprimé dans les deux : « FACTURE / TAKARDAR KUƊI », « Total / Jimilla ». Les données saisies (articles, clients) et le montant en lettres ne sont pas traduits, sauf un nom identique à un libellé du lexique. Un libellé absent du lexique s'imprime dans la langue principale seule.</div>
+        <div class="col-12"><div class="small fw-semibold mb-1">Lexiques (compléter ou corriger les traductions)</div>
+          <?php foreach ($dlL as $c => [$n]): if ($c === 'fr') { continue; } $lexVal = (string) setting('doc_lexicon_' . $c, ''); ?>
+          <details class="mb-1" <?= $lexVal !== '' || $c === $dlM || $c === $dlS ? 'open' : '' ?>><summary class="small"><?= e($n) ?><?= $c === 'dje' ? ' — lexique de départ à faire relire par un locuteur zarma' : '' ?></summary>
+            <textarea name="lexicon[<?= e($c) ?>]" class="form-control form-control-sm font-monospace mt-1" rows="3" placeholder="Une ligne par libellé : Texte français = traduction&#10;Merci de votre visite ! = …&#10;Total = …"><?= e($lexVal) ?></textarea></details>
+          <?php endforeach; ?>
+          <div class="small text-secondary">Une ligne par libellé : <code>Texte français = traduction</code>, le texte français écrit exactement comme sur le document (ex. <code>Merci de votre visite ! = Fofo !</code>). Vos lignes passent avant les traductions fournies.</div></div>
+        <div class="col-12 d-flex flex-wrap gap-2 align-items-center"><button class="btn btn-sm btn-outline-primary">Enregistrer les langues</button>
+          <a class="small" target="_blank" rel="noopener" href="<?= e(url('/settings/template-preview', ['type' => 'ticket'])) ?>">Aperçu ticket</a> · <a class="small" target="_blank" rel="noopener" href="<?= e(url('/settings/template-preview', ['type' => 'invoice'])) ?>">Aperçu facture</a></div>
+      </form></div></div>
     <div class="card mb-3"><div class="card-header"><i class="bi bi-phone"></i> Opérateurs de mobile money</div><div class="card-body">
       <form method="post" action="<?= e(url('/settings/mobile-money')) ?>"><?= csrf_field() ?>
         <textarea name="providers" class="form-control mb-2" rows="4" placeholder="Un opérateur par ligne"><?= e(str_replace(',', "\n", (string) setting('mobile_money_providers', ''))) ?></textarea>

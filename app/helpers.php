@@ -93,6 +93,11 @@ function json_response(array $data, int $status = 200): never
 
 function view(string $template, array $data = [], ?string $layout = 'layouts/admin'): never
 {
+    // Documents imprimés : langue(s) choisie(s) dans Paramètres → Langues des documents
+    if ($layout === 'layouts/print' && ($langs = App\Services\DocLang::forDocument((string) ($data['bodyClass'] ?? 'a4')))) {
+        echo App\Services\DocLang::render($template, $data, $layout, $langs);
+        exit;
+    }
     echo App\Core\Lang::html(App\Core\View::render($template, $data, $layout));
     exit;
 }

@@ -8132,6 +8132,52 @@ test('Zakat : trésorerie lue dans POS Marwa (avec et sans ouverture de caisse),
     $Z::saveConstat(['effacer' => 1]);
 });
 
+test('Langues des documents : une ou deux langues (haoussa, zarma, anglais…) sur tickets et factures, portée, lexique', function () use ($B) {
+    $a = new Http();
+    $a->login($B, 'admin', 'Essai-Niamey-2026');
+    $sid = (int) DB::value("SELECT id FROM sales WHERE status = 'completed' ORDER BY id LIMIT 1");
+    $tk = fn() => $a->req('GET', "$B/sales/$sid/ticket")['body'];
+    $iv = fn() => $a->req('GET', "$B/sales/$sid/invoice")['body'];
+    $save = function (array $f) use ($a, $B) {
+        $t = $a->token("$B/settings");
+        $r = $a->req('POST', "$B/settings/doc-langs", http_build_query(['_csrf' => $t] + $f));
+        setting('__reset');
+        return $r;
+    };
+    $before = $iv();
+    ok(str_contains($a->req('GET', "$B/settings")['body'], 'name="doc_lang_second"'), 'réglage visible dans les paramètres');
+    ok(!str_contains($before, 'class="dl2"'), 'par défaut : une seule langue, document inchangé');
+    // Français + haoussa sur tous les documents
+    $save(['doc_lang_main' => 'fr', 'doc_lang_second' => 'ha', 'doc_lang_scope' => 'all']);
+    $h = $iv();
+    ok(str_contains($h, 'FACTURE<span class="dl2"> / TAKARDAR KUƊI</span>'), 'facture : titre en deux langues');
+    ok(str_contains($h, 'Total<span class="dl2"> / Jimilla</span>') || str_contains($h, 'TOTAL TTC<span class="dl2"> / JIMILLA TTC</span>'), 'facture : total en deux langues');
+    ok(str_contains($h, '<html lang="fr"') && str_contains($h, 'id="doc-langs"'), 'langue du document et style');
+    ok(preg_match('#<button type="button" data-print class="pbtn primary"><i class="bi bi-printer"></i> Imprimer</button>#', $h) === 1, 'barre d\'outils non traduite');
+    ok(str_contains($tk(), 'Caissier<span class="dl2"> / Mai karɓar kuɗi</span>'), 'ticket en deux langues');
+    // Portée : tickets seulement
+    $save(['doc_lang_main' => 'ha', 'doc_lang_second' => 'fr', 'doc_lang_scope' => 'tickets']);
+    ok(str_contains($tk(), 'Mai karɓar kuɗi<span class="dl2"> / Caissier</span>'), 'haoussa en premier, français en second');
+    ok(!str_contains($iv(), 'class="dl2"'), 'facture hors portée : inchangée');
+    // Zarma (documents seulement) : libellé connu traduit, libellé absent laissé en français
+    $save(['doc_lang_main' => 'fr', 'doc_lang_second' => 'dje', 'doc_lang_scope' => 'all', 'lexicon' => ['dje' => "Montant remis = Nooru kaŋ i no\nligne sans signe égal\n = vide"]]);
+    $z = $tk();
+    ok(str_contains($z, 'Client<span class="dl2"> / Dayko</span>') || str_contains($z, 'Caissier<span class="dl2"> / Neereko</span>'), 'zarma : lexique fourni');
+    ok(str_contains($z, 'Montant remis<span class="dl2"> / Nooru kaŋ i no</span>'), 'zarma : lexique saisi');
+    ok(str_contains($z, 'Monnaie rendue') && !str_contains($z, 'Monnaie rendue<span'), 'libellé absent : une seule langue');
+    eq('Montant remis = Nooru kaŋ i no', (string) setting('doc_lexicon_dje'), 'lexique nettoyé (lignes invalides ignorées)');
+    // Le lexique saisi est prioritaire et échappé
+    $save(['doc_lang_main' => 'en', 'doc_lang_second' => '', 'doc_lang_scope' => 'a4', 'lexicon' => ['en' => 'FACTURE = <b>BILL</b>']]);
+    $e = $iv();
+    ok(str_contains($e, '&lt;b&gt;BILL&lt;/b&gt;') && !str_contains($e, '<b>BILL</b>'), 'lexique prioritaire et échappé');
+    ok(!str_contains($tk(), '&lt;b&gt;BILL'), 'ticket hors portée');
+    // Valeurs invalides refusées, retour au comportement d'origine
+    $save(['doc_lang_main' => 'xx', 'doc_lang_second' => 'yy', 'doc_lang_scope' => 'zz', 'lexicon' => ['en' => '']]);
+    eq('', (string) setting('doc_lang_main'), 'langue inconnue ignorée');
+    eq('all', (string) setting('doc_lang_scope'), 'portée inconnue ignorée');
+    eq($before, $iv(), 'désactivé : document identique à l\'origine');
+    ok(DB::value("SELECT COUNT(*) FROM audit_logs WHERE action = 'settings.doc_langs'") >= 5, 'modifications journalisées');
+});
 test('Installateur désactivé après installation', function () use ($B) {
     eq(404, (new Http())->req('GET', "$B/install")['code']);
 });

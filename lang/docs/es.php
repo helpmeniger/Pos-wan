@@ -1,0 +1,25 @@
+<?php
+// Lexique des documents imprimés (espagnol) : complète le dictionnaire de l'interface pour les tickets,
+// factures, devis et bons. Texte français => traduction. Modifiable dans Paramètres → Langues des documents.
+return [
+    'FACTURE' => 'FACTURA',
+    'FACTURE ANNULÉE' => 'FACTURA ANULADA',
+    'DEVIS' => 'PRESUPUESTO',
+    'DEVIS ANNULÉ' => 'PRESUPUESTO ANULADO',
+    'DEVIS EXPIRÉ' => 'PRESUPUESTO CADUCADO',
+    'DEVIS FACTURÉ' => 'PRESUPUESTO FACTURADO',
+    'DEVIS REFUSÉ' => 'PRESUPUESTO RECHAZADO',
+    'BON DE LIVRAISON' => 'ALBARÁN DE ENTREGA',
+    'P.U.' => 'P. unit.',
+    'Dont crédit' => 'De ello crédito',
+    'TOTAL' => 'TOTAL',
+    'Total' => 'Total',
+    'Date' => 'Fecha',
+    'Mobile money' => 'Dinero móvil',
+    'Signature' => 'Firma',
+    'Note' => 'Nota',
+    'Table' => 'Mesa',
+    'Service' => 'Servicio',
+    'TICKET N°' => 'TICKET N.º',
+    'Merci de votre visite !' => '¡Gracias por su visita!',
+];

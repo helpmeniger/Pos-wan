@@ -26,7 +26,23 @@ final class Lang
         'tr' => ['Türkçe', 'ltr'],
     ];
 
+    /**
+     * Langues proposées pour les documents imprimés (tickets, factures…) : celles de l'interface,
+     * plus le zarma (lexique des documents uniquement, lang/docs/dje.php).
+     */
+    public const DOC_LANGUAGES = [
+        'fr' => ['Français', 'ltr'],
+        'en' => ['English (anglais)', 'ltr'],
+        'ha' => ['Hausa (haoussa)', 'ltr'],
+        'dje' => ['Zarma', 'ltr'],
+        'ar' => ['العربية (arabe)', 'rtl'],
+        'es' => ['Español (espagnol)', 'ltr'],
+        'pt' => ['Português (portugais)', 'ltr'],
+        'tr' => ['Türkçe (turc)', 'ltr'],
+    ];
+
     private static ?string $locale = null;
+    private static array $docDict = [];
     private static array $dict = [];
 
     public static function locale(): string
@@ -65,7 +81,51 @@ final class Lang
     {
         self::$locale = null;
         self::$dict = [];
+        self::$docDict = [];
         self::$patterns = [];
+    }
+
+    /**
+     * Dictionnaire d'une langue de document : celui de l'interface, complété par le lexique des documents
+     * (lang/docs/<code>.php), puis par le lexique saisi dans les paramètres (prioritaire).
+     */
+    public static function docDictionary(string $code): array
+    {
+        if (!isset(self::DOC_LANGUAGES[$code])) {
+            return [];
+        }
+        if (!isset(self::$docDict[$code])) {
+            $base = isset(self::LANGUAGES[$code]) ? self::dictionary($code) : [];
+            $file = BASE_PATH . '/lang/docs/' . $code . '.php';
+            $docs = is_file($file) ? require $file : [];
+            self::$docDict[$code] = self::parseLexicon((string) setting('doc_lexicon_' . $code, '')) + (is_array($docs) ? $docs : []) + $base;
+        }
+        return self::$docDict[$code];
+    }
+
+    /** Lexique saisi par l'utilisateur : une ligne « Texte français = traduction ». */
+    public static function parseLexicon(string $text): array
+    {
+        $out = [];
+        foreach (preg_split('/\R/u', $text) ?: [] as $line) {
+            if (!str_contains($line, '=')) {
+                continue;
+            }
+            [$src, $dst] = array_map('trim', explode('=', $line, 2));
+            if ($src !== '' && $dst !== '') {
+                $out[mb_substr($src, 0, 200)] = mb_substr($dst, 0, 200);
+            }
+        }
+        return $out;
+    }
+
+    /** Traduction d'un texte français dans une langue de document ; null si le lexique ne le contient pas. */
+    public static function lookupIn(string $text, string $code): ?string
+    {
+        if ($code === 'fr') {
+            return null;
+        }
+        return self::lookup($text, self::docDictionary($code), 'doc:' . $code);
     }
 
     public static function dir(): string
@@ -157,7 +217,7 @@ final class Lang
      * Traduction d'un texte : exacte, puis espaces multiples ramenés à un seul, puis modèle
      * avec valeurs variables (« 16 vente(s) » trouve « {n} vente(s) » => « {n} sale(s) »).
      */
-    private static function lookup(string $text, array $d): ?string
+    private static function lookup(string $text, array $d, ?string $key = null): ?string
     {
         if (isset($d[$text])) {
             return $d[$text];
@@ -166,7 +226,7 @@ final class Lang
         if ($norm !== $text && isset($d[$norm])) {
             return $d[$norm];
         }
-        $key = self::$locale ?? '';
+        $key ??= self::$locale ?? '';
         if (!isset(self::$patterns[$key])) {
             self::$patterns[$key] = [];
             foreach ($d as $src => $dst) {

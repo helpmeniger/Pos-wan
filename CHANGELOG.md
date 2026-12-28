@@ -2,6 +2,17 @@
 
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) — versions [SemVer](https://semver.org/lang/fr/).
 
+## [POS Marwa 3.17.12] — 2026-12-28
+
+- Paramètres → **Langues des documents** : langue principale et seconde langue des documents imprimés
+  (français, anglais, haoussa, zarma, arabe, espagnol, portugais, turc). Avec deux langues, chaque libellé
+  s'imprime dans les deux (« FACTURE / TAKARDAR KUƊI », « Total / Jimilla »).
+- Portée au choix : tous les documents, tickets de caisse seulement, ou documents A4 seulement (factures, devis,
+  bons, reçus, y compris ceux des modules).
+- Lexique modifiable par langue (« Texte français = traduction ») pour compléter ou corriger les traductions.
+  Zarma : lexique de départ réduit, à faire relire ; un libellé absent s'imprime dans la langue principale seule.
+- Sans réglage, les documents restent imprimés dans la langue de l'utilisateur, comme avant.
+
 ## [Module Boutique en ligne 1.5.0 · POS Marwa 3.17.11] — 2026-12-26
 
 - Vitrine : **slogan** de la marque en bandeau sous la photo (chaque phrase apparaît l'une après l'autre).

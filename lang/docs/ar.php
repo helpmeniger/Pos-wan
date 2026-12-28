@@ -1,0 +1,25 @@
+<?php
+// Lexique des documents imprimés (arabe) : complète le dictionnaire de l'interface pour les tickets,
+// factures, devis et bons. Texte français => traduction. Modifiable dans Paramètres → Langues des documents.
+return [
+    'FACTURE' => 'فاتورة',
+    'FACTURE ANNULÉE' => 'فاتورة ملغاة',
+    'DEVIS' => 'عرض سعر',
+    'DEVIS ANNULÉ' => 'عرض سعر ملغى',
+    'DEVIS EXPIRÉ' => 'عرض سعر منتهي',
+    'DEVIS FACTURÉ' => 'عرض سعر مفوتر',
+    'DEVIS REFUSÉ' => 'عرض سعر مرفوض',
+    'BON DE LIVRAISON' => 'إذن تسليم',
+    'P.U.' => 'سعر الوحدة',
+    'Dont crédit' => 'منها آجل',
+    'TOTAL' => 'المجموع',
+    'Total' => 'المجموع',
+    'Date' => 'التاريخ',
+    'Mobile money' => 'الدفع عبر الهاتف',
+    'Signature' => 'التوقيع',
+    'Note' => 'ملاحظة',
+    'Table' => 'طاولة',
+    'Service' => 'الخدمة',
+    'TICKET N°' => 'إيصال رقم',
+    'Merci de votre visite !' => 'شكرا لزيارتكم!',
+];

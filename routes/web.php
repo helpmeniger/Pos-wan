@@ -239,6 +239,7 @@ $router->post('/licence/postes/liberer', [C\AboutController::class, 'freePoste']
 $router->post('/addons', [C\AddonController::class, 'action'], 'addons.manage');
 $router->post('/settings/vat', [C\SettingsController::class, 'vat'], 'settings.manage');
 $router->post('/settings/currency', [C\SettingsController::class, 'currency'], 'settings.manage');
+$router->post('/settings/doc-langs', [C\SettingsController::class, 'docLangs'], 'settings.manage');
 $router->post('/settings/mobile-money', [C\SettingsController::class, 'mobileMoney'], 'settings.manage');
 $router->post('/settings/logo', [C\SettingsController::class, 'logo'], 'settings.manage');
 $router->post('/settings/demo/archive', [C\SettingsController::class, 'archiveDemo'], 'settings.manage');

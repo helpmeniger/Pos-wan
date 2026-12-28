@@ -173,6 +173,31 @@ final class SettingsController extends Controller
         redirect('/settings');
     }
 
+    /** Langues des documents imprimés : langue principale, seconde langue, documents concernés, lexiques. */
+    public function docLangs(): void
+    {
+        $langs = \App\Core\Lang::DOC_LANGUAGES;
+        $main = Request::str('doc_lang_main');
+        $second = Request::str('doc_lang_second');
+        $scope = Request::str('doc_lang_scope');
+        $main = isset($langs[$main]) ? $main : '';
+        $second = isset($langs[$second]) && $second !== $main ? $second : '';
+        setting_set('doc_lang_main', $main);
+        setting_set('doc_lang_second', $second);
+        setting_set('doc_lang_scope', isset(\App\Services\DocLang::SCOPES[$scope]) ? $scope : 'all');
+        $lex = (array) Request::input('lexicon', []);
+        foreach (array_keys($langs) as $code) {
+            if ($code === 'fr' || !array_key_exists($code, $lex) || !is_string($lex[$code])) {
+                continue;
+            }
+            $lines = \App\Core\Lang::parseLexicon(mb_substr($lex[$code], 0, 20000));
+            setting_set('doc_lexicon_' . $code, implode("\n", array_map(fn($k, $v) => $k . ' = ' . $v, array_keys($lines), $lines)));
+        }
+        Audit::log('settings.doc_langs', null, null, ['main' => $main, 'second' => $second, 'scope' => setting('doc_lang_scope')]);
+        flash('success', $main === '' && $second === '' ? 'Langues des documents : les documents sont imprimés dans la langue de l\'utilisateur, comme avant.' : 'Langues des documents enregistrées. Vérifiez le résultat avec les aperçus.');
+        redirect('/settings#langues-documents');
+    }
+
     /** Aperçu des trois modèles de ticket ou de facture sur une vente fictive. */
     public function templatePreview(): void
     {
