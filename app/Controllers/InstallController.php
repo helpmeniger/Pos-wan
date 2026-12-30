@@ -44,6 +44,23 @@ final class InstallController extends Controller
     public function form(): void
     {
         $this->guard();
+        // Paquet préparé pour un client : installation automatique (compte, modules, licence), puis connexion
+        if (($pc = InstallService::preconfiguration()) !== null) {
+            @set_time_limit(300);
+            ignore_user_abort(true);
+            try {
+                $this->configureDatabase();
+                $r = InstallService::installPreconfigured($pc);
+                flash('success', $r === 'preconfigured'
+                    ? 'POS Marwa est installé et prêt. Connectez-vous avec le compte administrateur qui vous a été remis ; un nouveau mot de passe vous sera demandé.'
+                    : 'Cette base contenait déjà POS Marwa : ses données sont conservées. Connectez-vous avec un compte existant.');
+                redirect('/login');
+            } catch (BusinessException $e) {
+                \App\Core\Logger::error('Installation pré-configurée : ' . $e->getMessage());
+                Session::flash('danger', 'Installation automatique impossible : ' . $e->getMessage() . ' Complétez le formulaire ci-dessous.');
+                @rename(InstallService::preconfigurationFile(), InstallService::preconfigurationFile() . '.echec');
+            }
+        }
         view('install/form', ['checks' => $this->checks(), 'types' => Catalog::BUSINESS_TYPES, 'flash' => Session::pullFlash(), 'hasEnv' => is_file(BASE_PATH . '/.env')], null);
     }
 

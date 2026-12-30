@@ -67,6 +67,19 @@ MODULES=tous bureau/construire.sh <dossier des composants> <dossier de sortie>
 # → POS-Marwa-Bureau-<version>-Complet-Setup.exe
 ```
 
+Paquet préparé pour un client (installation automatique au premier démarrage) :
+
+```bash
+PRECONFIG=preconfiguration.json CLIENT=Clinique MODULES="clinique banques comptabilite" bureau/construire.sh <composants> <sortie>
+```
+
+`preconfiguration.json` (à garder hors du dépôt) : `company`, `business_type`, `admin_username`, `admin_name`,
+`admin_hash` (empreinte `password_hash` du mot de passe, jamais le mot de passe en clair), `must_change_password`,
+`install_id` (`PW-XXXX-XXXX-XXXX-XXXX`, celui pour lequel la licence est signée), `modules`, `mode`, `licence`.
+Au premier démarrage, l'assistant d'installation applique ce fichier puis le supprime. La licence n'étant pas liée à
+un ordinateur à l'avance, elle se lie au premier PC qui l'active ; chaque installation de ce même paquet sur un autre
+PC reçoit aussi la licence : ne remettez le paquet qu'au client concerné.
+
 ## Essais
 
 - `bureau/essai-linux.sh` : le lanceur sous Linux avec le PHP et le MariaDB du système (premier démarrage,

@@ -8269,6 +8269,13 @@ test('Langues des documents : une ou deux langues (haoussa, zarma, anglais…) s
     eq($before, $iv(), 'désactivé : document identique à l\'origine');
     ok(DB::value("SELECT COUNT(*) FROM audit_logs WHERE action = 'settings.doc_langs'") >= 5, 'modifications journalisées');
 });
+test('Paquet pré-configuré (édition Bureau) : contrôle du fichier, jamais de réinstallation sur une base existante', function () {
+    $IS = S\InstallService::class;
+    throws(fn() => $IS::installPreconfigured(['admin_username' => 'admin', 'admin_hash' => 'motdepasse-en-clair']), 'Pré-configuration invalide');
+    throws(fn() => $IS::installPreconfigured(['admin_username' => 'admin', 'admin_hash' => password_hash('A123456789', PASSWORD_BCRYPT), 'install_id' => 'PW-XYZ']), 'identifiant d\'installation');
+    throws(fn() => $IS::installPreconfigured(['admin_username' => 'admin', 'admin_hash' => password_hash('A123456789', PASSWORD_BCRYPT)]), 'déjà installé');
+    ok($IS::preconfiguration() === null && !is_file($IS::preconfigurationFile()), 'aucune pré-configuration dans une installation normale');
+});
 test('Installateur désactivé après installation', function () use ($B) {
     eq(404, (new Http())->req('GET', "$B/install")['code']);
 });

@@ -3,6 +3,9 @@
 #
 #   bureau/construire.sh <dossier des composants> <dossier de sortie>
 #   MODULES=tous bureau/construire.sh …   (édition complète : tous les modules)
+#   PRECONFIG=fichier.json CLIENT=Nom bureau/construire.sh …   (paquet préparé pour un client : installation
+#     automatique au premier démarrage — compte administrateur (empreinte du mot de passe), modules, mode, licence ;
+#     voir InstallService::installPreconfigured ; fichier « POS-Marwa-Bureau-<version>-<Nom>-Setup.exe »)
 #
 # Le dossier des composants contient les fichiers officiels téléchargés (empreintes vérifiées par ce script) :
 #   php-8.3.37-nts-Win32-vs16-x64.zip    (windows.php.net)
@@ -64,6 +67,13 @@ cp "$SRC/.env.example" "$R/app/.env.example"
 cp "$SRC/bureau/routeur.php" "$R/app/routeur.php"
 for d in storage/logs storage/backups storage/sessions storage/cache storage/tmp public/uploads/products; do mkdir -p "$R/app/$d"; touch "$R/app/$d/.gitkeep"; done
 [ -f "$SRC/public/uploads/.htaccess" ] && cp "$SRC/public/uploads/.htaccess" "$R/app/public/uploads/"
+if [ -n "${PRECONFIG:-}" ]; then
+  php -r '$p = json_decode(file_get_contents($argv[1]), true); exit(is_array($p) && !empty($p["admin_hash"]) && str_starts_with($p["admin_hash"], "$2y$") ? 0 : 1);' "$PRECONFIG" \
+    || { echo "Pré-configuration invalide : $PRECONFIG" >&2; exit 1; }
+  cp "$PRECONFIG" "$R/app/storage/preconfiguration.json"
+  SUFFIXE="$SUFFIXE-$(echo "${CLIENT:-Client}" | tr -c 'A-Za-z0-9-' '-' | sed 's/-*$//')"
+  echo "   paquet pré-configuré pour : ${CLIENT:-Client}"
+fi
 APP_ENV=production APP_KEY=$(head -c 32 /dev/urandom | od -An -tx1 | tr -d " \n") php "$SRC/bin/release.php" "$R/app" >/dev/null
 echo "   $(find "$R/app" -type f | wc -l) fichiers, modules : $MODULES"
 

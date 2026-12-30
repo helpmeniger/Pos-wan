@@ -13,6 +13,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) — versions [
 - Factures, reçus et relevés : « Gratuité … (100 %) · n° … » ; une facture entièrement gratuite est soldée.
 - Trois modèles fournis désactivés (enfants de moins de 5 ans, femmes enceintes, indigents), à adapter avant usage.
 - L'ancienne saisie libre (organisme + taux) reste possible pour les dossiers existants.
+- Édition Bureau : paquet préparé pour un client (`PRECONFIG=… bureau/construire.sh`) — installation automatique au
+  premier démarrage (compte administrateur, mot de passe à changer à la première connexion, modules, mode, licence).
 
 ## [POS Marwa 3.17.12] — 2026-12-28
 

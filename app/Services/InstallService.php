@@ -299,4 +299,68 @@ final class InstallService
         \App\Core\Audit::log('system.install', null, null, ['business_type' => $d['business_type'], 'demo' => !empty($d['demo'])], null);
         return 'new';
     }
+
+    /** Fichier de pré-configuration d'un paquet préparé pour un client (édition Bureau). */
+    public static function preconfigurationFile(): string
+    {
+        return BASE_PATH . '/storage/preconfiguration.json';
+    }
+
+    /** @return array|null pré-configuration lue, ou null s'il n'y en a pas */
+    public static function preconfiguration(): ?array
+    {
+        $f = self::preconfigurationFile();
+        if (!is_file($f)) {
+            return null;
+        }
+        $p = json_decode((string) file_get_contents($f), true);
+        return is_array($p) ? $p : null;
+    }
+
+    /**
+     * Installation automatique d'un paquet préparé par l'auteur pour un client : entreprise, compte administrateur
+     * (empreinte du mot de passe seulement, jamais le mot de passe en clair), mot de passe à changer à la première
+     * connexion, identifiant d'installation, modules, mode de fonctionnement et licence. Le fichier est supprimé
+     * ensuite : il ne sert qu'une fois.
+     */
+    public static function installPreconfigured(array $pc): string
+    {
+        $user = (string) ($pc['admin_username'] ?? '');
+        $hash = (string) ($pc['admin_hash'] ?? '');
+        if (!preg_match('/^[a-z0-9._-]{3,50}$/i', $user) || !str_starts_with($hash, '$2y$') || strlen($hash) < 55) {
+            throw new BusinessException('Pré-configuration invalide (compte administrateur).');
+        }
+        $inst = (string) ($pc['install_id'] ?? '');
+        if ($inst !== '' && !preg_match('/^PW(-[A-F0-9]{4}){4}$/', $inst)) {
+            throw new BusinessException('Pré-configuration invalide (identifiant d\'installation).');
+        }
+        $result = self::install([
+            'company' => trim((string) ($pc['company'] ?? '')) ?: 'Mon entreprise', 'business_type' => (string) ($pc['business_type'] ?? 'pharmacie'),
+            'admin_username' => $user, 'admin_name' => (string) ($pc['admin_name'] ?? 'Administrateur'),
+            'admin_password' => 'Tmp' . bin2hex(random_bytes(12)) . '9', 'store_name' => (string) ($pc['store_name'] ?? ''), 'demo' => false,
+        ]);
+        if ($result !== 'new') {
+            @unlink(self::preconfigurationFile());
+            return $result;
+        }
+        DB::update('users', ['password_hash' => $hash, 'must_change_password' => !empty($pc['must_change_password']) ? 1 : 0], 'username = ?', [$user]);
+        if ($inst !== '') {
+            setting_set('install_id', $inst);
+        }
+        foreach ((array) ($pc['modules'] ?? []) as $code) {
+            if (is_string($code) && preg_match('/^[a-z0-9_]{2,40}$/', $code) && is_file(BASE_PATH . '/addons/' . $code . '/manifest.json')) {
+                \App\Core\Addons::install($code, false);
+                \App\Core\Addons::setActive($code, true);
+            }
+        }
+        if (!empty($pc['mode'])) {
+            BusinessMode::set((array) $pc['mode']);
+        }
+        if (!empty($pc['licence'])) {
+            LicenceService::activate((string) $pc['licence']);
+        }
+        @unlink(self::preconfigurationFile());
+        \App\Core\Audit::log('system.install_preconfigured', null, null, ['modules' => $pc['modules'] ?? [], 'mode' => $pc['mode'] ?? null, 'licence' => !empty($pc['licence'])], null);
+        return 'preconfigured';
+    }
 }
