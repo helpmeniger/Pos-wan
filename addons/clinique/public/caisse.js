@@ -12,7 +12,10 @@
   const dataEl = $('#caisse-data');
   if (!dataEl) return;
   const ACTS = {};
-  JSON.parse(dataEl.textContent).acts.forEach((a) => { ACTS[a.id] = a; });
+  const DATA = JSON.parse(dataEl.textContent);
+  DATA.acts.forEach((a) => { ACTS[a.id] = a; });
+  const COVS = {};
+  (DATA.coverages || []).forEach((c) => { COVS[c.id] = c; });
   let patient = null;
   let lines = [];
   let busy = false;
@@ -45,10 +48,12 @@
     $('#patCard').classList.remove('d-none');
     $('#patCard').innerHTML = `<div class="border rounded p-2"><b>${esc(p.name)}</b> <span class="small text-secondary">${esc(p.number)}</span>
       <div class="small">${esc(p.sex)}${p.age ? ' · ' + esc(p.age) : ''}${p.phone ? ' · ' + esc(p.phone) : ''}</div>
-      ${p.coverage > 0 ? `<div class="small text-success">${T('Prise en charge')} ${esc(p.insurer || '')} : ${p.coverage} %</div>` : ''}
+      ${p.coverage_id && COVS[p.coverage_id] ? `<div class="small text-success">${T('Prise en charge')} : ${esc(COVS[p.coverage_id].name)}${p.coverage_ref ? ' · ' + esc(p.coverage_ref) : ''}</div>` : (p.coverage > 0 ? `<div class="small text-success">${T('Prise en charge')} ${esc(p.insurer || '')} : ${p.coverage} %</div>` : '')}
+      ${p.coverage_issue ? `<div class="small text-danger"><i class="bi bi-exclamation-triangle"></i> ${esc(p.coverage_issue)}</div>` : ''}
       ${p.allergies ? `<div class="small text-danger"><i class="bi bi-exclamation-octagon"></i> ${esc(p.allergies)}</div>` : ''}
       <button type="button" class="btn btn-sm btn-link px-0" id="patChange">${T('Changer de patient')}</button></div>`;
-    $('#patChange').onclick = () => { patient = null; $('#patCard').classList.add('d-none'); $('#patSearch').focus(); render(); };
+    $('#patChange').onclick = () => { patient = null; $('#patCard').classList.add('d-none'); $('#patSearch').focus(); fillCoverages(); render(); };
+    fillCoverages();
     render();
   }
   $('#patNewToggle').addEventListener('click', () => $('#patNew').classList.toggle('d-none'));
@@ -83,10 +88,39 @@
     const b = e.target.closest('[data-del]');
     if (b) { lines.splice(+b.dataset.del, 1); render(); }
   });
+  // Prise en charge de la facture : celle du dossier par défaut, aucune, ou une autre à laquelle le patient a droit
+  function fillCoverages() {
+    const sel = $('#clCoverage');
+    const opts = [];
+    if (patient) {
+      const def = patient.coverage_id && COVS[patient.coverage_id] ? COVS[patient.coverage_id].name : (patient.coverage > 0 ? (patient.insurer || '') + ' ' + patient.coverage + ' %' : T('aucune'));
+      opts.push(`<option value="">${T('Selon le dossier')} : ${esc(def)}</option>`, `<option value="0">${T('Aucune prise en charge')}</option>`);
+      (patient.eligible || []).forEach((id) => { if (COVS[id] && id !== patient.coverage_id) opts.push(`<option value="${id}">${esc(COVS[id].name)}</option>`); });
+    }
+    sel.innerHTML = opts.join('');
+    $('#clCovBox').classList.toggle('d-none', !patient || (opts.length <= 2 && !patient.coverage_id && !(patient.coverage > 0) && !Object.keys(COVS).length));
+    $('#clCovRef').value = '';
+  }
+  function chosenCoverage() {
+    if (!patient) return null;
+    const v = $('#clCoverage').value;
+    if (v === '0') return null;
+    if (v === '') {
+      if (patient.coverage_id && COVS[patient.coverage_id]) return COVS[patient.coverage_id];
+      return patient.coverage > 0 ? { name: patient.insurer || '', rate: patient.coverage, scope: 'all', acts: [], ceiling: null } : null;
+    }
+    return COVS[+v] || null;
+  }
   function totals() {
     const total = lines.reduce((s, l) => s + l.quantity * ACTS[l.act_id].price, 0);
-    const cov = patient && patient.coverage > 0 ? Math.round(total * patient.coverage) / 100 : 0;
-    return { total, cov, due: Math.round((total - cov) * 100) / 100 };
+    const c = chosenCoverage();
+    let cov = 0;
+    if (c) {
+      lines.forEach((l) => { if (c.scope !== 'list' || c.acts.includes(l.act_id)) cov += Math.round(l.quantity * ACTS[l.act_id].price * c.rate) / 100; });
+      if (c.ceiling !== null && c.ceiling !== undefined && cov > c.ceiling) cov = c.ceiling;
+      cov = Math.round(cov * 100) / 100;
+    }
+    return { total, cov, due: Math.round((total - cov) * 100) / 100, c };
   }
   function render(full = true) {
     lines = lines.filter((l) => full ? l.quantity > 0 : true);
@@ -99,12 +133,14 @@
     const t = totals();
     $('#clTotal').textContent = fmt(t.total);
     $('#clCov').textContent = t.cov ? '− ' + fmt(t.cov) : fmt(0);
-    $('#clCovLabel').textContent = T('Prise en charge') + (patient && patient.coverage ? ' (' + (patient.insurer || '') + ' ' + patient.coverage + ' %)' : '');
+    $('#clCovLabel').textContent = T('Prise en charge') + (t.c ? ' (' + t.c.name + ' ' + t.c.rate + ' %)' : '');
+    $('#clCovInfo').innerHTML = t.c && t.c.proof ? `<span class="text-secondary">${T('Justificatif')} : ${esc(t.c.proof)}</span>` : '';
     $('#clDue').textContent = fmt(t.due);
     const amt = $('[data-pay-amount]');
     if (amt && !amountTouched) amt.value = t.due > 0 ? t.due : '';
     $('#clCheckout').disabled = busy || !patient || !lines.length;
   }
+  $('#clCoverage').addEventListener('change', () => { amountTouched = false; render(false); });
   const amt = $('[data-pay-amount]');
   if (amt) amt.addEventListener('input', () => { amountTouched = true; });
   $('#clQueue').addEventListener('change', () => $('#clQueueBox').classList.toggle('d-none', !$('#clQueue').checked));
@@ -116,7 +152,7 @@
     const msg = $('#clMsg');
     msg.className = 'small mt-2 text-secondary'; msg.textContent = T('Enregistrement…');
     const d = await api('/clinique/caisse', { method: 'POST', body: {
-      patient_id: patient.id, lines, queue: $('#clQueue').checked, practitioner_id: $('#clDoctor').value, priority: $('#clPriority').value, reason: $('#clReason').value,
+      patient_id: patient.id, lines, coverage: { coverage_id: $('#clCoverage').value, ref: $('#clCovRef').value }, queue: $('#clQueue').checked, practitioner_id: $('#clDoctor').value, priority: $('#clPriority').value, reason: $('#clReason').value,
       pay: { method: $('[name="pay_method"]').value, amount: $('[data-pay-amount]').value, reference: $('[name="pay_reference"]').value },
     } });
     busy = false;
@@ -124,10 +160,11 @@
     msg.className = 'small mt-2 text-success fw-semibold';
     msg.innerHTML = `${T('Facture')} <a href="${esc(d.bill_url)}">${esc(d.number)}</a> : ${T('payé')} ${fmt(d.paid)}${d.due > 0 ? ' · ' + T('reste') + ' ' + fmt(d.due) : ''}${d.change > 0 ? ' · ' + T('monnaie à rendre') + ' <b>' + fmt(d.change) + '</b>' : ''}${d.visit_id ? ' · ' + T('patient en file d\'attente') : ''}`;
     if (d.paid > 0) { const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;width:0;height:0;border:0'; f.src = d.ticket_url; document.body.appendChild(f); }
-    lines = []; patient = null; amountTouched = false;
+    lines = []; patient = null; amountTouched = false; fillCoverages();
     $('#patCard').classList.add('d-none'); $('#clQueue').checked = false; $('#clQueueBox').classList.add('d-none'); $('#clReason').value = '';
     render();
     $('#patSearch').focus();
   });
+  fillCoverages();
   render();
 })();

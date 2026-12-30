@@ -8,6 +8,12 @@
   const fmt = (n) => (window.PWMoney ? PWMoney.fmt(n) : Math.round(n).toLocaleString('fr-FR') + ' F');
   const num = (v) => { const n = parseFloat(String(v ?? '').replace(/\s/g, '').replace(',', '.')); return isFinite(n) ? n : 0; };
 
+  // ---------------------------------------------------------------- onglet demandé par l'adresse (#tCov…)
+  if (location.hash && /^#t[A-Za-z]+$/.test(location.hash)) {
+    const tb = document.querySelector(`[data-bs-toggle="tab"][data-bs-target="${location.hash}"]`);
+    if (tb && window.bootstrap) bootstrap.Tab.getOrCreateInstance(tb).show();
+  }
+
   // ---------------------------------------------------------------- impression automatique de l'ordonnance
   const ap = $('[data-autoprint-url]');
   if (ap) {

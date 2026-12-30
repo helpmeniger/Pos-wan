@@ -13,7 +13,7 @@
     <td><?= e($r['last_name'] . ' ' . $r['first_name']) ?><?= $r['allergies'] ? ' <span class="badge bg-danger" title="' . e($r['allergies']) . '">Allergie</span>' : '' ?></td>
     <td><?= e(implode(' · ', array_filter([$r['sex'], CS::age($r['birth_date'])]))) ?></td>
     <td><?= $r['phone'] ? '<a href="tel:' . e(preg_replace('/[^0-9+]/', '', $r['phone'])) . '">' . e($r['phone']) . '</a>' : '' ?></td>
-    <td class="small"><?= (float) $r['coverage_pct'] > 0 ? e($r['insurer'] ?? '') . ' ' . e((string) (float) $r['coverage_pct']) . ' %' : '—' ?></td>
+    <td class="small"><?= !empty($r['coverage_name']) ? e($r['coverage_name']) : ((float) $r['coverage_pct'] > 0 ? e($r['insurer'] ?? '') . ' ' . e((string) (float) $r['coverage_pct']) . ' %' : '—') ?></td>
     <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="<?= e(url('/clinique/patients/' . $r['id'])) ?>"><i class="bi bi-folder2-open"></i> Dossier</a></td>
   </tr>
 <?php endforeach; ?>

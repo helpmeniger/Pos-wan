@@ -7,7 +7,7 @@
   </tbody></table>
   <table class="totals">
     <tr><td>Total</td><td class="num"><?= money($b['subtotal']) ?></td></tr>
-    <?php if ((float) $b['coverage_amount'] > 0): ?><tr><td>Prise en charge <?= e($b['insurer'] ?? '') ?> (<?= e((string) (float) $b['coverage_pct']) ?> %)</td><td class="num">− <?= money($b['coverage_amount']) ?></td></tr><?php endif; ?>
+    <?php if ((float) $b['coverage_amount'] > 0): ?><tr><td><?= e(Addons\Clinique\Coverage::billLabel($b)) ?></td><td class="num">− <?= money($b['coverage_amount']) ?></td></tr><?php endif; ?>
     <tr class="grand"><td>NET À PAYER (patient)</td><td class="num"><?= money($b['patient_amount']) ?></td></tr>
     <tr><td>Payé</td><td class="num"><?= money($b['paid']) ?></td></tr>
     <tr><td>Reste</td><td class="num"><?= money($b['status'] === 'open' ? max(0, (float) $b['patient_amount'] - (float) $b['paid']) : 0) ?></td></tr>

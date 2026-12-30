@@ -2,6 +2,18 @@
 
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) — versions [SemVer](https://semver.org/lang/fr/).
 
+## [Module Clinique 1.4.0 · POS Marwa 3.17.13] — 2026-12-30
+
+- Clinique → Actes, lits, rapport → **Prises en charge et gratuités** : assurances, mutuelles, conventions
+  d'employeur, gratuités et soins offerts aux indigents, configurés par la clinique (taux, plafond par facture,
+  âge maximal, sexe, tous les actes ou une liste d'actes, justificatif demandé, activation).
+- Dossier patient : prise en charge choisie dans la liste, n° d'assuré / de justificatif, date de fin des droits.
+- Facturation (consultation et caisse clinique) : prise en charge du dossier par défaut, « aucune », ou une autre
+  à laquelle le patient a droit ; conditions vérifiées à chaque facture ; part couverte calculée ligne par ligne.
+- Factures, reçus et relevés : « Gratuité … (100 %) · n° … » ; une facture entièrement gratuite est soldée.
+- Trois modèles fournis désactivés (enfants de moins de 5 ans, femmes enceintes, indigents), à adapter avant usage.
+- L'ancienne saisie libre (organisme + taux) reste possible pour les dossiers existants.
+
 ## [POS Marwa 3.17.12] — 2026-12-28
 
 - Paramètres → **Langues des documents** : langue principale et seconde langue des documents imprimés

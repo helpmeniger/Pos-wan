@@ -43,6 +43,22 @@ final class ClinicService
             'emergency_contact' => mb_substr(trim((string) ($d['emergency_contact'] ?? '')), 0, 150) ?: null,
             'insurer' => mb_substr(trim((string) ($d['insurer'] ?? '')), 0, 100) ?: null, 'coverage_pct' => round($cov, 2),
         ];
+        // Prise en charge configurée (Paramètres → Prises en charge) : remplace la saisie libre
+        if (array_key_exists('coverage_id', $d)) {
+            $cid = (int) $d['coverage_id'];
+            if ($cid && !DB::value('SELECT id FROM clinic_coverages WHERE id = ?', [$cid])) {
+                throw new BusinessException('Prise en charge inconnue.');
+            }
+            $until = (string) ($d['coverage_until'] ?? '');
+            if ($until !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $until)) {
+                throw new BusinessException('Date de fin des droits invalide.');
+            }
+            $row += ['coverage_id' => $cid ?: null, 'coverage_ref' => $cid ? (mb_substr(trim((string) ($d['coverage_ref'] ?? '')), 0, 60) ?: null) : null, 'coverage_until' => $cid && $until !== '' ? $until : null];
+            if ($cid) {
+                $row['insurer'] = null;
+                $row['coverage_pct'] = 0;
+            }
+        }
         if ($id) {
             DB::update('clinic_patients', $row, 'id = ?', [$id]);
             Audit::log('clinique.patient.update', 'clinic_patient', $id);
@@ -224,9 +240,10 @@ final class ClinicService
 
     /**
      * Facture : lignes [{act_id, quantity}] (prix du catalogue) ou [{label, quantity, unit_price}]
-     * (lignes libres, droit clinique.manage). Prise en charge selon le dossier du patient.
+     * (lignes libres, droit clinique.manage). Prise en charge : $choice['coverage_id'] = '' ou absent → celle du
+     * dossier du patient ; 0 → aucune ; n → prise en charge n (refusée si le patient n'y a pas droit).
      */
-    public static function createBill(int $patientId, array $lines, ?int $visitId = null, ?int $stayId = null): int
+    public static function createBill(int $patientId, array $lines, ?int $visitId = null, ?int $stayId = null, ?array $choice = null): int
     {
         $p = self::patient($patientId);
         $acts = array_column(DB::all('SELECT * FROM clinic_acts WHERE active = 1'), null, 'id');
@@ -254,11 +271,11 @@ final class ClinicService
             throw new BusinessException('Ajoutez au moins un acte à facturer.');
         }
         $sub = round(array_sum(array_column($items, 'total')), 2);
-        $cov = round($sub * (float) $p['coverage_pct'] / 100, 2);
-        return DB::transaction(function () use ($p, $items, $sub, $cov, $visitId, $stayId) {
+        [$items, $head] = self::coverageFor($p, $items, $sub, $choice);
+        $cov = $head['coverage_amount'];
+        return DB::transaction(function () use ($p, $items, $sub, $cov, $head, $visitId, $stayId) {
             $id = DB::insert('clinic_bills', ['number' => Sequence::next('clinic_bill'), 'patient_id' => $p['id'], 'visit_id' => $visitId, 'stay_id' => $stayId,
-                'subtotal' => $sub, 'coverage_pct' => $p['coverage_pct'], 'insurer' => (float) $p['coverage_pct'] > 0 ? $p['insurer'] : null,
-                'coverage_amount' => $cov, 'patient_amount' => round($sub - $cov, 2), 'status' => $sub - $cov <= 0 ? 'paid' : 'open', 'user_id' => Auth::id()]);
+                'subtotal' => $sub, 'coverage_amount' => $cov, 'patient_amount' => round($sub - $cov, 2), 'status' => $sub - $cov <= 0 ? 'paid' : 'open', 'user_id' => Auth::id()] + $head);
             foreach ($items as $it) {
                 DB::insert('clinic_bill_items', $it + ['bill_id' => $id]);
             }
@@ -268,6 +285,80 @@ final class ClinicService
             Audit::log('clinique.bill.create', 'clinic_bill', $id, ['total' => $sub]);
             return $id;
         });
+    }
+
+    /**
+     * Prise en charge d'une facture : [lignes avec 'covered', colonnes de la facture].
+     * Sans choix : celle du dossier (ignorée si le patient n'y a plus droit), sinon le taux saisi librement.
+     */
+    public static function coverageFor(array $p, array $items, float $sub, ?array $choice = null): array
+    {
+        $raw = $choice['coverage_id'] ?? '';
+        $explicit = $raw !== '' && $raw !== null;
+        $cid = $explicit ? (int) $raw : (int) ($p['coverage_id'] ?? 0);
+        $none = ['coverage_pct' => 0, 'insurer' => null, 'coverage_amount' => 0.0, 'coverage_id' => null, 'coverage_kind' => null, 'coverage_ref' => null];
+        foreach ($items as &$it) {
+            $it['covered'] = 0.0;
+        }
+        unset($it);
+        if ($cid > 0) {
+            $c = Coverage::find($cid);
+            $why = $c ? Coverage::check($c, $p) : 'Prise en charge inconnue.';
+            if ($why !== null) {
+                if ($explicit) {
+                    throw new BusinessException($why);
+                }
+                return [$items, $none];
+            }
+            [$items, $amount] = Coverage::apply($c, $items);
+            $ref = $explicit ? trim((string) ($choice['ref'] ?? '')) : '';
+            $ref = $ref !== '' ? $ref : ((int) ($p['coverage_id'] ?? 0) === $cid ? (string) ($p['coverage_ref'] ?? '') : '');
+            return [$items, ['coverage_pct' => $c['rate'], 'insurer' => $amount > 0 ? $c['name'] : null, 'coverage_amount' => $amount,
+                'coverage_id' => $amount > 0 ? $cid : null, 'coverage_kind' => $amount > 0 ? $c['kind'] : null, 'coverage_ref' => $amount > 0 ? (mb_substr($ref, 0, 60) ?: null) : null]];
+        }
+        if ($explicit || (float) $p['coverage_pct'] <= 0) {
+            return [$items, $none];
+        }
+        // Ancienne saisie libre du dossier : organisme + taux sur tous les actes
+        $rate = (float) $p['coverage_pct'] / 100;
+        foreach ($items as &$it) {
+            $it['covered'] = round((float) $it['total'] * $rate, 2);
+        }
+        unset($it);
+        return [$items, ['coverage_pct' => $p['coverage_pct'], 'insurer' => $p['insurer'], 'coverage_amount' => round($sub * $rate, 2)] + array_slice($none, 3, null, true)];
+    }
+
+    /**
+     * Prises en charge actives auxquelles le patient a droit (identifiants), et celle de son dossier
+     * si elle est encore valable.
+     * @return array{eligible:int[], default:?int, reason:?string}
+     */
+    public static function patientCoverages(array $p, ?array $all = null): array
+    {
+        $all ??= Coverage::all(true);
+        $ok = [];
+        foreach ($all as $c) {
+            if (Coverage::check($c, $p) === null) {
+                $ok[] = (int) $c['id'];
+            }
+        }
+        $def = (int) ($p['coverage_id'] ?? 0);
+        $reason = null;
+        if ($def && !in_array($def, $ok, true)) {
+            $c = Coverage::find($def);
+            $reason = $c ? Coverage::check($c, $p) : null;
+            $def = 0;
+        }
+        return ['eligible' => $ok, 'default' => $def ?: null, 'reason' => $reason];
+    }
+
+    /** Patient pour la caisse (JSON). */
+    public static function patientJson(array $p, ?array $all = null): array
+    {
+        $pc = self::patientCoverages($p, $all);
+        return ['id' => (int) $p['id'], 'number' => $p['number'], 'name' => $p['last_name'] . ' ' . $p['first_name'], 'sex' => $p['sex'], 'age' => self::age($p['birth_date']),
+            'phone' => $p['phone'], 'insurer' => $p['insurer'], 'coverage' => (float) $p['coverage_pct'], 'allergies' => $p['allergies'],
+            'coverage_id' => $pc['default'], 'coverage_ref' => $p['coverage_ref'] ?? null, 'eligible' => $pc['eligible'], 'coverage_issue' => $pc['reason']];
     }
 
     /** Organismes (assurances, mutuelles) ayant au moins une facture avec prise en charge. */

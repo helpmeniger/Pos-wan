@@ -22,7 +22,7 @@ $billColors = ['open' => 'warning text-dark', 'paid' => 'success', 'cancelled' =
         <dt class="col-5">Adresse</dt><dd class="col-7"><?= e($p['address'] ?? '—') ?></dd>
         <dt class="col-5">À prévenir</dt><dd class="col-7"><?= e($p['emergency_contact'] ?? '—') ?></dd>
         <dt class="col-5">Groupe sanguin</dt><dd class="col-7"><?= e($p['blood_group'] ?? 'Inconnu') ?></dd>
-        <dt class="col-5">Prise en charge</dt><dd class="col-7"><?= (float) $p['coverage_pct'] > 0 ? e($p['insurer'] ?? '') . ' — ' . e((string) (float) $p['coverage_pct']) . ' %' : 'Aucune' ?></dd>
+        <dt class="col-5">Prise en charge</dt><dd class="col-7"><?php $pcov = !empty($p['coverage_id']) ? Addons\Clinique\Coverage::find((int) $p['coverage_id']) : null; ?><?php if ($pcov): ?><?= e($pcov['name']) ?><div class="small text-secondary"><?= e(Addons\Clinique\Coverage::summary($pcov)) ?><?= $p['coverage_ref'] ? ' · n° ' . e($p['coverage_ref']) : '' ?><?= $p['coverage_until'] ? ' · jusqu\'au ' . e(fdate($p['coverage_until'], false)) : '' ?></div><?php if ($why = Addons\Clinique\Coverage::check($pcov, $p)): ?><div class="small text-danger"><?= e($why) ?></div><?php endif; ?><?php else: ?><?= (float) $p['coverage_pct'] > 0 ? e($p['insurer'] ?? '') . ' — ' . e((string) (float) $p['coverage_pct']) . ' %' : 'Aucune' ?><?php endif; ?></dd>
         <?php if ($medical && $p['history']): ?><dt class="col-5">Antécédents</dt><dd class="col-7"><?= nl2br(e($p['history'])) ?></dd><?php endif; ?>
       </dl>
     </div></div>

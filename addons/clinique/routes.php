@@ -46,6 +46,7 @@ $router->get('/clinique/assureurs/imprimer', [C::class, 'insurerStatementPrint']
 // Paramètres et rapport
 $router->get('/clinique/parametres', [C::class, 'settings'], 'clinique.manage');
 $router->post('/clinique/parametres/actes', [C::class, 'actsSave'], 'clinique.manage');
+$router->post('/clinique/parametres/prises-en-charge', [C::class, 'coveragesSave'], 'clinique.manage');
 $router->post('/clinique/parametres/lits', [C::class, 'bedsSave'], 'clinique.manage');
 $router->post('/clinique/parametres/seuils', [C::class, 'thresholdsSave'], 'clinique.manage');
 

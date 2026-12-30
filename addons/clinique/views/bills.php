@@ -11,7 +11,7 @@
     <td class="small"><?= e(fdate($b['created_at'])) ?></td>
     <td><a href="<?= e(url('/clinique/patients/' . $b['patient_id'])) ?>"><?= e($b['last_name'] . ' ' . $b['first_name']) ?></a><br><small class="text-secondary"><?= e($b['pnum']) ?></small></td>
     <td class="num"><?= money($b['subtotal']) ?></td>
-    <td class="num small"><?= (float) $b['coverage_amount'] > 0 ? money($b['coverage_amount']) . '<br><span class="text-secondary">' . e($b['insurer'] ?? '') . '</span>' : '—' ?></td>
+    <td class="num small"><?= (float) $b['coverage_amount'] > 0 ? money($b['coverage_amount']) . '<br><span class="text-secondary">' . e(($b['coverage_kind'] ?? '') === 'gratuite' ? 'Gratuité · ' : '') . e($b['insurer'] ?? '') . '</span>' : '—' ?></td>
     <td class="num"><?= money($b['patient_amount']) ?></td>
     <td class="num <?= $rest > 0 ? 'text-danger fw-semibold' : '' ?>"><?= $rest > 0 ? money($rest) : '—' ?></td>
     <td><span class="badge bg-<?= e($colors[$b['status']]) ?>"><?= e(['open' => 'À payer', 'paid' => 'Payée', 'cancelled' => 'Annulée'][$b['status']]) ?></span></td>

@@ -1057,7 +1057,7 @@ test('Module Pressing : traitement, retrait avec solde, monnaie, annulation remb
 $CL = [];
 test('Module Clinique : installation, rôles créés, dossier patient, file d\'attente, constantes', function () use (&$CL) {
     actingAs('admin');
-    eq(['0001_clinique', '0002_imagerie'], App\Core\Addons::install('clinique', false), 'installation');
+    eq(['0001_clinique', '0002_imagerie', '0003_prises_en_charge'], App\Core\Addons::install('clinique', false), 'installation');
     foreach (['medecin' => 'clinic_doctor', 'infirmier' => 'clinic_nurse', 'accueil' => 'clinic_reception'] as $u => $r) {
         $rid = (int) DB::value('SELECT id FROM roles WHERE code = ?', [$r]);
         ok($rid > 0, "rôle $r créé");
@@ -3227,6 +3227,97 @@ test('Module Clinique 1.3 : relevé des prises en charge par organisme (écran, 
     eq(403, $c->req('GET', "$B/clinique/assureurs")['code'], 'caissier sans droit clinique : refusé');
     ok((int) DB::value("SELECT COUNT(*) FROM audit_logs WHERE action = 'clinique.insurer_statement'") >= 1, 'impression du relevé tracée');
     foreach ([$b1, $b2, $b3, $b4, $old] as $b) { $CS::cancelBill($b, 'fin du test'); }
+});
+test('Module Clinique 1.4 : prises en charge configurables, gratuités (âge, sexe, actes), plafond, fin des droits', function () use ($B) {
+    actingAs('admin');
+    $CS = Addons\Clinique\ClinicService::class;
+    $CV = Addons\Clinique\Coverage::class;
+    $act = (int) DB::value("SELECT id FROM clinic_acts WHERE name = 'Consultation de médecine générale'");
+    $act2 = (int) DB::value('SELECT id FROM clinic_acts WHERE active = 1 AND id <> ? AND price > 0 ORDER BY id LIMIT 1', [$act]);
+    $price = (float) DB::value('SELECT price FROM clinic_acts WHERE id = ?', [$act]);
+    $price2 = (float) DB::value('SELECT price FROM clinic_acts WHERE id = ?', [$act2]);
+    eq(3, (int) DB::value("SELECT COUNT(*) FROM clinic_coverages WHERE active = 0 AND kind IN ('gratuite', 'indigent')"), 'modèles de gratuité fournis, désactivés');
+
+    $a = new Http();
+    $a->login($B, 'admin', 'Essai-Niamey-2026');
+    $page = $a->req('GET', "$B/clinique/parametres");
+    ok($page['code'] === 200 && str_contains($page['body'], 'Prises en charge et gratuités') && str_contains($page['body'], 'name="newcov[age_max_years]"'), 'onglet de configuration');
+    $post = function (array $f) use ($a, $B) {
+        $t = $a->token("$B/clinique/parametres");
+        return $a->req('POST', "$B/clinique/parametres/prises-en-charge", http_build_query(['_csrf' => $t] + $f));
+    };
+    $post(['newcov' => ['name' => 'Gratuité test moins de 5 ans', 'kind' => 'gratuite', 'rate' => '100', 'age_max_years' => '5', 'acts_scope' => 'list', 'acts' => [$act], 'proof' => 'Carnet de santé']]);
+    $g = (int) DB::value("SELECT id FROM clinic_coverages WHERE name = 'Gratuité test moins de 5 ans'");
+    ok($g > 0, 'gratuité créée depuis les paramètres');
+    eq(59, (int) DB::value('SELECT age_max_months FROM clinic_coverages WHERE id = ?', [$g]), 'âge : moins de 5 ans = 59 mois');
+    $post(['newcov' => ['name' => 'Mutuelle test plafond', 'kind' => 'mutuelle', 'rate' => '70', 'ceiling' => '1 000', 'acts_scope' => 'all']]);
+    $m = (int) DB::value("SELECT id FROM clinic_coverages WHERE name = 'Mutuelle test plafond'");
+    $post(['newcov' => ['name' => 'Gratuité test femmes', 'kind' => 'gratuite', 'rate' => '50', 'sex' => 'F', 'acts_scope' => 'all']]);
+    $f = (int) DB::value("SELECT id FROM clinic_coverages WHERE name = 'Gratuité test femmes'");
+    $n = (int) DB::value('SELECT COUNT(*) FROM clinic_coverages');
+    $post(['newcov' => ['name' => 'Taux faux', 'rate' => '150']]);
+    $post(['newcov' => ['name' => 'Liste vide', 'rate' => '100', 'acts_scope' => 'list']]);
+    eq($n, (int) DB::value('SELECT COUNT(*) FROM clinic_coverages'), 'taux > 100 % et liste d\'actes vide refusés');
+    // Modification des existantes : on garde tout, on désactive la mutuelle puis on la réactive
+    $rows = [];
+    foreach ($CV::all() as $c) {
+        $rows[$c['id']] = ['name' => $c['name'], 'kind' => $c['kind'], 'rate' => $c['rate'], 'ceiling' => $c['ceiling'], 'age_max_years' => $c['age_max_months'] === null ? '' : (string) intdiv((int) $c['age_max_months'] + 1, 12),
+            'sex' => $c['sex'], 'acts_scope' => $c['acts_scope'], 'acts' => $c['acts'], 'proof' => $c['proof'], 'note' => $c['note'], 'active' => (int) $c['id'] === $m ? '' : ((int) $c['active'] ? '1' : '')];
+    }
+    $post(['cov' => $rows]);
+    eq(0, (int) DB::value('SELECT active FROM clinic_coverages WHERE id = ?', [$m]), 'désactivation');
+    eq([$act], $CV::find($g)['acts'], 'actes couverts conservés');
+    DB::update('clinic_coverages', ['active' => 1], 'id = ?', [$m]);
+
+    // Gratuité enfant : seule la consultation est couverte, l'autre acte reste à payer
+    $kid = $CS::savePatient(['last_name' => 'Gratuit', 'first_name' => 'Enfant', 'sex' => 'M', 'birth_date' => date('Y-m-d', strtotime('-2 years')), 'coverage_id' => (string) $g, 'coverage_ref' => 'CS-123']);
+    $b1 = $CS::createBill($kid, [['act_id' => $act, 'quantity' => 1], ['act_id' => $act2, 'quantity' => 1]]);
+    $bill = DB::one('SELECT * FROM clinic_bills WHERE id = ?', [$b1]);
+    eq($price, (float) $bill['coverage_amount'], 'gratuité : consultation seulement');
+    eq($price2, (float) $bill['patient_amount'], 'autre acte payé par la famille');
+    ok($bill['coverage_kind'] === 'gratuite' && $bill['insurer'] === 'Gratuité test moins de 5 ans' && $bill['coverage_ref'] === 'CS-123' && (int) $bill['coverage_id'] === $g, 'facture : gratuité, référence');
+    eq([$price, 0.0], array_map('floatval', array_column(DB::all('SELECT covered FROM clinic_bill_items WHERE bill_id = ? ORDER BY id', [$b1]), 'covered')), 'part couverte par ligne');
+    $b1b = $CS::createBill($kid, [['act_id' => $act, 'quantity' => 1]]);
+    eq('paid', DB::value('SELECT status FROM clinic_bills WHERE id = ?', [$b1b]), 'entièrement gratuit : rien à encaisser');
+    eq('Gratuité test moins de 5 ans (100 %) · n° CS-123', $CV::billLabel(DB::one('SELECT * FROM clinic_bills WHERE id = ?', [$b1])), 'libellé imprimé');
+
+    // Adulte : âge dépassé → refus si choisi, ignorée si c'est la prise en charge du dossier
+    $adult = $CS::savePatient(['last_name' => 'Gratuit', 'first_name' => 'Adulte', 'sex' => 'M', 'birth_date' => '1990-01-01', 'coverage_id' => (string) $g]);
+    throws(fn() => $CS::createBill($adult, [['act_id' => $act, 'quantity' => 1]], null, null, ['coverage_id' => (string) $g]), 'dépassé l\'âge');
+    eq(0.0, (float) DB::value('SELECT coverage_amount FROM clinic_bills WHERE id = ?', [$CS::createBill($adult, [['act_id' => $act, 'quantity' => 1]])]), 'droit perdu : facture sans prise en charge');
+    $noBirth = $CS::savePatient(['last_name' => 'Gratuit', 'first_name' => 'Sansdate', 'sex' => 'M']);
+    throws(fn() => $CS::createBill($noBirth, [['act_id' => $act, 'quantity' => 1]], null, null, ['coverage_id' => (string) $g]), 'date de naissance');
+    // Sexe
+    throws(fn() => $CS::createBill($adult, [['act_id' => $act, 'quantity' => 1]], null, null, ['coverage_id' => (string) $f]), 'réservée aux femmes');
+    $woman = $CS::savePatient(['last_name' => 'Gratuit', 'first_name' => 'Femme', 'sex' => 'F']);
+    eq(round($price * .5, 2), (float) DB::value('SELECT coverage_amount FROM clinic_bills WHERE id = ?', [$CS::createBill($woman, [['act_id' => $act, 'quantity' => 1]], null, null, ['coverage_id' => (string) $f, 'ref' => 'CPN-9'])]), 'gratuité choisie à la facture');
+    // Plafond par facture, réparti sur les lignes
+    $mu = $CS::savePatient(['last_name' => 'Mutualiste', 'first_name' => 'Test', 'sex' => 'M', 'coverage_id' => (string) $m]);
+    $b3 = $CS::createBill($mu, [['act_id' => $act, 'quantity' => 3], ['act_id' => $act2, 'quantity' => 2]]);
+    $exp = min(1000.0, round($price * 3 * .7, 2) + round($price2 * 2 * .7, 2));
+    eq($exp, (float) DB::value('SELECT coverage_amount FROM clinic_bills WHERE id = ?', [$b3]), 'plafond 1 000 par facture');
+    eq($exp, round((float) DB::value('SELECT SUM(covered) FROM clinic_bill_items WHERE bill_id = ?', [$b3]), 2), 'somme des lignes = plafond');
+    // « Aucune » à la facture, fin des droits, prise en charge désactivée
+    eq(0.0, (float) DB::value('SELECT coverage_amount FROM clinic_bills WHERE id = ?', [$CS::createBill($mu, [['act_id' => $act, 'quantity' => 1]], null, null, ['coverage_id' => '0'])]), 'aucune prise en charge choisie');
+    DB::update('clinic_patients', ['coverage_until' => date('Y-m-d', strtotime('-1 day'))], 'id = ?', [$mu]);
+    throws(fn() => $CS::createBill($mu, [['act_id' => $act, 'quantity' => 1]], null, null, ['coverage_id' => (string) $m]), 'expiré');
+    DB::update('clinic_patients', ['coverage_until' => null], 'id = ?', [$mu]);
+    DB::update('clinic_coverages', ['active' => 0], 'id = ?', [$m]);
+    throws(fn() => $CS::createBill($mu, [['act_id' => $act, 'quantity' => 1]], null, null, ['coverage_id' => (string) $m]), 'désactivée');
+    DB::update('clinic_coverages', ['active' => 1], 'id = ?', [$m]);
+    // Caisse : éligibilité envoyée au navigateur
+    $pj = $CS::patientJson($CS::patient($kid));
+    ok($pj['coverage_id'] === $g && in_array($g, $pj['eligible'], true) && !in_array($f, $pj['eligible'], true), 'caisse : prises en charge possibles du patient');
+    $aj = $CS::patientJson($CS::patient($adult));
+    ok($aj['coverage_id'] === null && str_contains((string) $aj['coverage_issue'], 'dépassé'), 'caisse : droit perdu signalé');
+    // Écrans : dossier, facture, relevé
+    ok(str_contains($a->req('GET', "$B/clinique/patients/$kid")['body'], 'Gratuité test moins de 5 ans'), 'dossier patient');
+    ok(str_contains($a->req('GET', "$B/clinique/patients/$kid/edit")['body'], 'name="coverage_id"'), 'formulaire patient');
+    $pr = $a->req('GET', "$B/clinique/factures/$b1/print");
+    ok(str_contains($pr['body'], 'Gratuité test moins de 5 ans (100 %) · n° CS-123'), 'facture imprimée');
+    ok(in_array('Gratuité test moins de 5 ans', $CS::insurers(), true), 'gratuité dans les relevés à réclamer');
+    ok((int) DB::value("SELECT COUNT(*) FROM audit_logs WHERE action = 'clinique.coverages'") >= 4, 'configuration journalisée');
+    foreach (DB::all("SELECT id FROM clinic_bills WHERE patient_id IN (?, ?, ?, ?, ?, ?) AND status <> 'cancelled'", [$kid, $adult, $noBirth, $woman, $mu, 0]) as $r) { $CS::cancelBill((int) $r['id'], 'fin du test'); }
 });
 test('POS Marwa (HTTP) : inventaire par scan, saisie, rapport ; étiquettes (recherche, aperçu, modèles)', function () use ($B) {
     $g = new Http();

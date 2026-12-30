@@ -75,7 +75,7 @@ final class ClinicController extends Controller
             $where .= ' AND (number LIKE ? OR last_name LIKE ? OR first_name LIKE ? OR phone LIKE ? OR CONCAT(last_name, \' \', first_name) LIKE ?)';
             array_push($params, $like, $like, $like, $like, $like);
         }
-        view('clinique::patients', ['title' => 'Patients', 'p' => paginate("FROM clinic_patients WHERE $where", $params, '*', 'last_name, first_name'), 'q' => $q]);
+        view('clinique::patients', ['title' => 'Patients', 'p' => paginate("FROM clinic_patients WHERE $where", $params, 'clinic_patients.*, (SELECT c.name FROM clinic_coverages c WHERE c.id = clinic_patients.coverage_id) AS coverage_name', 'last_name, first_name'), 'q' => $q]);
     }
 
     public function patientForm(int $id = 0): void
@@ -239,7 +239,7 @@ final class ClinicController extends Controller
         if ($v['bill_id']) {
             $this->fail('Cette consultation est déjà facturée.', '/clinique/consultations/' . $id);
         }
-        $bid = $this->attempt(fn() => ClinicService::createBill((int) $v['patient_id'], $this->rowsFromForm('acts'), $id), '/clinique/consultations/' . $id);
+        $bid = $this->attempt(fn() => ClinicService::createBill((int) $v['patient_id'], $this->rowsFromForm('acts'), $id, null, ['coverage_id' => Request::str('coverage_id'), 'ref' => Request::str('coverage_ref')]), '/clinique/consultations/' . $id);
         flash('success', t('Facture créée : à encaisser à l\'accueil.'));
         redirect(can('clinique.reception') ? '/clinique/factures/' . $bid : '/clinique/consultations/' . $id);
     }
@@ -353,15 +353,22 @@ final class ClinicController extends Controller
         ];
         $byAct = DB::all("SELECT i.label, SUM(i.quantity) AS qty, SUM(i.total) AS total FROM clinic_bill_items i JOIN clinic_bills b ON b.id = i.bill_id WHERE b.status <> 'cancelled' AND b.created_at BETWEEN ? AND ? GROUP BY i.label ORDER BY total DESC", $range);
         $byDoctor = DB::all("SELECT COALESCE(u.full_name, '—') AS name, COUNT(*) AS n FROM clinic_visits v LEFT JOIN users u ON u.id = v.practitioner_id WHERE v.status = 'done' AND v.created_at BETWEEN ? AND ? GROUP BY u.full_name ORDER BY n DESC", $range);
-        $byInsurer = DB::all("SELECT insurer, COUNT(*) AS n, SUM(coverage_amount) AS total FROM clinic_bills WHERE status <> 'cancelled' AND coverage_amount > 0 AND created_at BETWEEN ? AND ? GROUP BY insurer ORDER BY total DESC", $range);
+        $byInsurer = DB::all("SELECT insurer, MAX(coverage_kind) AS coverage_kind, COUNT(*) AS n, SUM(coverage_amount) AS total FROM clinic_bills WHERE status <> 'cancelled' AND coverage_amount > 0 AND created_at BETWEEN ? AND ? GROUP BY insurer ORDER BY total DESC", $range);
         $diag = DB::all("SELECT diagnosis, COUNT(*) AS n FROM clinic_visits WHERE status = 'done' AND diagnosis IS NOT NULL AND created_at BETWEEN ? AND ? GROUP BY diagnosis ORDER BY n DESC LIMIT 10", $range);
         if (Export::requested() && can('reports.export')) {
             Export::download("clinique_actes_{$from}_{$to}.csv", 'Clinique — actes facturés', ['Acte', 'Quantité', 'Montant'], array_map(fn($r) => [$r['label'], (float) $r['qty'], $r['total']], $byAct),
                 ['subtitle' => Export::period($from, $to), 'footer' => ['TOTAL', array_sum(array_column($byAct, 'qty')), array_sum(array_column($byAct, 'total'))]]);
         }
-        view('clinique::settings', ['title' => 'Clinique — actes, lits, rapport', 'from' => $from, 'to' => $to, 'stats' => $stats, 'byAct' => $byAct, 'byDoctor' => $byDoctor, 'byInsurer' => $byInsurer, 'diag' => $diag,
-            'acts' => DB::all('SELECT * FROM clinic_acts ORDER BY category, name'), 'rooms' => DB::all('SELECT * FROM clinic_rooms ORDER BY sort_order, name'),
+        view('clinique::settings', ['title' => 'Clinique — actes, lits, rapport', 'scripts' => self::ASSETS, 'from' => $from, 'to' => $to, 'stats' => $stats, 'byAct' => $byAct, 'byDoctor' => $byDoctor, 'byInsurer' => $byInsurer, 'diag' => $diag,
+            'acts' => DB::all('SELECT * FROM clinic_acts ORDER BY category, name'), 'coverages' => Coverage::all(), 'rooms' => DB::all('SELECT * FROM clinic_rooms ORDER BY sort_order, name'),
             'beds' => DB::all('SELECT b.*, r.name AS room FROM clinic_beds b JOIN clinic_rooms r ON r.id = b.room_id ORDER BY r.sort_order, b.name')]);
+    }
+
+    public function coveragesSave(): void
+    {
+        $this->attempt(fn() => Coverage::saveAll((array) Request::input('cov', []), (array) Request::input('newcov', [])), '/clinique/parametres#tCov');
+        flash('success', 'Prises en charge enregistrées.');
+        redirect('/clinique/parametres#tCov');
     }
 
     public function actsSave(): void

@@ -1,7 +1,7 @@
 {
     "code": "clinique",
     "name": "Clinique",
-    "version": "1.3.0",
+    "version": "1.4.0",
     "requires": "2.8.0",
     "author": "POS Marwa",
     "description": "Gestion d'une clinique / cabinet médical : dossiers patients, rendez-vous, accueil et constantes, consultations, ordonnances transmises à la pharmacie, hospitalisation et mise en observation (lits, plan de soins), écran de supervision des malades hospitalisés, facturation avec prise en charge, rapport.",

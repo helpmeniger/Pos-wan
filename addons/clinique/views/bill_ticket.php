@@ -21,7 +21,7 @@
   <hr>
   <table>
     <tr><td><?= e(t('Total')) ?></td><td class="num"><?= money($b['subtotal']) ?></td></tr>
-    <?php if ((float) $b['coverage_amount'] > 0): ?><tr><td><?= e(t('Prise en charge')) ?> <?= e($b['insurer'] ?? '') ?> (<?= e((string) (float) $b['coverage_pct']) ?> %)</td><td class="num">-<?= money($b['coverage_amount']) ?></td></tr><?php endif; ?>
+    <?php if ((float) $b['coverage_amount'] > 0): ?><tr><td><?= e(Addons\Clinique\Coverage::billLabel($b)) ?></td><td class="num">-<?= money($b['coverage_amount']) ?></td></tr><?php endif; ?>
     <tr><td class="big"><?= e(t('À PAYER')) ?></td><td class="num big"><?= money($b['patient_amount']) ?></td></tr>
     <?php foreach ($payments as $pm): ?><tr><td><?= e(method_label($pm['method'])) ?><?= $pm['provider'] ? ' ' . e($pm['provider']) : '' ?></td><td class="num"><?= money($pm['amount']) ?></td></tr><?php endforeach; ?>
     <tr><td class="b"><?= e(t('Reste à payer')) ?></td><td class="num b"><?= money($b['status'] === 'open' ? max(0, $rest) : 0) ?></td></tr>

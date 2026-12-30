@@ -11,10 +11,10 @@
   <div class="col-lg-8">
     <div class="card mb-3"><div class="card-header"><?= e($b['number']) ?> · <?= e($b['last_name'] . ' ' . $b['first_name']) ?> (<?= e($b['pnum']) ?>) · <?= e(fdate($b['created_at'])) ?></div>
     <div class="table-responsive"><table class="table table-sm align-middle mb-0"><thead><tr><th>Acte</th><th class="num">Qté</th><th class="num">P.U.</th><th class="num">Total</th></tr></thead><tbody>
-      <?php foreach ($items as $i): ?><tr><td><?= e($i['label']) ?></td><td class="num"><?= e(qty($i['quantity'])) ?></td><td class="num"><?= money($i['unit_price']) ?></td><td class="num"><?= money($i['total']) ?></td></tr><?php endforeach; ?>
+      <?php foreach ($items as $i): ?><tr><td><?= e($i['label']) ?><?php if ((float) ($i['covered'] ?? 0) > 0 && !empty($b['coverage_id'])): ?><div class="small text-success">pris en charge : <?= money($i['covered']) ?></div><?php endif; ?></td><td class="num"><?= e(qty($i['quantity'])) ?></td><td class="num"><?= money($i['unit_price']) ?></td><td class="num"><?= money($i['total']) ?></td></tr><?php endforeach; ?>
     </tbody><tfoot>
       <tr class="fw-bold"><td colspan="3" class="text-end">TOTAL</td><td class="num"><?= money($b['subtotal']) ?></td></tr>
-      <?php if ((float) $b['coverage_amount'] > 0): ?><tr><td colspan="3" class="text-end">Prise en charge <?= e($b['insurer'] ?? '') ?> (<?= e((string) (float) $b['coverage_pct']) ?> %)</td><td class="num">− <?= money($b['coverage_amount']) ?></td></tr><?php endif; ?>
+      <?php if ((float) $b['coverage_amount'] > 0): ?><tr><td colspan="3" class="text-end"><?= e(Addons\Clinique\Coverage::billLabel($b)) ?></td><td class="num">− <?= money($b['coverage_amount']) ?></td></tr><?php endif; ?>
       <tr class="fw-bold"><td colspan="3" class="text-end">Part patient</td><td class="num"><?= money($b['patient_amount']) ?></td></tr>
       <tr><td colspan="3" class="text-end">Payé</td><td class="num text-success"><?= money($b['paid']) ?></td></tr>
       <tr class="fw-bold"><td colspan="3" class="text-end">Reste à payer</td><td class="num <?= $rest > 0 && $b['status'] === 'open' ? 'text-danger' : 'text-success' ?>"><?= money($b['status'] === 'open' ? max(0, $rest) : 0) ?></td></tr>

@@ -1,6 +1,7 @@
 <link rel="stylesheet" href="<?= e(asset('addons/clinique/clinique.css')) ?>">
 <?php $cats = []; foreach ($acts as $a) { $cats[$a['category']][] = $a; } ?>
-<script type="application/json" id="caisse-data"><?= json_encode(['acts' => array_map(fn($a) => ['id' => (int) $a['id'], 'name' => $a['name'], 'category' => $a['category'], 'price' => (float) $a['price']], $acts)], JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE) ?></script>
+<script type="application/json" id="caisse-data"><?= json_encode(['acts' => array_map(fn($a) => ['id' => (int) $a['id'], 'name' => $a['name'], 'category' => $a['category'], 'price' => (float) $a['price']], $acts),
+  'coverages' => array_map(fn($c) => ['id' => (int) $c['id'], 'name' => $c['name'], 'kind' => Addons\Clinique\Coverage::KINDS[$c['kind']] ?? $c['kind'], 'rate' => (float) $c['rate'], 'ceiling' => $c['ceiling'] === null ? null : (float) $c['ceiling'], 'scope' => $c['acts_scope'], 'acts' => $c['acts'], 'proof' => $c['proof']], $clCovs = Addons\Clinique\Coverage::all(true))], JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE) ?></script>
 <div class="d-flex flex-wrap gap-2 mb-2 align-items-center">
   <span class="badge bg-success fs-6"><i class="bi bi-hospital"></i> Caisse clinique</span>
   <?php if ($pharmacyLink): ?><a class="btn btn-sm btn-outline-primary" href="<?= e(url('/pos')) ?>"><i class="bi bi-capsule"></i> Médicaments (pharmacie)</a><?php endif; ?>
@@ -21,8 +22,9 @@
         <div class="col-6"><input class="form-control form-control-sm" data-np="first_name" placeholder="Prénom *"></div>
         <div class="col-4"><select class="form-select form-select-sm" data-np="sex"><option value="">Sexe *</option><option value="M">M</option><option value="F">F</option></select></div>
         <div class="col-8"><input class="form-control form-control-sm" data-np="phone" placeholder="Téléphone"></div>
-        <div class="col-7"><input class="form-control form-control-sm" data-np="insurer" placeholder="Assurance"></div>
-        <div class="col-5"><input class="form-control form-control-sm" data-np="coverage_pct" placeholder="% pris en charge" inputmode="decimal"></div>
+        <div class="col-12"><input type="date" class="form-control form-control-sm" data-np="birth_date" title="Date de naissance (utile pour les gratuités liées à l'âge)"></div>
+        <div class="col-7"><select class="form-select form-select-sm" data-np="coverage_id" title="Prise en charge"><option value="">Aucune prise en charge</option><?php foreach ($clCovs as $c): ?><option value="<?= (int) $c['id'] ?>"><?= e($c['name']) ?></option><?php endforeach; ?></select></div>
+        <div class="col-5"><input class="form-control form-control-sm" data-np="coverage_ref" placeholder="N° d'assuré / justificatif" maxlength="60"></div>
         <div class="col-12"><button type="button" class="btn btn-sm btn-primary w-100" id="patCreate">Créer le dossier</button></div>
       </div>
     </div></div>
@@ -46,6 +48,9 @@
       <div class="card-body border-top">
         <div class="d-flex"><span>Total</span><b class="ms-auto" id="clTotal">0</b></div>
         <div class="d-flex small text-secondary"><span id="clCovLabel">Prise en charge</span><span class="ms-auto" id="clCov">0</span></div>
+        <div class="row g-1 mt-1" id="clCovBox"><div class="col-12"><select id="clCoverage" class="form-select form-select-sm" title="Prise en charge de cette facture"></select></div>
+          <div class="col-12"><input id="clCovRef" class="form-control form-control-sm" placeholder="N° d'assuré / justificatif (si autre que le dossier)" maxlength="60"></div>
+          <div class="col-12 small" id="clCovInfo"></div></div>
         <div class="d-flex fs-5 fw-bold"><span>Part patient</span><span class="ms-auto" id="clDue">0</span></div>
         <div class="form-check mt-2"><input class="form-check-input" type="checkbox" id="clQueue"><label class="form-check-label small" for="clQueue">Placer le patient dans la file d'attente de consultation</label></div>
         <div id="clQueueBox" class="row g-1 d-none">

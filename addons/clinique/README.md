@@ -176,3 +176,13 @@ Chaque ouverture d'examen, téléchargement et compte rendu est tracé dans le j
 
 **Non testé** : un vrai appareil d'imagerie, et le récepteur sous Windows (`imagerie-serveur.bat`).
 À faire à la mise en service : un « Echo » depuis l'appareil, puis un examen test.
+
+## Prises en charge et gratuités (1.4.0)
+
+**Clinique → Actes, lits, rapport → Prises en charge et gratuités** : une fiche par assurance, mutuelle, convention,
+gratuité ou prise en charge des indigents : taux, plafond par facture, âge maximal (« moins de 5 ans »), sexe,
+actes couverts (tous ou une liste), justificatif demandé. Le dossier patient reçoit sa prise en charge, son n° et la
+date de fin des droits ; à la facture, l'accueil peut garder celle du dossier, n'en appliquer aucune ou en choisir une
+autre à laquelle le patient a droit. Les montants couverts figurent dans les relevés à réclamer (menu Relevés assurances).
+Les modèles de gratuité fournis sont désactivés : vérifiez-les selon la convention applicable avant de les activer.
+

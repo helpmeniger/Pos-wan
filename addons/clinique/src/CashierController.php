@@ -44,12 +44,10 @@ final class CashierController extends Controller
             json_response(['ok' => true, 'items' => []]);
         }
         $like = '%' . str_replace(['%', '_'], ['\%', '\_'], $q) . '%';
-        $rows = DB::all("SELECT id, number, last_name, first_name, sex, birth_date, phone, insurer, coverage_pct, allergies FROM clinic_patients
+        $rows = DB::all("SELECT * FROM clinic_patients
                 WHERE active = 1 AND (number LIKE ? OR last_name LIKE ? OR first_name LIKE ? OR phone LIKE ? OR CONCAT(last_name, ' ', first_name) LIKE ?) ORDER BY last_name, first_name LIMIT 15", [$like, $like, $like, $like, $like]);
-        json_response(['ok' => true, 'items' => array_map(fn($r) => [
-            'id' => (int) $r['id'], 'number' => $r['number'], 'name' => $r['last_name'] . ' ' . $r['first_name'], 'sex' => $r['sex'], 'age' => ClinicService::age($r['birth_date']),
-            'phone' => $r['phone'], 'insurer' => $r['insurer'], 'coverage' => (float) $r['coverage_pct'], 'allergies' => $r['allergies'],
-        ], $rows)]);
+        $all = Coverage::all(true);
+        json_response(['ok' => true, 'items' => array_map(fn($r) => ClinicService::patientJson($r, $all), $rows)]);
     }
 
     /** Création rapide d'un dossier patient depuis la caisse. */
@@ -57,9 +55,7 @@ final class CashierController extends Controller
     {
         $this->jsonAttempt(function () {
             $id = ClinicService::savePatient((array) Request::json());
-            $p = ClinicService::patient($id);
-            return ['patient' => ['id' => $id, 'number' => $p['number'], 'name' => $p['last_name'] . ' ' . $p['first_name'], 'sex' => $p['sex'], 'age' => ClinicService::age($p['birth_date']),
-                'phone' => $p['phone'], 'insurer' => $p['insurer'], 'coverage' => (float) $p['coverage_pct'], 'allergies' => $p['allergies']]];
+            return ['patient' => ClinicService::patientJson(ClinicService::patient($id))];
         });
     }
 
@@ -83,7 +79,7 @@ final class CashierController extends Controller
                 if (!empty($d['queue'])) {
                     $visitId = ClinicService::openVisit(['patient_id' => $patientId, 'practitioner_id' => (int) ($d['practitioner_id'] ?? 0), 'priority' => ($d['priority'] ?? '') === 'urgent' ? 'urgent' : 'normal', 'reason' => (string) ($d['reason'] ?? '')]);
                 }
-                $billId = ClinicService::createBill($patientId, $lines, $visitId);
+                $billId = ClinicService::createBill($patientId, $lines, $visitId, null, ['coverage_id' => (string) ($d['coverage']['coverage_id'] ?? ''), 'ref' => (string) ($d['coverage']['ref'] ?? '')]);
                 $bill = DB::one('SELECT * FROM clinic_bills WHERE id = ?', [$billId]);
                 $change = 0.0;
                 if ($amount > 0 && $bill['status'] === 'open') {

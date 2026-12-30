@@ -65,7 +65,15 @@ $lastAlerts = CS::alerts($vitals[0] ?? null);
       <?php elseif ((can('clinique.doctor') || can('clinique.reception')) && $v['status'] !== 'cancelled'): ?>
         <form method="post" action="<?= e(url('/clinique/consultations/' . $v['id'] . '/bill')) ?>"><?= csrf_field() ?>
           <?= App\Core\View::partial('clinique::_acts', ['acts' => $acts, 'name' => 'acts', 'preselect' => array_map('intval', array_column(array_slice(array_values(array_filter($acts, fn($a) => $a['category'] === 'Consultation')), 0, 1), 'id'))]) ?>
-          <?php if ((float) $p['coverage_pct'] > 0): ?><div class="small text-secondary mt-1">Prise en charge <?= e($p['insurer'] ?? '') ?> : <?= e((string) (float) $p['coverage_pct']) ?> %</div><?php endif; ?>
+          <?php $vcAll = Addons\Clinique\Coverage::all(true); $vc = Addons\Clinique\ClinicService::patientCoverages($p, $vcAll); $vcNames = array_column($vcAll, 'name', 'id');
+            $vcDef = $vc['default'] ? $vcNames[$vc['default']] : ((float) $p['coverage_pct'] > 0 ? ($p['insurer'] ?? '') . ' ' . (float) $p['coverage_pct'] . ' %' : 'aucune'); ?>
+          <?php if ($vcAll || (float) $p['coverage_pct'] > 0 || !empty($p['coverage_id'])): ?>
+          <label class="form-label small mb-0 mt-2" for="vCov">Prise en charge</label>
+          <select name="coverage_id" id="vCov" class="form-select form-select-sm"><option value="">Selon le dossier : <?= e($vcDef) ?></option><option value="0">Aucune prise en charge</option>
+            <?php foreach ($vc['eligible'] as $cid): if ($cid === $vc['default']) { continue; } ?><option value="<?= (int) $cid ?>"><?= e($vcNames[$cid]) ?></option><?php endforeach; ?></select>
+          <input name="coverage_ref" class="form-control form-control-sm mt-1" maxlength="60" placeholder="N° d'assuré / justificatif (si autre que le dossier)">
+          <?php if ($vc['reason']): ?><div class="small text-danger mt-1"><?= e($vc['reason']) ?></div><?php endif; ?>
+          <?php endif; ?>
           <button class="btn btn-warning w-100 mt-2"><i class="bi bi-receipt"></i> Facturer les actes</button>
         </form>
       <?php else: ?><span class="text-secondary small">Non facturée.</span><?php endif; ?>
